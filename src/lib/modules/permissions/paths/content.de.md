@@ -33,7 +33,7 @@ Drei Dinge, die du mitnehmen kannst:
 - `src/**` reicht in einer Deny- oder Ask-Regel weiter als in einer Allow-Regel. Als Allow-Regel
   deckt es nur das oberste `src/` ab. Als Deny-Regel jeden Ordner namens `src`, auch den des
   Agentur-Exports. Um jedes `src` zu erlauben, schreib `**/src/**`
-  (siehe <DocLink page="permissions" anchor="how-deep-a-pattern-matches">wie tief ein Muster reicht</DocLink>).
+  (siehe <DocLink page="permissions" anchor="how-path-patterns-match">wie tief ein Muster reicht</DocLink>).
 - `Edit(/src/**)` in deinen Benutzereinstellungen deckt im Repo nichts ab. Dort heißt `/` nämlich
   `~/.claude`. Eine Benutzerregel, die in jedem Projekt gelten soll, beginnt mit `~/` oder `//`.
 

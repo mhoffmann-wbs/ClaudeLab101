@@ -32,7 +32,7 @@ Three things to take from it:
 - `src/**` reaches further in a deny or ask rule than in an allow rule. As an allow rule it covers
   only the top `src/`. As a deny rule it covers every folder named `src`, the agency export's
   included. To allow every `src`, write `**/src/**`
-  (see <DocLink page="permissions" anchor="how-deep-a-pattern-matches">how deep a pattern matches</DocLink>).
+  (see <DocLink page="permissions" anchor="how-path-patterns-match">how deep a pattern matches</DocLink>).
 - `Edit(/src/**)` in your user settings covers nothing in the repo. There `/` means `~/.claude`.
   To write a user rule that applies in every project, start it with `~/` or `//`.
 

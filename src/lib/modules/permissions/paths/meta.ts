@@ -9,7 +9,6 @@ export default {
 	},
 	docs: [
 		{ page: 'permissions', anchor: 'how-path-patterns-match' },
-		{ page: 'permissions', anchor: 'how-deep-a-pattern-matches' },
 		{ page: 'permissions', anchor: 'what-read-and-edit-rules-cover' },
 		{ page: 'permissions', anchor: 'working-directories' }
 	],

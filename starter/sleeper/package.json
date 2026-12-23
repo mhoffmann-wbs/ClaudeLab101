@@ -1,0 +1,15 @@
+{
+	"name": "sleeper",
+	"version": "0.4.0",
+	"private": true,
+	"description": "Booking code for the Night Train sleeper line: routes, cabins, fares and seat maps.",
+	"type": "module",
+	"engines": {
+		"node": ">=22.18"
+	},
+	"scripts": {
+		"test": "node --test \"test/**/*.test.ts\"",
+		"db:migrate": "node scripts/migrate.ts",
+		"seatmap": "node scripts/seatmap.ts"
+	}
+}

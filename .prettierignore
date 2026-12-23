@@ -7,3 +7,6 @@ bun.lockb
 
 # Miscellaneous
 /static/
+
+# The starter repo's legacy module keeps its old style on purpose
+/starter/sleeper/src/legacy/

@@ -10,6 +10,8 @@ const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
+	// The starter repo is a project of its own (Node type stripping, a legacy CommonJS module).
+	{ ignores: ['starter/'] },
 	js.configs.recommended,
 	ts.configs.recommended,
 	svelte.configs.recommended,

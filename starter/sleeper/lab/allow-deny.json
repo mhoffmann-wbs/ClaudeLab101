@@ -1,0 +1,7 @@
+{
+	"permissions": {
+		"allow": ["Bash(npm run *)", "Bash(git commit *)"],
+		"ask": ["Bash(npm run db:migrate *)"],
+		"deny": ["Bash(git push *)", "Read(./.env)"]
+	}
+}

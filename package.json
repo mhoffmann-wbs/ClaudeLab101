@@ -11,7 +11,9 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
+		"predev": "node scripts/zip_starter.mjs",
 		"dev": "vite dev",
+		"prebuild": "node scripts/zip_starter.mjs",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",

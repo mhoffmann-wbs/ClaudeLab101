@@ -86,11 +86,15 @@ real session in the Night Train starter repo. Sister app of `../SQLLab101`, `../
 
 ### Phase 1 – Starter repo & recording
 
-- [ ] `starter/sleeper/`: a small TS repo for the night-train line, with `node --test` tests, a `.env` (fake values) and
+- [x] `starter/sleeper/`: a small TS repo for the night-train line, with `node --test` tests, a `.env` (fake values) and
       `.env.example`, a flaky test, a legacy module, a migration (`npm run db:migrate`) and a CI workflow; a build step
       (`scripts/zip_starter.mjs`) zips it into `static/downloads/` (gitignored); then set `STARTER_ZIP`
-- [ ] `lab/<module>.json` per module with a terminal task, started with `claude --settings lab/<module>.json`
+- [x] `lab/<module>.json` per module with a terminal task, started with `claude --settings lab/<module>.json`
       (first: `lab/allow-deny.json` = the settings in `permissions/allow-deny/examples.ts`; a test keeps them equal)
+      Done: zero-dependency TS (type stripping, `node:sqlite` migrations), legacy `src/legacy/tariff.cjs`, flaky
+      `test/upgrade.test.ts` (~1 in 10), couchette fares left as a TODO for later tasks; the zip is a git repo
+      with one commit and `.env` untracked. `starter/starter.test.ts` runs the starter's tests and migrations and
+      checks every `--settings lab/….json` a module names
 - [ ] `scripts/record.mjs` + the first fixtures (permission allow/deny/ask on Bash and Edit)
 
 ### Phase 2 – Simulator core

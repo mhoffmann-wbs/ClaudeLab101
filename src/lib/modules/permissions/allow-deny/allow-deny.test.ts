@@ -1,5 +1,7 @@
 // Pins what the module's text claims about its example settings, through the simulator.
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { decide } from '#lib/sim/permissions/decide.ts';
 import { rulesOf } from '#lib/sim/permissions/rules.ts';
@@ -14,6 +16,11 @@ const run = (call: ToolCall, perms: Perms = base, mode: Mode = 'default') =>
 const byId = (id: string) => scenarios.find((s) => s.id === id)!.call;
 
 describe('permissions/allow-deny', () => {
+	it('starts the terminal task with the same settings as the lesson', () => {
+		const lab = resolve(import.meta.dirname, '../../../../../starter/sleeper/lab/allow-deny.json');
+		expect(JSON.parse(readFileSync(lab, 'utf8'))).toEqual(JSON.parse(settings));
+	});
+
 	it('decides every call as the text says', () => {
 		for (const s of scenarios) {
 			const out = run(s.call);

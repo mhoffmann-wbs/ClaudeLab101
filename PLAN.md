@@ -169,8 +169,12 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
       booking logs), a bar of the window with the compaction mark, `/autocompact` field, `/compact`
       button; the list strikes through what a compaction summarized away. Terminal task: the memory
       files before and after `/compact` (`fares.md` gone, `testing.md` kept)
-- [ ] `first-session/start` (10): starting `claude` in the repo, reading tool calls, what runs and what asks by
-      default (sim/permissions in default mode)
+- [x] `first-session/start` (10): starting `claude` in the repo, reading tool calls, what runs and what asks by
+      default (sim/permissions in default mode). Done as: a first session in Manual mode with no rules, two
+      prompts (explore: only reads and read-only commands; change: grep/Read/git diff run, Edit and
+      `npm test` ask), each call as `Tool(input)` with its reason, plus your own call (`Read(~/…)`, plain
+      commands as Bash). Searches are Bash `find`/`grep` (Glob and Grep are absent on macOS/Linux). Terminal
+      task: trust dialog, reads without asking, the prompt before `npm test`
 - [ ] `first-session/approve` (20): the prompt's answers, "don't ask again" and the rule it saves, Esc
       (sim/permissions + sim/settings)
 - [ ] `first-session/resume` (30): `--continue`, `--resume`, `/clear`, checkpoints and rewind (sim/context; what
@@ -188,6 +192,9 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
 
 ## Additional examples (backlog)
 
+- `first-session/start`: a third prompt that looks something up on the web (WebFetch asks; a preapproved
+  docs domain doesn't); starting in `migrations/`, where reading `../src` is outside the working directory
+  and asks.
 - `permissions/modes`: Shift+Tab into plan mode in the terminal task; `dontAsk` with `claude -p` and
   `--allowedTools` as the CI setup.
 - `memory/context`: a subagent doing the log reads (its own window, only the summary comes back); an

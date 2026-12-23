@@ -196,11 +196,11 @@ Build a `.claude/` setup for the `sleeper` repo, fire Night Train tool calls at 
 hook or memory file decides each one and why. Everything comes from the existing simulators; the lab adds no
 behaviour of its own. Shape as in the architecture section (file editor, scenario list, "why" panel, presets).
 
-- [ ] `lib/lab/setup.ts`: a setup = the five settings levels (managed, `--settings`, local, project, user) as
+- [x] `lib/lab/setup.ts`: a setup = the five settings levels (managed, `--settings`, local, project, user) as
       text, hooks inside them, the start directory, the mode flag and the trust toggle; the reference setup
       (the `sleeper` project settings plus a small user file and one PreToolUse hook) and the memory files
       from `starterVfs()`
-- [ ] `lib/lab/run.ts`: `runScenario(setup, call) → Record`, pure: `resolveSettings` → `permissionRules`,
+- [x] `lib/lab/run.ts`: `runScenario(setup, call) → Record`, pure: `resolveSettings` → `permissionRules`,
       `sessionEnv`, starting mode → `decideWithHooks`; the record holds the decision, the reason code, the
       rule with its level and file, the hook and its effect, the overridden and ignored values that
       mattered, and the memory files loaded for the call's path (`sim/memory`). `lab.test.ts` pins it

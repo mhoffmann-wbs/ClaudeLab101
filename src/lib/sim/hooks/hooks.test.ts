@@ -55,6 +55,7 @@ describe('the if field (#how-if-patterns-match-bash-commands)', () => {
 		expect(ifMatches('Edit(*.ts)', edit('/home/you/sleeper/src/fares.ts'), env)).toBe(true);
 		expect(ifMatches('Edit(*.ts)', edit('/home/you/sleeper/README.md'), env)).toBe(false);
 		expect(ifMatches('Edit(src/**)', edit('/home/you/sleeper/src/fares.ts'), env)).toBe(true);
+		expect(ifMatches('Edit(src/**)', edit('src/fares.ts'), env)).toBe(true);
 		expect(ifMatches('Edit(src/**)', edit('/home/you/sleeper/lib/src/x.ts'), env)).toBe(false);
 		expect(ifMatches('Edit(**/src/**)', edit('/home/you/sleeper/lib/src/x.ts'), env)).toBe(true);
 		expect(ifMatches('Bash(rm *)', edit('/home/you/sleeper/src/fares.ts'), env)).toBe(false);

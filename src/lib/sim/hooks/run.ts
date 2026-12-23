@@ -30,7 +30,7 @@
 
 import { bashPatternMatches, splitCommand } from '../permissions/bash.ts';
 import { decide } from '../permissions/decide.ts';
-import { pathMatches } from '../permissions/paths.ts';
+import { pathMatches, resolvePath } from '../permissions/paths.ts';
 import { parseRule } from '../permissions/rules.ts';
 import type { Env, Mode, Outcome, Rule, Source, ToolCall } from '../permissions/types.ts';
 
@@ -117,7 +117,8 @@ export function ifMatches(rule: string, call: ToolCall, env: Env): boolean {
 		const beforeStar = parsed.specifier.split('*')[0].trim().split(/\s+/).filter(Boolean);
 		return beforeStar.length > 1 && /\$\(|`|\$[A-Za-z_{]/.test(call.command);
 	}
-	if ('path' in call) return pathMatches(parsed.specifier, 'allow', 'project', call.path, env);
+	if ('path' in call)
+		return pathMatches(parsed.specifier, 'allow', 'project', resolvePath(env.cwd, call.path), env);
 	return false;
 }
 

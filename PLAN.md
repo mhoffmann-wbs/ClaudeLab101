@@ -294,7 +294,11 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       Done as: an editable `lab/plan-mode.json` and four phases: explore in plan mode, Claude's plan with
       the approval prompt (auto-accept edits → acceptEdits, manually approve → default, keep planning →
       plan), code and commit decided in the mode the answer switches to; three TryThis answers pinned
-- [ ] `workflows/verify` (20): give Claude a check: tests first, run them, the loop until green (sim/session)
+- [x] `workflows/verify` (20): give Claude a check: tests first, run them, the loop until green (sim/session)
+      Done as: the starter's real cabin-split bug in `createBooking` (pinned by running it), three prompts
+      (just the fix, then the tests, a failing test first) × the allow rule for `npm test`, played
+      through runSession in acceptEdits; red then green as the evidence, one prompt per test run
+      without the rule. Docs page `goal` added; the starter gained `lab/verify.json`
 - [ ] `workflows/review` (30): read the diff, checkpoints as the undo, commit with Claude
 - [ ] `subagents/delegate` (10): a subagent's own context window, what comes back (new `sim/agents`, sim/context)
 - [ ] `subagents/custom` (20): `.claude/agents/*.md` frontmatter (tools, model, permissions), which agent

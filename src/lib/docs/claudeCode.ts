@@ -18,6 +18,7 @@ export const ccPages = {
 	'how-claude-code-works': { en: 'How Claude Code works', de: 'So funktioniert Claude Code' },
 	'best-practices': { en: 'Best practices for Claude Code', de: 'Best Practices für Claude Code' },
 	'common-workflows': { en: 'Common workflows', de: 'Häufige Workflows' },
+	goal: { en: 'Keep Claude working toward a goal', de: 'Claude auf ein Ziel hinarbeiten lassen' },
 	'interactive-mode': { en: 'Interactive mode', de: 'Interaktiver Modus' },
 	'cli-reference': { en: 'CLI reference', de: 'CLI-Referenz' },
 	commands: { en: 'Commands', de: 'Befehle' },

@@ -175,8 +175,14 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
       `npm test` ask), each call as `Tool(input)` with its reason, plus your own call (`Read(~/…)`, plain
       commands as Bash). Searches are Bash `find`/`grep` (Glob and Grep are absent on macOS/Linux). Terminal
       task: trust dialog, reads without asking, the prompt before `npm test`
-- [ ] `first-session/approve` (20): the prompt's answers, "don't ask again" and the rule it saves, Esc
-      (sim/permissions + sim/settings)
+- [x] `first-session/approve` (20): the prompt's answers, "don't ask again" and the rule it saves, Esc
+      (sim/permissions + sim/settings). Done as: the start module's task with two prompts to answer (Edit:
+      Yes / rest of session / No / No + comment / Esc; `npm test 2>&1 | tail -20`: adds don't ask again and,
+      with an "auto mode available" toggle, switch to auto); the transcript shows what ran, what you refused
+      and where the turn stopped; the local file it writes and the next session read through sim/settings.
+      New `sim/permissions/prompt.ts` (offered answers, saved rules per subcommand up to 5, one-time-only
+      prompts, effects; 14 tests); `decide` now needs an exact rule for exec wrappers and find actions.
+      Assumed: a saved rule is `Bash(<subcommand> *)` (the docs' one example), the rest-of-session label
 - [ ] `first-session/resume` (30): `--continue`, `--resume`, `/clear`, checkpoints and rewind (sim/context; what
       rewind can't undo)
 
@@ -192,6 +198,8 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
 
 ## Additional examples (backlog)
 
+- `first-session/approve`: a WebFetch prompt (saves `domain:`, takes no comment); a project ask rule whose
+  prompt you answer with don't ask again, and it still asks; `/permissions` to remove a saved rule.
 - `first-session/start`: a third prompt that looks something up on the web (WebFetch asks; a preapproved
   docs domain doesn't); starting in `migrations/`, where reading `../src` is outside the working directory
   and asks.

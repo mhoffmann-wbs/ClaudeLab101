@@ -40,6 +40,14 @@ describe('module registry', () => {
 			if (m.lab?.preset) expect(presetById(m.lab.preset), `${m.chapter}/${m.slug}`).toBeDefined();
 	});
 
+	it('points every related entry at a module that exists', () => {
+		const ids = new Set(modules.map((m) => `${m.chapter}/${m.slug}`));
+		const missing = modules.flatMap((m) =>
+			(m.related ?? []).filter((r) => !ids.has(r)).map((r) => `${m.chapter}/${m.slug} → ${r}`)
+		);
+		expect(missing).toEqual([]);
+	});
+
 	it('opens the Session Explorer only on presets that exist', () => {
 		const missing = modules
 			.filter((m) => m.explorer?.preset && !explorerPreset(m.explorer.preset))

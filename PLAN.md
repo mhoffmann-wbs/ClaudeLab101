@@ -304,7 +304,11 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       ignored data/, your comment) against `/diff`'s turn views, `/code-review` (tracked files only),
       `/rewind` (sim/session/checkpoints) and `git restore .`; a restore's handling of a file Claude
       created is flagged as the simulator's assumption. Docs page `code-review-local` added
-- [ ] `subagents/delegate` (10): a subagent's own context window, what comes back (new `sim/agents`, sim/context)
+- [x] `subagents/delegate` (10): a subagent's own context window, what comes back (new `sim/agents`, sim/context)
+      Done as: the Explorer's logs question made real: `scripts/make_logs.mjs` writes a month of booking
+      logs into the starter's `logs/` (kept out of the app bundle; the Explorer's 150K grep is pinned
+      against them). Claude itself, Explore or general-purpose × a summary or every failing line: both
+      context windows (sim/agents/startup, sim/context), what the subagent starts with, what comes back
 - [ ] `subagents/custom` (20): `.claude/agents/*.md` frontmatter (tools, model, permissions), which agent
       Claude picks, built-in agents (sim/agents)
 - [ ] `skills/commands` (10): built-in slash commands you've met so far, in one place

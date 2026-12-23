@@ -1,7 +1,10 @@
 // Pins what the Session Explorer shows: the reference session step by step, and what each preset
 // changes, through runSession (sim/session/run.ts).
 
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { estimateTokens } from '#lib/sim/context/budget.ts';
 import { presetById as labPreset } from '#lib/lab/presets.ts';
 import { ROOT } from '#lib/lab/setup.ts';
 import { runSession, type Trace, type TraceEvent } from '#lib/sim/session/run.ts';
@@ -27,6 +30,23 @@ function outcome(t: Trace, step: string): Preset['expect'] {
 }
 
 describe('explorer/script', () => {
+	it('the log search returns what the starter’s logs/ really hold: about 150K tokens, and the couchette failures from 3 March', () => {
+		const dir = resolve(import.meta.dirname, '../../../starter/sleeper/logs');
+		const lines = readdirSync(dir)
+			.filter((f) => /^bookings-2026-03-\d\d\.log$/.test(f))
+			.sort()
+			.flatMap((f) => readFileSync(resolve(dir, f), 'utf8').split('\n'))
+			.filter((l) => l.includes('NT401'));
+		const step = script.turns.flatMap((t) => t.steps).find((s) => s.id === 'grepLogs')!;
+		const tokens = estimateTokens(lines.join('\n') + '\n');
+		expect(step.kind === 'tool' && Math.abs(step.result.tokens - tokens) / tokens).toBeLessThan(
+			0.05
+		);
+		const failed = lines.filter((l) => l.includes('No fare for couchette yet'));
+		expect(failed[0].slice(0, 10)).toBe('2026-03-03');
+		expect(says.logsFound.en).toContain('From 3 March');
+	});
+
 	it('every step id is unique and every text step has EN and DE text', () => {
 		const ids = stepIds().map((s) => s.id);
 		expect(new Set(ids).size).toBe(ids.length);

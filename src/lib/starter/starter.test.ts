@@ -114,7 +114,7 @@ describe('starter/sleeper', () => {
 });
 
 describe('starterVfs', () => {
-	it('holds every file of the repo, dotfiles included', async () => {
+	it('holds every file of the repo except logs/, dotfiles included', async () => {
 		const { starterFiles, starterVfs } = await import('./files.ts');
 		const names = Object.keys(starterFiles).sort();
 		expect(names).toContain('.env');
@@ -127,7 +127,7 @@ describe('starterVfs', () => {
 			encoding: 'utf8'
 		})
 			.split('\n')
-			.filter(Boolean);
+			.filter((p) => p && !p.startsWith('logs/'));
 		expect(names).toEqual([...new Set([...onDisk, '.env'])].sort());
 	});
 });

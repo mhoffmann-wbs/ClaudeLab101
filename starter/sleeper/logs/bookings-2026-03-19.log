@@ -1,0 +1,259 @@
+2026-03-19T06:00:04.982Z INFO  service.start version=0.4.3 node=v22.18.0
+2026-03-19T06:01:01.699Z DEBUG quote.requested route=NT401 date=2026-04-16 cls=couchette pax=4 agent=agency req=190000
+2026-03-19T06:01:17.646Z ERROR quote.failed route=NT401 date=2026-04-16 cls=couchette pax=4 agent=agency req=190000 error="No fare for couchette yet"
+2026-03-19T06:01:35.574Z WARN  booking.failed route=NT401 date=2026-04-16 cls=couchette pax=4 agent=agency req=190000 error="No fare for couchette yet"
+2026-03-19T06:02:27.317Z DEBUG quote.requested route=NT432 date=2026-03-31 cls=sleeper pax=2 agent=web req=190001
+2026-03-19T06:03:08.524Z DEBUG quote.ok route=NT432 date=2026-03-31 cls=sleeper pax=2 agent=web req=190001 base_cents=39480 surcharge_cents=0 ms=30
+2026-03-19T06:04:01.793Z INFO  booking.created route=NT432 date=2026-03-31 cls=sleeper pax=2 agent=web req=190001 code=NT432-0331-0015 total_cents=39480
+2026-03-19T06:04:17.240Z DEBUG quote.requested route=NT401 date=2026-03-22 cls=couchette pax=3 agent=agency req=190002
+2026-03-19T06:05:15.648Z ERROR quote.failed route=NT401 date=2026-03-22 cls=couchette pax=3 agent=agency req=190002 error="No fare for couchette yet"
+2026-03-19T06:05:38.362Z WARN  booking.failed route=NT401 date=2026-03-22 cls=couchette pax=3 agent=agency req=190002 error="No fare for couchette yet"
+2026-03-19T06:06:12.865Z DEBUG quote.requested route=NT401 date=2026-03-25 cls=seat pax=1 agent=web req=190003
+2026-03-19T06:06:55.958Z DEBUG quote.ok route=NT401 date=2026-03-25 cls=seat pax=1 agent=web req=190003 base_cents=10440 surcharge_cents=0 ms=15
+2026-03-19T06:07:39.684Z INFO  booking.created route=NT401 date=2026-03-25 cls=seat pax=1 agent=web req=190003 code=NT401-0325-0021 total_cents=10440
+2026-03-19T06:07:58.515Z DEBUG quote.requested route=NT401 date=2026-03-28 cls=sleeper pax=2 agent=app req=190004
+2026-03-19T06:08:05.079Z DEBUG quote.ok route=NT401 date=2026-03-28 cls=sleeper pax=2 agent=app req=190004 base_cents=48720 surcharge_cents=0 ms=26
+2026-03-19T06:08:31.590Z INFO  booking.created route=NT401 date=2026-03-28 cls=sleeper pax=2 agent=app req=190004 code=NT401-0328-0018 total_cents=48720
+2026-03-19T06:08:56.431Z DEBUG quote.requested route=NT432 date=2026-03-31 cls=sleeper pax=1 agent=web req=190005
+2026-03-19T06:09:26.151Z DEBUG quote.ok route=NT432 date=2026-03-31 cls=sleeper pax=1 agent=web req=190005 base_cents=19740 surcharge_cents=0 ms=25
+2026-03-19T06:09:54.908Z INFO  booking.created route=NT432 date=2026-03-31 cls=sleeper pax=1 agent=web req=190005 code=NT432-0331-0016 total_cents=19740
+2026-03-19T06:10:46.960Z DEBUG quote.requested route=NT432 date=2026-04-15 cls=sleeper pax=2 agent=web req=190006
+2026-03-19T06:11:07.980Z DEBUG quote.ok route=NT432 date=2026-04-15 cls=sleeper pax=2 agent=web req=190006 base_cents=39480 surcharge_cents=0 ms=40
+2026-03-19T06:12:01.654Z INFO  booking.created route=NT432 date=2026-04-15 cls=sleeper pax=2 agent=web req=190006 code=NT432-0415-0006 total_cents=39480
+2026-03-19T06:13:11.565Z DEBUG quote.requested route=NT401 date=2026-04-14 cls=couchette pax=6 agent=agency req=190007
+2026-03-19T06:14:22.233Z ERROR quote.failed route=NT401 date=2026-04-14 cls=couchette pax=6 agent=agency req=190007 error="No fare for couchette yet"
+2026-03-19T06:14:29.385Z WARN  booking.failed route=NT401 date=2026-04-14 cls=couchette pax=6 agent=agency req=190007 error="No fare for couchette yet"
+2026-03-19T06:15:00.308Z DEBUG quote.requested route=NT432 date=2026-04-22 cls=seat pax=2 agent=web req=190008
+2026-03-19T06:15:04.354Z DEBUG quote.ok route=NT432 date=2026-04-22 cls=seat pax=2 agent=web req=190008 base_cents=16920 surcharge_cents=0 ms=19
+2026-03-19T06:16:05.597Z INFO  booking.created route=NT432 date=2026-04-22 cls=seat pax=2 agent=web req=190008 code=NT432-0422-0005 total_cents=16920
+2026-03-19T06:16:39.757Z DEBUG quote.requested route=NT401 date=2026-04-27 cls=sleeper pax=2 agent=app req=190009
+2026-03-19T06:17:31.186Z DEBUG quote.ok route=NT401 date=2026-04-27 cls=sleeper pax=2 agent=app req=190009 base_cents=48720 surcharge_cents=0 ms=38
+2026-03-19T06:18:12.117Z INFO  booking.created route=NT401 date=2026-04-27 cls=sleeper pax=2 agent=app req=190009 code=NT401-0427-0001 total_cents=48720
+2026-03-19T06:18:29.812Z DEBUG quote.requested route=NT432 date=2026-04-11 cls=seat pax=5 agent=agency req=190010
+2026-03-19T06:18:55.491Z DEBUG quote.ok route=NT432 date=2026-04-11 cls=seat pax=5 agent=agency req=190010 base_cents=42300 surcharge_cents=0 ms=7
+2026-03-19T06:18:59.620Z INFO  booking.created route=NT432 date=2026-04-11 cls=seat pax=5 agent=agency req=190010 code=NT432-0411-0014 total_cents=42300
+2026-03-19T06:19:23.322Z DEBUG quote.requested route=NT415 date=2026-04-19 cls=sleeper pax=2 agent=agency req=190011
+2026-03-19T06:20:23.760Z DEBUG quote.ok route=NT415 date=2026-04-19 cls=sleeper pax=2 agent=agency req=190011 base_cents=42420 surcharge_cents=0 ms=27
+2026-03-19T06:21:34.245Z INFO  booking.created route=NT415 date=2026-04-19 cls=sleeper pax=2 agent=agency req=190011 code=NT415-0419-0007 total_cents=42420
+2026-03-19T06:22:34.397Z DEBUG quote.requested route=NT415 date=2026-04-03 cls=sleeper pax=2 agent=app req=190012
+2026-03-19T06:23:27.087Z DEBUG quote.ok route=NT415 date=2026-04-03 cls=sleeper pax=2 agent=app req=190012 base_cents=42420 surcharge_cents=0 ms=37
+2026-03-19T06:24:01.066Z INFO  booking.created route=NT415 date=2026-04-03 cls=sleeper pax=2 agent=app req=190012 code=NT415-0403-0009 total_cents=42420
+2026-03-19T06:24:10.054Z DEBUG quote.requested route=NT401 date=2026-04-14 cls=couchette pax=6 agent=agency req=190013
+2026-03-19T06:24:43.633Z ERROR quote.failed route=NT401 date=2026-04-14 cls=couchette pax=6 agent=agency req=190013 error="No fare for couchette yet"
+2026-03-19T06:25:13.730Z WARN  booking.failed route=NT401 date=2026-04-14 cls=couchette pax=6 agent=agency req=190013 error="No fare for couchette yet"
+2026-03-19T06:25:20.297Z DEBUG quote.requested route=NT415 date=2026-04-19 cls=seat pax=1 agent=web req=190014
+2026-03-19T06:25:34.483Z DEBUG quote.ok route=NT415 date=2026-04-19 cls=seat pax=1 agent=web req=190014 base_cents=9090 surcharge_cents=0 ms=6
+2026-03-19T06:25:51.285Z INFO  booking.created route=NT415 date=2026-04-19 cls=seat pax=1 agent=web req=190014 code=NT415-0419-0008 total_cents=9090
+2026-03-19T06:26:14.984Z DEBUG quote.requested route=NT401 date=2026-04-28 cls=seat pax=2 agent=app req=190015
+2026-03-19T06:26:45.023Z DEBUG quote.ok route=NT401 date=2026-04-28 cls=seat pax=2 agent=app req=190015 base_cents=20880 surcharge_cents=0 ms=5
+2026-03-19T06:27:50.209Z INFO  booking.created route=NT401 date=2026-04-28 cls=seat pax=2 agent=app req=190015 code=NT401-0428-0001 total_cents=20880
+2026-03-19T06:28:30.049Z DEBUG quote.requested route=NT432 date=2026-04-07 cls=seat pax=4 agent=agency req=190016
+2026-03-19T06:28:53.359Z DEBUG quote.ok route=NT432 date=2026-04-07 cls=seat pax=4 agent=agency req=190016 base_cents=33840 surcharge_cents=0 ms=33
+2026-03-19T06:29:14.970Z INFO  booking.created route=NT432 date=2026-04-07 cls=seat pax=4 agent=agency req=190016 code=NT432-0407-0013 total_cents=33840
+2026-03-19T06:29:32.963Z DEBUG quote.requested route=NT401 date=2026-04-21 cls=sleeper pax=2 agent=app req=190017
+2026-03-19T06:29:56.894Z DEBUG quote.ok route=NT401 date=2026-04-21 cls=sleeper pax=2 agent=app req=190017 base_cents=48720 surcharge_cents=0 ms=31
+2026-03-19T06:30:22.186Z INFO  booking.created route=NT401 date=2026-04-21 cls=sleeper pax=2 agent=app req=190017 code=NT401-0421-0005 total_cents=48720
+2026-03-19T06:31:00.555Z DEBUG quote.requested route=NT401 date=2026-04-02 cls=seat pax=1 agent=app req=190018
+2026-03-19T06:31:52.331Z DEBUG quote.ok route=NT401 date=2026-04-02 cls=seat pax=1 agent=app req=190018 base_cents=10440 surcharge_cents=0 ms=20
+2026-03-19T06:32:55.379Z INFO  booking.created route=NT401 date=2026-04-02 cls=seat pax=1 agent=app req=190018 code=NT401-0402-0019 total_cents=10440
+2026-03-19T06:33:28.421Z DEBUG quote.requested route=NT432 date=2026-04-15 cls=seat pax=1 agent=web req=190019
+2026-03-19T06:33:33.206Z DEBUG quote.ok route=NT432 date=2026-04-15 cls=seat pax=1 agent=web req=190019 base_cents=8460 surcharge_cents=0 ms=10
+2026-03-19T06:34:37.192Z INFO  booking.created route=NT432 date=2026-04-15 cls=seat pax=1 agent=web req=190019 code=NT432-0415-0007 total_cents=8460
+2026-03-19T06:34:50.270Z DEBUG quote.requested route=NT415 date=2026-04-04 cls=seat pax=1 agent=web req=190020
+2026-03-19T06:35:35.884Z DEBUG quote.ok route=NT415 date=2026-04-04 cls=seat pax=1 agent=web req=190020 base_cents=9090 surcharge_cents=0 ms=6
+2026-03-19T06:35:48.673Z INFO  booking.created route=NT415 date=2026-04-04 cls=seat pax=1 agent=web req=190020 code=NT415-0404-0008 total_cents=9090
+2026-03-19T06:36:18.316Z DEBUG quote.requested route=NT401 date=2026-04-23 cls=sleeper pax=1 agent=app req=190021
+2026-03-19T06:36:30.208Z DEBUG quote.ok route=NT401 date=2026-04-23 cls=sleeper pax=1 agent=app req=190021 base_cents=24360 surcharge_cents=0 ms=27
+2026-03-19T06:36:51.242Z INFO  booking.created route=NT401 date=2026-04-23 cls=sleeper pax=1 agent=app req=190021 code=NT401-0423-0006 total_cents=24360
+2026-03-19T06:36:56.766Z DEBUG quote.requested route=NT401 date=2026-04-10 cls=seat pax=1 agent=agency req=190022
+2026-03-19T06:37:05.781Z DEBUG quote.ok route=NT401 date=2026-04-10 cls=seat pax=1 agent=agency req=190022 base_cents=10440 surcharge_cents=0 ms=16
+2026-03-19T06:38:09.237Z INFO  booking.created route=NT401 date=2026-04-10 cls=seat pax=1 agent=agency req=190022 code=NT401-0410-0018 total_cents=10440
+2026-03-19T06:39:12.261Z DEBUG quote.requested route=NT432 date=2026-03-27 cls=sleeper pax=2 agent=web req=190023
+2026-03-19T06:39:46.628Z DEBUG quote.ok route=NT432 date=2026-03-27 cls=sleeper pax=2 agent=web req=190023 base_cents=39480 surcharge_cents=0 ms=6
+2026-03-19T06:40:30.533Z INFO  booking.created route=NT432 date=2026-03-27 cls=sleeper pax=2 agent=web req=190023 code=NT432-0327-0013 total_cents=39480
+2026-03-19T06:41:41.318Z DEBUG quote.requested route=NT432 date=2026-04-16 cls=sleeper pax=2 agent=app req=190024
+2026-03-19T06:41:57.621Z DEBUG quote.ok route=NT432 date=2026-04-16 cls=sleeper pax=2 agent=app req=190024 base_cents=39480 surcharge_cents=0 ms=16
+2026-03-19T06:42:44.443Z INFO  booking.created route=NT432 date=2026-04-16 cls=sleeper pax=2 agent=app req=190024 code=NT432-0416-0004 total_cents=39480
+2026-03-19T06:43:29.971Z DEBUG quote.requested route=NT401 date=2026-04-02 cls=seat pax=1 agent=web req=190025
+2026-03-19T06:44:21.655Z DEBUG quote.ok route=NT401 date=2026-04-02 cls=seat pax=1 agent=web req=190025 base_cents=10440 surcharge_cents=0 ms=35
+2026-03-19T06:44:31.697Z INFO  booking.created route=NT401 date=2026-04-02 cls=seat pax=1 agent=web req=190025 code=NT401-0402-0020 total_cents=10440
+2026-03-19T06:45:40.383Z DEBUG quote.requested route=NT401 date=2026-04-06 cls=seat pax=1 agent=app req=190026
+2026-03-19T06:46:09.074Z DEBUG quote.ok route=NT401 date=2026-04-06 cls=seat pax=1 agent=app req=190026 base_cents=10440 surcharge_cents=0 ms=27
+2026-03-19T06:46:55.448Z INFO  booking.created route=NT401 date=2026-04-06 cls=seat pax=1 agent=app req=190026 code=NT401-0406-0025 total_cents=10440
+2026-03-19T06:47:26.836Z DEBUG quote.requested route=NT415 date=2026-04-17 cls=seat pax=2 agent=agency req=190027
+2026-03-19T06:47:53.615Z DEBUG quote.ok route=NT415 date=2026-04-17 cls=seat pax=2 agent=agency req=190027 base_cents=18180 surcharge_cents=0 ms=29
+2026-03-19T06:48:57.391Z INFO  booking.created route=NT415 date=2026-04-17 cls=seat pax=2 agent=agency req=190027 code=NT415-0417-0006 total_cents=18180
+2026-03-19T06:49:49.327Z DEBUG quote.requested route=NT401 date=2026-04-28 cls=sleeper pax=2 agent=agency req=190028
+2026-03-19T06:50:37.336Z DEBUG quote.ok route=NT401 date=2026-04-28 cls=sleeper pax=2 agent=agency req=190028 base_cents=48720 surcharge_cents=0 ms=4
+2026-03-19T06:50:46.327Z INFO  booking.created route=NT401 date=2026-04-28 cls=sleeper pax=2 agent=agency req=190028 code=NT401-0428-0002 total_cents=48720
+2026-03-19T06:50:56.677Z DEBUG quote.requested route=NT432 date=2026-03-28 cls=sleeper pax=5 agent=agency req=190029
+2026-03-19T06:51:20.297Z DEBUG quote.ok route=NT432 date=2026-03-28 cls=sleeper pax=5 agent=agency req=190029 base_cents=98700 surcharge_cents=0 ms=38
+2026-03-19T06:52:14.211Z INFO  booking.created route=NT432 date=2026-03-28 cls=sleeper pax=5 agent=agency req=190029 code=NT432-0328-0008 total_cents=98700
+2026-03-19T06:52:43.610Z DEBUG quote.requested route=NT401 date=2026-03-31 cls=sleeper pax=1 agent=agency req=190030
+2026-03-19T06:53:01.342Z DEBUG quote.ok route=NT401 date=2026-03-31 cls=sleeper pax=1 agent=agency req=190030 base_cents=24360 surcharge_cents=0 ms=3
+2026-03-19T06:53:16.607Z WARN  booking.failed route=NT401 date=2026-03-31 cls=sleeper pax=1 agent=agency req=190030 error="Sold out: sleeper on NT401"
+2026-03-19T06:53:50.581Z DEBUG quote.requested route=NT401 date=2026-03-23 cls=sleeper pax=2 agent=web req=190031
+2026-03-19T06:54:25.153Z DEBUG quote.ok route=NT401 date=2026-03-23 cls=sleeper pax=2 agent=web req=190031 base_cents=48720 surcharge_cents=0 ms=5
+2026-03-19T06:55:01.036Z INFO  booking.created route=NT401 date=2026-03-23 cls=sleeper pax=2 agent=web req=190031 code=NT401-0323-0026 total_cents=48720
+2026-03-19T06:56:05.076Z DEBUG quote.requested route=NT401 date=2026-04-11 cls=sleeper pax=2 agent=web req=190032
+2026-03-19T06:56:53.315Z DEBUG quote.ok route=NT401 date=2026-04-11 cls=sleeper pax=2 agent=web req=190032 base_cents=48720 surcharge_cents=0 ms=21
+2026-03-19T06:57:19.096Z INFO  booking.created route=NT401 date=2026-04-11 cls=sleeper pax=2 agent=web req=190032 code=NT401-0411-0017 total_cents=48720
+2026-03-19T06:58:01.792Z DEBUG quote.requested route=NT401 date=2026-04-11 cls=seat pax=1 agent=web req=190033
+2026-03-19T06:59:01.632Z DEBUG quote.ok route=NT401 date=2026-04-11 cls=seat pax=1 agent=web req=190033 base_cents=10440 surcharge_cents=0 ms=35
+2026-03-19T07:00:07.626Z INFO  booking.created route=NT401 date=2026-04-11 cls=seat pax=1 agent=web req=190033 code=NT401-0411-0018 total_cents=10440
+2026-03-19T07:01:16.274Z DEBUG quote.requested route=NT432 date=2026-04-17 cls=sleeper pax=2 agent=web req=190034
+2026-03-19T07:01:50.127Z DEBUG quote.ok route=NT432 date=2026-04-17 cls=sleeper pax=2 agent=web req=190034 base_cents=39480 surcharge_cents=0 ms=20
+2026-03-19T07:02:41.662Z INFO  booking.created route=NT432 date=2026-04-17 cls=sleeper pax=2 agent=web req=190034 code=NT432-0417-0011 total_cents=39480
+2026-03-19T07:03:36.427Z DEBUG quote.requested route=NT401 date=2026-04-19 cls=sleeper pax=2 agent=app req=190035
+2026-03-19T07:04:41.574Z DEBUG quote.ok route=NT401 date=2026-04-19 cls=sleeper pax=2 agent=app req=190035 base_cents=48720 surcharge_cents=0 ms=9
+2026-03-19T07:05:00.152Z INFO  booking.created route=NT401 date=2026-04-19 cls=sleeper pax=2 agent=app req=190035 code=NT401-0419-0008 total_cents=48720
+2026-03-19T07:05:17.933Z DEBUG quote.requested route=NT432 date=2026-03-27 cls=sleeper pax=2 agent=web req=190036
+2026-03-19T07:05:52.150Z DEBUG quote.ok route=NT432 date=2026-03-27 cls=sleeper pax=2 agent=web req=190036 base_cents=39480 surcharge_cents=0 ms=31
+2026-03-19T07:06:19.576Z INFO  booking.created route=NT432 date=2026-03-27 cls=sleeper pax=2 agent=web req=190036 code=NT432-0327-0014 total_cents=39480
+2026-03-19T07:06:38.328Z DEBUG quote.requested route=NT432 date=2026-03-26 cls=seat pax=2 agent=agency req=190037
+2026-03-19T07:07:43.840Z DEBUG quote.ok route=NT432 date=2026-03-26 cls=seat pax=2 agent=agency req=190037 base_cents=16920 surcharge_cents=0 ms=33
+2026-03-19T07:07:58.334Z INFO  booking.created route=NT432 date=2026-03-26 cls=seat pax=2 agent=agency req=190037 code=NT432-0326-0009 total_cents=16920
+2026-03-19T07:09:05.435Z DEBUG quote.requested route=NT401 date=2026-04-06 cls=sleeper pax=2 agent=web req=190038
+2026-03-19T07:09:44.681Z DEBUG quote.ok route=NT401 date=2026-04-06 cls=sleeper pax=2 agent=web req=190038 base_cents=48720 surcharge_cents=0 ms=25
+2026-03-19T07:10:47.292Z INFO  booking.created route=NT401 date=2026-04-06 cls=sleeper pax=2 agent=web req=190038 code=NT401-0406-0026 total_cents=48720
+2026-03-19T07:11:18.752Z DEBUG quote.requested route=NT401 date=2026-04-02 cls=sleeper pax=1 agent=web req=190039
+2026-03-19T07:12:19.976Z DEBUG quote.ok route=NT401 date=2026-04-02 cls=sleeper pax=1 agent=web req=190039 base_cents=24360 surcharge_cents=0 ms=40
+2026-03-19T07:13:13.622Z INFO  booking.created route=NT401 date=2026-04-02 cls=sleeper pax=1 agent=web req=190039 code=NT401-0402-0021 total_cents=24360
+2026-03-19T07:13:30.092Z DEBUG quote.requested route=NT415 date=2026-03-26 cls=seat pax=1 agent=app req=190040
+2026-03-19T07:13:43.684Z DEBUG quote.ok route=NT415 date=2026-03-26 cls=seat pax=1 agent=app req=190040 base_cents=9090 surcharge_cents=0 ms=10
+2026-03-19T07:14:47.971Z INFO  booking.created route=NT415 date=2026-03-26 cls=seat pax=1 agent=app req=190040 code=NT415-0326-0011 total_cents=9090
+2026-03-19T07:15:37.939Z DEBUG quote.requested route=NT432 date=2026-03-26 cls=sleeper pax=1 agent=web req=190041
+2026-03-19T07:16:15.868Z DEBUG quote.ok route=NT432 date=2026-03-26 cls=sleeper pax=1 agent=web req=190041 base_cents=19740 surcharge_cents=0 ms=5
+2026-03-19T07:16:30.278Z INFO  booking.created route=NT432 date=2026-03-26 cls=sleeper pax=1 agent=web req=190041 code=NT432-0326-0010 total_cents=19740
+2026-03-19T07:16:42.338Z DEBUG quote.requested route=NT401 date=2026-03-28 cls=seat pax=1 agent=app req=190042
+2026-03-19T07:17:14.308Z DEBUG quote.ok route=NT401 date=2026-03-28 cls=seat pax=1 agent=app req=190042 base_cents=10440 surcharge_cents=0 ms=25
+2026-03-19T07:17:44.890Z INFO  booking.created route=NT401 date=2026-03-28 cls=seat pax=1 agent=app req=190042 code=NT401-0328-0019 total_cents=10440
+2026-03-19T07:18:27.929Z DEBUG quote.requested route=NT401 date=2026-04-03 cls=sleeper pax=2 agent=web req=190043
+2026-03-19T07:18:42.965Z DEBUG quote.ok route=NT401 date=2026-04-03 cls=sleeper pax=2 agent=web req=190043 base_cents=48720 surcharge_cents=0 ms=38
+2026-03-19T07:19:50.075Z INFO  booking.created route=NT401 date=2026-04-03 cls=sleeper pax=2 agent=web req=190043 code=NT401-0403-0013 total_cents=48720
+2026-03-19T07:20:09.990Z DEBUG quote.requested route=NT401 date=2026-04-16 cls=seat pax=1 agent=web req=190044
+2026-03-19T07:20:20.825Z DEBUG quote.ok route=NT401 date=2026-04-16 cls=seat pax=1 agent=web req=190044 base_cents=10440 surcharge_cents=0 ms=10
+2026-03-19T07:20:33.303Z INFO  booking.created route=NT401 date=2026-04-16 cls=seat pax=1 agent=web req=190044 code=NT401-0416-0012 total_cents=10440
+2026-03-19T07:21:33.853Z DEBUG quote.requested route=NT415 date=2026-03-29 cls=seat pax=1 agent=app req=190045
+2026-03-19T07:22:20.198Z DEBUG quote.ok route=NT415 date=2026-03-29 cls=seat pax=1 agent=app req=190045 base_cents=9090 surcharge_cents=0 ms=40
+2026-03-19T07:22:46.914Z INFO  booking.created route=NT415 date=2026-03-29 cls=seat pax=1 agent=app req=190045 code=NT415-0329-0006 total_cents=9090
+2026-03-19T07:23:53.110Z DEBUG quote.requested route=NT415 date=2026-04-18 cls=sleeper pax=2 agent=agency req=190046
+2026-03-19T07:24:41.925Z DEBUG quote.ok route=NT415 date=2026-04-18 cls=sleeper pax=2 agent=agency req=190046 base_cents=42420 surcharge_cents=0 ms=11
+2026-03-19T07:25:51.745Z INFO  booking.created route=NT415 date=2026-04-18 cls=sleeper pax=2 agent=agency req=190046 code=NT415-0418-0003 total_cents=42420
+2026-03-19T07:26:11.049Z DEBUG quote.requested route=NT401 date=2026-04-28 cls=seat pax=2 agent=web req=190047
+2026-03-19T07:26:41.451Z DEBUG quote.ok route=NT401 date=2026-04-28 cls=seat pax=2 agent=web req=190047 base_cents=20880 surcharge_cents=0 ms=7
+2026-03-19T07:27:39.880Z INFO  booking.created route=NT401 date=2026-04-28 cls=seat pax=2 agent=web req=190047 code=NT401-0428-0003 total_cents=20880
+2026-03-19T07:28:17.566Z DEBUG quote.requested route=NT401 date=2026-03-22 cls=seat pax=1 agent=agency req=190048
+2026-03-19T07:29:12.344Z DEBUG quote.ok route=NT401 date=2026-03-22 cls=seat pax=1 agent=agency req=190048 base_cents=10440 surcharge_cents=0 ms=7
+2026-03-19T07:30:12.814Z INFO  booking.created route=NT401 date=2026-03-22 cls=seat pax=1 agent=agency req=190048 code=NT401-0322-0019 total_cents=10440
+2026-03-19T07:31:17.019Z DEBUG quote.requested route=NT415 date=2026-04-06 cls=sleeper pax=1 agent=web req=190049
+2026-03-19T07:32:08.543Z DEBUG quote.ok route=NT415 date=2026-04-06 cls=sleeper pax=1 agent=web req=190049 base_cents=21210 surcharge_cents=0 ms=23
+2026-03-19T07:32:56.670Z INFO  booking.created route=NT415 date=2026-04-06 cls=sleeper pax=1 agent=web req=190049 code=NT415-0406-0012 total_cents=21210
+2026-03-19T07:33:24.547Z DEBUG quote.requested route=NT415 date=2026-04-16 cls=sleeper pax=2 agent=web req=190050
+2026-03-19T07:34:07.948Z DEBUG quote.ok route=NT415 date=2026-04-16 cls=sleeper pax=2 agent=web req=190050 base_cents=42420 surcharge_cents=0 ms=31
+2026-03-19T07:34:54.289Z WARN  booking.failed route=NT415 date=2026-04-16 cls=sleeper pax=2 agent=web req=190050 error="Sold out: sleeper on NT415"
+2026-03-19T07:35:43.274Z DEBUG quote.requested route=NT432 date=2026-04-01 cls=seat pax=6 agent=agency req=190051
+2026-03-19T07:36:02.956Z DEBUG quote.ok route=NT432 date=2026-04-01 cls=seat pax=6 agent=agency req=190051 base_cents=50760 surcharge_cents=0 ms=14
+2026-03-19T07:36:57.818Z INFO  booking.created route=NT432 date=2026-04-01 cls=seat pax=6 agent=agency req=190051 code=NT432-0401-0017 total_cents=50760
+2026-03-19T07:37:56.000Z DEBUG quote.requested route=NT401 date=2026-04-27 cls=sleeper pax=2 agent=app req=190052
+2026-03-19T07:38:48.898Z DEBUG quote.ok route=NT401 date=2026-04-27 cls=sleeper pax=2 agent=app req=190052 base_cents=48720 surcharge_cents=0 ms=33
+2026-03-19T07:39:56.821Z INFO  booking.created route=NT401 date=2026-04-27 cls=sleeper pax=2 agent=app req=190052 code=NT401-0427-0002 total_cents=48720
+2026-03-19T07:41:03.254Z DEBUG quote.requested route=NT432 date=2026-04-23 cls=seat pax=2 agent=web req=190053
+2026-03-19T07:41:25.527Z DEBUG quote.ok route=NT432 date=2026-04-23 cls=seat pax=2 agent=web req=190053 base_cents=16920 surcharge_cents=0 ms=30
+2026-03-19T07:42:28.198Z INFO  booking.created route=NT432 date=2026-04-23 cls=seat pax=2 agent=web req=190053 code=NT432-0423-0005 total_cents=16920
+2026-03-19T07:43:19.560Z DEBUG quote.requested route=NT401 date=2026-03-23 cls=seat pax=2 agent=web req=190054
+2026-03-19T07:44:22.482Z DEBUG quote.ok route=NT401 date=2026-03-23 cls=seat pax=2 agent=web req=190054 base_cents=20880 surcharge_cents=0 ms=12
+2026-03-19T07:45:00.219Z INFO  booking.created route=NT401 date=2026-03-23 cls=seat pax=2 agent=web req=190054 code=NT401-0323-0027 total_cents=20880
+2026-03-19T07:45:28.305Z DEBUG quote.requested route=NT432 date=2026-04-17 cls=sleeper pax=1 agent=web req=190055
+2026-03-19T07:46:30.836Z DEBUG quote.ok route=NT432 date=2026-04-17 cls=sleeper pax=1 agent=web req=190055 base_cents=19740 surcharge_cents=0 ms=19
+2026-03-19T07:47:09.541Z INFO  booking.created route=NT432 date=2026-04-17 cls=sleeper pax=1 agent=web req=190055 code=NT432-0417-0012 total_cents=19740
+2026-03-19T07:48:11.122Z DEBUG quote.requested route=NT401 date=2026-03-26 cls=couchette pax=3 agent=agency req=190056
+2026-03-19T07:48:40.515Z ERROR quote.failed route=NT401 date=2026-03-26 cls=couchette pax=3 agent=agency req=190056 error="No fare for couchette yet"
+2026-03-19T07:49:04.933Z WARN  booking.failed route=NT401 date=2026-03-26 cls=couchette pax=3 agent=agency req=190056 error="No fare for couchette yet"
+2026-03-19T07:49:55.059Z DEBUG quote.requested route=NT401 date=2026-03-23 cls=sleeper pax=2 agent=app req=190057
+2026-03-19T07:50:47.002Z DEBUG quote.ok route=NT401 date=2026-03-23 cls=sleeper pax=2 agent=app req=190057 base_cents=48720 surcharge_cents=0 ms=37
+2026-03-19T07:51:38.127Z INFO  booking.created route=NT401 date=2026-03-23 cls=sleeper pax=2 agent=app req=190057 code=NT401-0323-0028 total_cents=48720
+2026-03-19T07:52:29.283Z DEBUG quote.requested route=NT432 date=2026-04-03 cls=sleeper pax=2 agent=app req=190058
+2026-03-19T07:53:24.152Z DEBUG quote.ok route=NT432 date=2026-04-03 cls=sleeper pax=2 agent=app req=190058 base_cents=39480 surcharge_cents=0 ms=10
+2026-03-19T07:53:45.621Z WARN  booking.failed route=NT432 date=2026-04-03 cls=sleeper pax=2 agent=app req=190058 error="Sold out: sleeper on NT432"
+2026-03-19T07:54:44.061Z DEBUG quote.requested route=NT401 date=2026-03-26 cls=seat pax=1 agent=web req=190059
+2026-03-19T07:55:25.694Z DEBUG quote.ok route=NT401 date=2026-03-26 cls=seat pax=1 agent=web req=190059 base_cents=10440 surcharge_cents=0 ms=38
+2026-03-19T07:56:04.101Z INFO  booking.created route=NT401 date=2026-03-26 cls=seat pax=1 agent=web req=190059 code=NT401-0326-0016 total_cents=10440
+2026-03-19T07:56:13.907Z DEBUG quote.requested route=NT432 date=2026-04-03 cls=sleeper pax=2 agent=web req=190060
+2026-03-19T07:56:29.686Z DEBUG quote.ok route=NT432 date=2026-04-03 cls=sleeper pax=2 agent=web req=190060 base_cents=39480 surcharge_cents=0 ms=34
+2026-03-19T07:56:50.887Z INFO  booking.created route=NT432 date=2026-04-03 cls=sleeper pax=2 agent=web req=190060 code=NT432-0403-0007 total_cents=39480
+2026-03-19T07:57:36.112Z DEBUG quote.requested route=NT401 date=2026-04-18 cls=seat pax=2 agent=web req=190061
+2026-03-19T07:58:18.631Z DEBUG quote.ok route=NT401 date=2026-04-18 cls=seat pax=2 agent=web req=190061 base_cents=20880 surcharge_cents=0 ms=30
+2026-03-19T07:59:06.835Z WARN  booking.failed route=NT401 date=2026-04-18 cls=seat pax=2 agent=web req=190061 error="Sold out: seat on NT401"
+2026-03-19T07:59:11.095Z DEBUG quote.requested route=NT432 date=2026-04-23 cls=sleeper pax=1 agent=agency req=190062
+2026-03-19T07:59:17.243Z DEBUG quote.ok route=NT432 date=2026-04-23 cls=sleeper pax=1 agent=agency req=190062 base_cents=19740 surcharge_cents=0 ms=20
+2026-03-19T07:59:27.433Z WARN  booking.failed route=NT432 date=2026-04-23 cls=sleeper pax=1 agent=agency req=190062 error="Sold out: sleeper on NT432"
+2026-03-19T08:00:04.120Z DEBUG quote.requested route=NT415 date=2026-04-21 cls=sleeper pax=2 agent=web req=190063
+2026-03-19T08:00:28.066Z DEBUG quote.ok route=NT415 date=2026-04-21 cls=sleeper pax=2 agent=web req=190063 base_cents=42420 surcharge_cents=0 ms=28
+2026-03-19T08:01:03.477Z INFO  booking.created route=NT415 date=2026-04-21 cls=sleeper pax=2 agent=web req=190063 code=NT415-0421-0006 total_cents=42420
+2026-03-19T08:01:28.933Z DEBUG quote.requested route=NT401 date=2026-04-07 cls=seat pax=1 agent=web req=190064
+2026-03-19T08:02:36.067Z DEBUG quote.ok route=NT401 date=2026-04-07 cls=seat pax=1 agent=web req=190064 base_cents=10440 surcharge_cents=0 ms=14
+2026-03-19T08:02:55.822Z INFO  booking.created route=NT401 date=2026-04-07 cls=seat pax=1 agent=web req=190064 code=NT401-0407-0019 total_cents=10440
+2026-03-19T08:03:04.372Z DEBUG quote.requested route=NT432 date=2026-03-21 cls=seat pax=6 agent=agency req=190065
+2026-03-19T08:04:03.578Z DEBUG quote.ok route=NT432 date=2026-03-21 cls=seat pax=6 agent=agency req=190065 base_cents=50760 surcharge_cents=0 ms=18
+2026-03-19T08:05:10.965Z INFO  booking.created route=NT432 date=2026-03-21 cls=seat pax=6 agent=agency req=190065 code=NT432-0321-0010 total_cents=50760
+2026-03-19T08:05:44.774Z DEBUG quote.requested route=NT401 date=2026-03-22 cls=couchette pax=6 agent=agency req=190066
+2026-03-19T08:05:52.990Z ERROR quote.failed route=NT401 date=2026-03-22 cls=couchette pax=6 agent=agency req=190066 error="No fare for couchette yet"
+2026-03-19T08:06:13.739Z WARN  booking.failed route=NT401 date=2026-03-22 cls=couchette pax=6 agent=agency req=190066 error="No fare for couchette yet"
+2026-03-19T08:07:01.560Z DEBUG quote.requested route=NT401 date=2026-03-21 cls=sleeper pax=2 agent=web req=190067
+2026-03-19T08:07:09.239Z DEBUG quote.ok route=NT401 date=2026-03-21 cls=sleeper pax=2 agent=web req=190067 base_cents=48720 surcharge_cents=0 ms=11
+2026-03-19T08:07:39.401Z INFO  booking.created route=NT401 date=2026-03-21 cls=sleeper pax=2 agent=web req=190067 code=NT401-0321-0016 total_cents=48720
+2026-03-19T08:08:44.537Z DEBUG quote.requested route=NT401 date=2026-04-28 cls=sleeper pax=2 agent=app req=190068
+2026-03-19T08:09:05.034Z DEBUG quote.ok route=NT401 date=2026-04-28 cls=sleeper pax=2 agent=app req=190068 base_cents=48720 surcharge_cents=0 ms=38
+2026-03-19T08:09:59.101Z INFO  booking.created route=NT401 date=2026-04-28 cls=sleeper pax=2 agent=app req=190068 code=NT401-0428-0004 total_cents=48720
+2026-03-19T08:11:08.062Z DEBUG quote.requested route=NT401 date=2026-03-28 cls=sleeper pax=2 agent=app req=190069
+2026-03-19T08:11:18.412Z DEBUG quote.ok route=NT401 date=2026-03-28 cls=sleeper pax=2 agent=app req=190069 base_cents=48720 surcharge_cents=0 ms=30
+2026-03-19T08:11:23.435Z INFO  booking.created route=NT401 date=2026-03-28 cls=sleeper pax=2 agent=app req=190069 code=NT401-0328-0020 total_cents=48720
+2026-03-19T08:11:28.653Z DEBUG quote.requested route=NT401 date=2026-04-03 cls=seat pax=2 agent=web req=190070
+2026-03-19T08:12:28.937Z DEBUG quote.ok route=NT401 date=2026-04-03 cls=seat pax=2 agent=web req=190070 base_cents=20880 surcharge_cents=0 ms=38
+2026-03-19T08:13:01.274Z INFO  booking.created route=NT401 date=2026-04-03 cls=seat pax=2 agent=web req=190070 code=NT401-0403-0014 total_cents=20880
+2026-03-19T08:13:58.639Z DEBUG quote.requested route=NT432 date=2026-04-09 cls=sleeper pax=2 agent=app req=190071
+2026-03-19T08:14:52.582Z DEBUG quote.ok route=NT432 date=2026-04-09 cls=sleeper pax=2 agent=app req=190071 base_cents=39480 surcharge_cents=0 ms=11
+2026-03-19T08:15:56.346Z INFO  booking.created route=NT432 date=2026-04-09 cls=sleeper pax=2 agent=app req=190071 code=NT432-0409-0004 total_cents=39480
+2026-03-19T08:16:39.172Z DEBUG quote.requested route=NT432 date=2026-03-21 cls=sleeper pax=2 agent=agency req=190072
+2026-03-19T08:17:17.923Z DEBUG quote.ok route=NT432 date=2026-03-21 cls=sleeper pax=2 agent=agency req=190072 base_cents=39480 surcharge_cents=0 ms=15
+2026-03-19T08:18:26.444Z INFO  booking.created route=NT432 date=2026-03-21 cls=sleeper pax=2 agent=agency req=190072 code=NT432-0321-0011 total_cents=39480
+2026-03-19T08:18:38.303Z DEBUG quote.requested route=NT401 date=2026-04-17 cls=seat pax=1 agent=app req=190073
+2026-03-19T08:18:42.968Z DEBUG quote.ok route=NT401 date=2026-04-17 cls=seat pax=1 agent=app req=190073 base_cents=10440 surcharge_cents=0 ms=20
+2026-03-19T08:19:49.544Z INFO  booking.created route=NT401 date=2026-04-17 cls=seat pax=1 agent=app req=190073 code=NT401-0417-0012 total_cents=10440
+2026-03-19T08:20:40.906Z DEBUG quote.requested route=NT432 date=2026-04-24 cls=sleeper pax=2 agent=app req=190074
+2026-03-19T08:21:42.656Z DEBUG quote.ok route=NT432 date=2026-04-24 cls=sleeper pax=2 agent=app req=190074 base_cents=39480 surcharge_cents=0 ms=27
+2026-03-19T08:21:47.855Z INFO  booking.created route=NT432 date=2026-04-24 cls=sleeper pax=2 agent=app req=190074 code=NT432-0424-0004 total_cents=39480
+2026-03-19T08:22:21.872Z DEBUG quote.requested route=NT401 date=2026-04-27 cls=seat pax=1 agent=app req=190075
+2026-03-19T08:23:09.864Z DEBUG quote.ok route=NT401 date=2026-04-27 cls=seat pax=1 agent=app req=190075 base_cents=10440 surcharge_cents=0 ms=23
+2026-03-19T08:24:20.612Z INFO  booking.created route=NT401 date=2026-04-27 cls=seat pax=1 agent=app req=190075 code=NT401-0427-0003 total_cents=10440
+2026-03-19T08:25:23.005Z DEBUG quote.requested route=NT401 date=2026-03-23 cls=seat pax=2 agent=app req=190076
+2026-03-19T08:26:04.390Z DEBUG quote.ok route=NT401 date=2026-03-23 cls=seat pax=2 agent=app req=190076 base_cents=20880 surcharge_cents=0 ms=5
+2026-03-19T08:26:11.441Z INFO  booking.created route=NT401 date=2026-03-23 cls=seat pax=2 agent=app req=190076 code=NT401-0323-0029 total_cents=20880
+2026-03-19T08:26:49.925Z DEBUG quote.requested route=NT432 date=2026-04-03 cls=seat pax=4 agent=agency req=190077
+2026-03-19T08:27:12.376Z DEBUG quote.ok route=NT432 date=2026-04-03 cls=seat pax=4 agent=agency req=190077 base_cents=33840 surcharge_cents=0 ms=34
+2026-03-19T08:27:26.311Z INFO  booking.created route=NT432 date=2026-04-03 cls=seat pax=4 agent=agency req=190077 code=NT432-0403-0008 total_cents=33840
+2026-03-19T08:27:44.048Z DEBUG quote.requested route=NT432 date=2026-04-07 cls=seat pax=2 agent=agency req=190078
+2026-03-19T08:28:36.588Z DEBUG quote.ok route=NT432 date=2026-04-07 cls=seat pax=2 agent=agency req=190078 base_cents=16920 surcharge_cents=0 ms=19
+2026-03-19T08:29:09.408Z INFO  booking.created route=NT432 date=2026-04-07 cls=seat pax=2 agent=agency req=190078 code=NT432-0407-0014 total_cents=16920
+2026-03-19T08:29:45.969Z DEBUG quote.requested route=NT432 date=2026-04-04 cls=sleeper pax=2 agent=agency req=190079
+2026-03-19T08:30:48.673Z DEBUG quote.ok route=NT432 date=2026-04-04 cls=sleeper pax=2 agent=agency req=190079 base_cents=39480 surcharge_cents=0 ms=35
+2026-03-19T08:31:36.770Z INFO  booking.created route=NT432 date=2026-04-04 cls=sleeper pax=2 agent=agency req=190079 code=NT432-0404-0011 total_cents=39480
+2026-03-19T08:32:19.457Z DEBUG quote.requested route=NT401 date=2026-04-22 cls=sleeper pax=2 agent=app req=190080
+2026-03-19T08:32:43.147Z DEBUG quote.ok route=NT401 date=2026-04-22 cls=sleeper pax=2 agent=app req=190080 base_cents=48720 surcharge_cents=0 ms=18
+2026-03-19T08:33:28.802Z INFO  booking.created route=NT401 date=2026-04-22 cls=sleeper pax=2 agent=app req=190080 code=NT401-0422-0004 total_cents=48720
+2026-03-19T08:34:37.425Z DEBUG quote.requested route=NT415 date=2026-04-16 cls=sleeper pax=2 agent=web req=190081
+2026-03-19T08:35:14.622Z DEBUG quote.ok route=NT415 date=2026-04-16 cls=sleeper pax=2 agent=web req=190081 base_cents=42420 surcharge_cents=0 ms=26
+2026-03-19T08:36:04.937Z INFO  booking.created route=NT415 date=2026-04-16 cls=sleeper pax=2 agent=web req=190081 code=NT415-0416-0007 total_cents=42420
+2026-03-19T08:36:53.074Z DEBUG quote.requested route=NT401 date=2026-04-24 cls=seat pax=1 agent=web req=190082
+2026-03-19T08:37:03.722Z DEBUG quote.ok route=NT401 date=2026-04-24 cls=seat pax=1 agent=web req=190082 base_cents=10440 surcharge_cents=0 ms=9
+2026-03-19T08:38:03.336Z INFO  booking.created route=NT401 date=2026-04-24 cls=seat pax=1 agent=web req=190082 code=NT401-0424-0002 total_cents=10440
+2026-03-19T08:39:13.765Z DEBUG quote.requested route=NT432 date=2026-04-07 cls=seat pax=2 agent=agency req=190083
+2026-03-19T08:39:20.808Z DEBUG quote.ok route=NT432 date=2026-04-07 cls=seat pax=2 agent=agency req=190083 base_cents=16920 surcharge_cents=0 ms=20
+2026-03-19T08:40:02.495Z INFO  booking.created route=NT432 date=2026-04-07 cls=seat pax=2 agent=agency req=190083 code=NT432-0407-0015 total_cents=16920
+2026-03-19T08:40:32.073Z DEBUG quote.requested route=NT432 date=2026-04-18 cls=sleeper pax=2 agent=app req=190084
+2026-03-19T08:40:58.497Z DEBUG quote.ok route=NT432 date=2026-04-18 cls=sleeper pax=2 agent=app req=190084 base_cents=39480 surcharge_cents=0 ms=20
+2026-03-19T08:41:52.472Z INFO  booking.created route=NT432 date=2026-04-18 cls=sleeper pax=2 agent=app req=190084 code=NT432-0418-0005 total_cents=39480
+2026-03-19T08:42:24.649Z DEBUG quote.requested route=NT415 date=2026-03-25 cls=sleeper pax=4 agent=agency req=190085
+2026-03-19T08:42:31.609Z DEBUG quote.ok route=NT415 date=2026-03-25 cls=sleeper pax=4 agent=agency req=190085 base_cents=84840 surcharge_cents=0 ms=31
+2026-03-19T08:43:03.154Z INFO  booking.created route=NT415 date=2026-03-25 cls=sleeper pax=4 agent=agency req=190085 code=NT415-0325-0010 total_cents=84840

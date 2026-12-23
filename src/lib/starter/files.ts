@@ -6,7 +6,8 @@ import { makeVfs } from '#lib/sim/vfs.ts';
 // Vite 8 builds with rolldown, whose import.meta.glob skips dot-files and dot-folders (dev and vitest
 // don't). So the glob covers the rest, and every dot-file is imported by name. starter.test.ts checks
 // that `dotFiles` lists every dot-file on disk.
-const raw = import.meta.glob('/starter/sleeper/**/*', {
+// The booking logs (logs/, about 1 MB) stay out of the bundle: no lesson shows their text.
+const raw = import.meta.glob(['/starter/sleeper/**/*', '!/starter/sleeper/logs/**'], {
 	query: '?raw',
 	import: 'default',
 	eager: true

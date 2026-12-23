@@ -118,7 +118,12 @@ Each part pinned by unit tests from the docs' own examples (fixtures once record
       stripping, `.claude/rules/` with `paths` (brace expansion, user rules first), `claudeMdExcludes`,
       AGENTS.md and the four `instructionFiles` values. 22 tests. The order within one directory is assumed
       (the docs don't give it): CLAUDE.md, .claude/CLAUDE.md, rules, CLAUDE.local.md, AGENTS.md
-- [ ] `sim/hooks`
+- [x] `sim/hooks` (`run.ts`): SessionStart, UserPromptSubmit, PreToolUse, PostToolUse(Failure), Stop; matchers
+      (all / exact list / regex), `if` (the docs' Bash table, file paths), the stdout × exit-code table, per-event
+      combining (deny > defer > ask > allow, block, context, `continue: false`), `decideWithHooks` (deny and ask
+      rules hold after a hook's allow, a blocking hook beats allow rules, `updatedInput` re-checked),
+      `disableAllHooks`/`allowManagedHooksOnly`. Hooks don't run: a scenario gives each handler's exit code and
+      output. 24 tests
 - [ ] `sim/context`
 - [ ] `sim/permissions` (complete): what `decide.ts` lists as left out, where the Config Lab needs it
 

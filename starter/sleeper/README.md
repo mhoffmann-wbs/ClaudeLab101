@@ -17,19 +17,21 @@ npm run seatmap -- 4     # seat map of car 4
 
 ## Layout
 
-| Path             | What it is                                                    |
-| ---------------- | ------------------------------------------------------------- |
-| `src/routes.ts`  | the routes (`NT401` Hamburg–Vienna, …)                        |
-| `src/cabins.ts`  | cabin classes and the cars of a train                         |
-| `src/seatmap.ts` | places in a car, assigning a place, drawing a seat map        |
-| `src/fares.ts`   | prices per kilometre plus surcharges                          |
-| `src/legacy/`    | the surcharge tariff from the old booking system (JavaScript) |
-| `src/booking.ts` | booking codes and booking a group into a car                  |
-| `src/upgrade.ts` | asks the availability service for a free sleeper cabin        |
-| `migrations/`    | SQL migrations, applied by `npm run db:migrate`               |
-| `lab/`           | Claude Code settings for the ClaudeLab101 terminal tasks      |
+| Path             | What it is                                                     |
+| ---------------- | -------------------------------------------------------------- |
+| `src/routes.ts`  | the routes (`NT401` Hamburg–Vienna, …)                         |
+| `src/cabins.ts`  | cabin classes and the cars of a train                          |
+| `src/seatmap.ts` | places in a car, assigning a place, drawing a seat map         |
+| `src/fares.ts`   | prices per kilometre plus surcharges                           |
+| `src/legacy/`    | the surcharge tariff from the old booking system (JavaScript)  |
+| `src/booking.ts` | booking codes and booking a group into a car                   |
+| `src/upgrade.ts` | asks the availability service for a free sleeper cabin         |
+| `migrations/`    | SQL migrations, applied by `npm run db:migrate`                |
+| `tools/`         | the agency export, a small tool with its own `src/` and `.env` |
+| `lab/`           | Claude Code settings for the ClaudeLab101 terminal tasks       |
 
-`.env` holds local settings. Its values are fake; it is there so there is a secret to protect.
+`.env` (and `tools/agency-export/.env`) hold local settings. Their values are fake; they are there
+so there is a secret to protect.
 
 ## Terminal tasks
 
@@ -37,5 +39,5 @@ Each task in ClaudeLab101 tells you how to start Claude Code here, usually with 
 of its module:
 
 ```bash
-claude --settings lab/allow-deny.json
+claude --permission-mode default --settings lab/allow-deny.json
 ```

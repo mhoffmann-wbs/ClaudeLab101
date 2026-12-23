@@ -146,8 +146,11 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
       does with a call no rule matches; what still asks in bypass (sim/permissions). Auto mode (the built-in
       starting mode since v2.1.283) is explained, not simulated; so every prompt `<TerminalTask>` names its
       mode with `--permission-mode` (`starter.test.ts` checks it; allow-deny now starts in `default`)
-- [ ] `permissions/paths` (30): Read/Edit patterns and their four anchors, `.env` deny, protected paths, working
-      directories and `additionalDirectories` (sim/permissions)
+- [x] `permissions/paths` (30): Read/Edit patterns and their four anchors, `.env` deny, protected paths, working
+      directories and `additionalDirectories` (sim/permissions). Done as: a matcher over the repo tree
+      (presets for the four anchors and the allow/deny depth difference) and what `Read(.env)` reaches
+      (file tools, `cat`/`head`/`tail`/`sed`, not `grep -r` or `node --env-file`). The starter gained
+      `tools/agency-export/` (own `src/` and `.env`) for the depth cases
 - [ ] `permissions/settings-files` (40): the five levels, which file wins, lists merged across levels, local vs
       project, `--settings` (sim/settings)
 - [ ] `memory/claude-md` (10): which CLAUDE.md files load at start and which on touch, user / project / local,
@@ -180,6 +183,12 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
   blocks Edit; `Bash(* --version)` as a rule with a leading wildcard.
 
 ## Open questions
+
+- Does `Read(./.env)` match a nested `.env`? The docs' example row says "the `.env` file in the current
+  directory", but they group `./path` with `path`, and bare names match at any depth; the simulator
+  strips `./` (any depth). Record it as a fixture case; until then, modules use `.env` vs `/.env`.
+- Read deny rules on `cat`/`head`/`tail`/`sed` operands: the docs say they "can also apply" and give no
+  exact list or option handling; `bash.ts` → `namedFiles` is an assumption. Worth a fixture case too.
 
 - The docs name newer versions (e.g. MCP parameter rules need v2.1.352) than the installed `claude` (2.1.339).
   Update `claude` before recording fixtures, and bump `CC_VERSION` with it.

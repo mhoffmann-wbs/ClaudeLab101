@@ -246,8 +246,12 @@ answers, instruction files loading, the context filling up and compacting). Chan
       (the lab re-exports it), `sim/hooks/config.ts`, `sim/settings/mode.ts`. Assumed: compaction is
       checked before each of Claude's steps; a Stop block runs `ifStopBlocked` once; No/Esc end the
       turn without Stop hooks; a file approval for the session covers that file
-- [ ] `lib/explorer/`: one Night Train script (`scripts.ts`) and presets (the lab's reference setup with
+- [x] `lib/explorer/`: one Night Train script (`scripts.ts`) and presets (the lab's reference setup with
       one change, each with the step whose outcome it changes, pinned in `explorer.test.ts`)
+      Done as: `script.ts` (three prompts: couchette fares with the legacy hook and a test-file
+      prompt; migrations with the ask rule and git push; a 150K log search, then src/fares.ts again),
+      `presets.ts` (reference, acceptEdits, disableAllHooks and hookBlocksPush reuse the lab's setups;
+      refuseTestEdit answers No; smallWindow sets autoCompactWindow 150000), 23 tests
 - [ ] Captions and wording (`text.ts` EN/DE, `captions.ts` from trace events, pure, tested)
 - [ ] Route `explorer/`: step player, transcript up to the step, context bar with the compaction line,
       the step's detail (hooks, decision, prompt and your answer, memory loaded), the setup editor

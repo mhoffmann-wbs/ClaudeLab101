@@ -10,7 +10,8 @@
 	import FileEditor from '#lib/lab/FileEditor.svelte';
 	import type { FileKey } from '#lib/lab/files.ts';
 	import { presetById, presets, reference } from '#lib/lab/presets.ts';
-	import { hookConfig, runScenario } from '#lib/lab/run.ts';
+	import { runScenario } from '#lib/lab/run.ts';
+	import { hookConfig } from '#lib/sim/hooks/config.ts';
 	import { scenarios } from '#lib/lab/scenarios.ts';
 	import { referenceSetup, type Setup } from '#lib/lab/setup.ts';
 	import { text } from '#lib/lab/text.ts';

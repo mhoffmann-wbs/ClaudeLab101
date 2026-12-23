@@ -229,6 +229,30 @@ behaviour of its own. Shape as in the architecture section (file editor, scenari
 
 ### Phase 5 – `sim/session` + Session Explorer
 
+Step through a scripted Night Train session: your prompts, Claude's tool calls and texts. The script fixes
+what Claude tries; the setup decides what happens (hooks, permission decisions and prompts with your
+answers, instruction files loading, the context filling up and compacting). Change the setup, replay.
+
+- [x] `sim/session/run.ts`: `runSession(script, config) → Trace`, pure, built only from the other
+      simulators: SessionStart hooks and the launch memory and context; per turn UserPromptSubmit
+      (a block drops the prompt), per tool call PreToolUse → `decideWithHooks` → prompt and your answer
+      (`promptFor`/`effectOf`: "don't ask again" writes the local file and the rules reload; No stops
+      the turn, No with a comment and a denial lead to the step's `ifRefused` steps), PostToolUse or
+      PostToolUseFailure, instruction files loaded by touches, file changes; Stop hooks; auto
+      compaction before a model request past the trigger (`autoCompactWindow`, SessionStart `compact`).
+      Moves `hookConfig` to sim/hooks and the starting mode to sim/settings (lab/run.ts uses them).
+      `toConversation(trace)` feeds checkpoints.ts. Pinned in `session.test.ts`
+      Done as: `run.ts` + `run.test.ts` (20 tests); the `Setup` type moves to `sim/session/setup.ts`
+      (the lab re-exports it), `sim/hooks/config.ts`, `sim/settings/mode.ts`. Assumed: compaction is
+      checked before each of Claude's steps; a Stop block runs `ifStopBlocked` once; No/Esc end the
+      turn without Stop hooks; a file approval for the session covers that file
+- [ ] `lib/explorer/`: one Night Train script (`scripts.ts`) and presets (the lab's reference setup with
+      one change, each with the step whose outcome it changes, pinned in `explorer.test.ts`)
+- [ ] Captions and wording (`text.ts` EN/DE, `captions.ts` from trace events, pure, tested)
+- [ ] Route `explorer/`: step player, transcript up to the step, context bar with the compaction line,
+      the step's detail (hooks, decision, prompt and your answer, memory loaded), the setup editor
+      (reused `FileEditor`), your answers per prompt; EN/DE, light/dark, `W=500`, axe at zero
+
 ### Phase 6 – Chapters 0–1, 5–8
 
 ### Phase 7 – Missions

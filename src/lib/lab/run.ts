@@ -4,19 +4,15 @@
 //   the PreToolUse hooks (selectHooks → hookResults → combine) → decideWithHooks,
 //   and the instruction files in context once Claude has touched the call's file (loadMemory).
 //
-// The starting mode (permission-modes#switch-permission-modes): `--permission-mode` if given, else
-// `permissions.defaultMode` from the effective settings, else default. A defaultMode the permission
-// simulator doesn't model (`auto`) starts in default here, and the record says so.
+// The starting mode comes from sim/settings/mode.ts, the hook configuration from sim/hooks/config.ts.
 
+import { hookConfig } from '#lib/sim/hooks/config.ts';
 import {
 	combine,
 	decideWithHooks,
-	hookEvents,
 	selectHooks,
 	type EventOutcome,
-	type Handler,
 	type HookResult,
-	type HookConfig,
 	type HookedOutcome,
 	type Selection
 } from '#lib/sim/hooks/run.ts';
@@ -25,7 +21,6 @@ import { decide } from '#lib/sim/permissions/decide.ts';
 import { resolvePath } from '#lib/sim/permissions/paths.ts';
 import { parseRule } from '#lib/sim/permissions/rules.ts';
 import {
-	modes,
 	type Env,
 	type Mode,
 	type Rule,
@@ -44,6 +39,7 @@ import {
 	type Overridden,
 	type Resolved
 } from '#lib/sim/settings/resolve.ts';
+import { startingMode } from '#lib/sim/settings/mode.ts';
 import type { Setup } from './setup.ts';
 
 export interface ScenarioRecord {
@@ -73,48 +69,6 @@ export interface ScenarioRecord {
 	memory: MemoryResult;
 	resolved: Resolved;
 	env: Env;
-}
-
-/** The starting mode and where it came from. */
-function startMode(setup: Setup, resolved: Resolved) {
-	if (setup.mode) return { mode: setup.mode, modeFrom: 'flag' as const };
-	const value = valueAt(resolved, 'permissions.defaultMode');
-	if (typeof value !== 'string') return { mode: 'default' as Mode, modeFrom: 'default' as const };
-	const from = resolved.from['permissions.defaultMode'];
-	if ((modes as string[]).includes(value)) return { mode: value as Mode, modeFrom: from };
-	return { mode: 'default' as Mode, modeFrom: from, modeUnmodelled: value };
-}
-
-const isObject = (v: Json | undefined): v is { [key: string]: Json } =>
-	typeof v === 'object' && v !== null && !Array.isArray(v);
-
-/** The `hooks` of the effective settings as sim/hooks reads them, each group with its level. */
-export function hookConfig(resolved: Resolved): HookConfig {
-	const raw = valueAt(resolved, 'hooks');
-	const hooks: HookConfig['hooks'] = {};
-	const sources: HookConfig['sources'] = {};
-	if (isObject(raw))
-		for (const event of hookEvents) {
-			const groups = raw[event];
-			if (!Array.isArray(groups)) continue;
-			// A group without a `hooks` list has nothing to run.
-			hooks[event] = groups.map((g) => ({
-				matcher: isObject(g) && typeof g.matcher === 'string' ? g.matcher : undefined,
-				hooks: (isObject(g) && Array.isArray(g.hooks)
-					? g.hooks.filter((h) => isObject(h) && typeof h.command === 'string')
-					: []) as unknown as Handler[]
-			}));
-			sources[event] = resolved.entriesFrom[`hooks.${event}`];
-		}
-	const managed = (path: string) =>
-		valueAt(resolved, path) === true && resolved.from[path] === 'managed';
-	return {
-		hooks,
-		sources,
-		disableAllHooks: valueAt(resolved, 'disableAllHooks') === true,
-		disableAllHooksManaged: managed('disableAllHooks'),
-		allowManagedHooksOnly: managed('allowManagedHooksOnly')
-	};
 }
 
 /** Would this rule, on its own, match the call? (Used to tell which dropped rules mattered.) */
@@ -165,7 +119,7 @@ export function runScenario(setup: Setup, call: ToolCall): ScenarioRecord {
 	const resolved = resolveSettings(setup.settings, { trusted: setup.trusted });
 	const rules = permissionRules(resolved);
 	const env = sessionEnv(resolved, { cwd: setup.cwd, home: setup.home });
-	const { mode, modeFrom, modeUnmodelled } = startMode(setup, resolved);
+	const { mode, modeFrom, modeUnmodelled } = startingMode(resolved, setup.mode);
 
 	const hooks = selectHooks(hookConfig(resolved), 'PreToolUse', { call }, env);
 	const hookResults = hooks.runs.map((s) => setup.hookResults[s.handler.command] ?? { exit: 0 });

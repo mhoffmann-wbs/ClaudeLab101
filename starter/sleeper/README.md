@@ -29,6 +29,7 @@ npm run seatmap -- 4     # seat map of car 4
 | `migrations/`    | SQL migrations, applied by `npm run db:migrate`                |
 | `tools/`         | the agency export, a small tool with its own `src/` and `.env` |
 | `lab/`           | Claude Code settings for the ClaudeLab101 terminal tasks       |
+| `CLAUDE.md`      | instructions Claude Code loads in every session here           |
 
 `.env` (and `tools/agency-export/.env`) hold local settings. Their values are fake; they are there
 so there is a secret to protect.

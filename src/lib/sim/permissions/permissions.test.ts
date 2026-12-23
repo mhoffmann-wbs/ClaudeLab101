@@ -645,6 +645,35 @@ describe('redirections and tee (P#redirections)', () => {
 	});
 });
 
+describe('deny rules on the files Bash commands name (P#read-and-edit, the warning)', () => {
+	const env_ = { deny: ['Read(./.env)'] };
+
+	it('reach the files cat, head, tail and sed name, in every mode', () => {
+		for (const command of ['cat .env', 'head -n 5 .env', 'tail .env', "sed -n '1p' .env"])
+			for (const mode of ['default', 'bypassPermissions'] as Mode[])
+				expect(run(sh(command), env_, mode), `${command} ${mode}`).toMatchObject({
+					decision: 'deny',
+					rule: { text: 'Read(./.env)' }
+				});
+		expect(run(sh('cat src/fares.ts'), env_).decision).toBe('allow');
+	});
+
+	it('an Edit deny rule reaches sed -i, not a plain sed', () => {
+		const rules = { deny: ['Edit(./src/legacy/**)'] };
+		expect(run(sh("sed -i 's/a/b/' src/legacy/tariff.cjs"), rules, 'acceptEdits').decision).toBe(
+			'deny'
+		);
+		expect(run(sh("sed -n '1p' src/legacy/tariff.cjs"), rules)).toMatchObject({
+			decision: 'ask',
+			reason: 'prompt'
+		});
+	});
+
+	it('miss a command that reads without naming the file ("grep -r pattern .")', () => {
+		expect(run(sh('grep -r PAYMENT_API_KEY .'), env_).decision).toBe('allow');
+	});
+});
+
 describe('`!` negations (P#special-characters-and-negation)', () => {
 	it('carves later paths out of earlier rules in the same file', () => {
 		const rules = { deny: ['Read(*.env)', 'Read(!sample.env)'] };

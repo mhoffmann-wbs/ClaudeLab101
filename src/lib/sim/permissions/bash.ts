@@ -147,6 +147,11 @@ export interface Stripped {
 	writes: string[];
 	/** `< file` targets. */
 	reads: string[];
+	/**
+	 * The files `cat`, `head`, `tail` and `sed` name: deny rules reach them (P#read-and-edit, the
+	 * warning). `write` for `sed -i`.
+	 */
+	named: { path: string; write: boolean }[];
 	/** Something was stripped in front of the command (a wrapper or a variable). */
 	prefixed: boolean;
 }
@@ -211,8 +216,38 @@ export function stripCommand(part: string, kind: RuleKind): Stripped {
 	}
 	// `tee` writes the files it names (P#redirections, v2.1.269+).
 	if (words[i] === 'tee') writes.push(...words.slice(i + 1).filter((w) => !w.startsWith('-')));
+	const named = namedFiles(words.slice(i));
 	// Words joined by single spaces: the redirections are gone, and runs of spaces don't matter.
-	return { command: words.slice(i).join(' '), writes, reads, prefixed: i > 0 };
+	return { command: words.slice(i).join(' '), writes, reads, named, prefixed: i > 0 };
+}
+
+/**
+ * The file operands of the file commands the docs name (P#read-and-edit: "file commands it
+ * recognizes, such as `cat`, `head`, `tail`, `sed`, and `tee`"; `tee` is a write target above).
+ * Assumed: options are skipped, `-n`/`-c` (head, tail) and `-e`/`-f` (sed) take a value, and sed's
+ * first operand is its script unless `-e` or `-f` gave one.
+ */
+function namedFiles(words: string[]): { path: string; write: boolean }[] {
+	const [program, ...args] = words;
+	if (!['cat', 'head', 'tail', 'sed'].includes(program)) return [];
+	const valued = program === 'sed' ? ['-e', '-f'] : ['-n', '-c'];
+	const operands: string[] = [];
+	let script = program !== 'sed';
+	let inPlace = false;
+	for (let j = 0; j < args.length; j++) {
+		const a = args[j];
+		if (valued.includes(a)) {
+			j++;
+			script = true;
+		} else if (a.startsWith('-') && a !== '-') {
+			if (program === 'sed' && /^-[a-zA-Z]*i/.test(a)) inPlace = true;
+			if (program === 'sed' && a === '--in-place') inPlace = true;
+		} else operands.push(a);
+	}
+	const files = script ? operands : operands.slice(1);
+	return files
+		.filter((f) => f !== '-')
+		.map((f) => ({ path: f.replace(/^(['"])(.*)\1$/s, '$2'), write: inPlace }));
 }
 
 /**

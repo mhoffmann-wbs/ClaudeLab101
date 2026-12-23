@@ -18,6 +18,10 @@
 // February 2027 prompts), and edits wait for you whatever the allow rules say (assumed from "edits
 // through Claude's file tools are usually blocked until you approve the edit or the plan").
 //
+// The files `cat`, `head`, `tail` and `sed` name are checked against Read deny rules (and Edit deny
+// rules for `sed -i`), as the warning under permissions#read-and-edit says they "can also apply"; the
+// docs give no list beyond these, so other commands (`grep -r`, scripts) aren't checked.
+//
 // A redirect or `tee` target is checked as a file write (permissions#redirections): an Edit deny rule
 // refuses it; it needs an Edit allow rule, or acceptEdits inside the working directories; a protected
 // or outside target prompts. A `< file` target needs a working directory or a Read allow rule. A Bash
@@ -128,7 +132,8 @@ function decideBash(command: string, rules: Rule[], mode: Mode, env: Env): Outco
 		const critical = criticalRemoval(stripCommand(text, 'deny').command, env);
 		const targets = [
 			...asAllow.writes.map((t) => target(t, true, rules, mode, env)),
-			...asAllow.reads.map((t) => target(t, false, rules, mode, env))
+			...asAllow.reads.map((t) => target(t, false, rules, mode, env)),
+			...asAllow.named.flatMap((f) => namedDenied(f.path, f.write, rules, env))
 		];
 		return { text, matched: asAllow.command, targets, critical };
 	});
@@ -199,6 +204,22 @@ function target(raw: string, write: boolean, rules: Rule[], mode: Mode, env: Env
 	if (isProtected(path, env.home) || mode === 'plan') return { path, write, verdict: 'ask' };
 	if (allow) return { path, write, verdict: 'ok', rule: allow };
 	return { path, write, verdict: inside && mode === 'acceptEdits' ? 'ok' : 'ask' };
+}
+
+/**
+ * A file that `cat`, `head`, `tail` or `sed` names, checked against deny rules only: a Read deny rule
+ * (and for `sed -i` an Edit deny rule) refuses the command. Whether it runs otherwise is up to the
+ * read-only set and acceptEdits, as before.
+ */
+function namedDenied(raw: string, write: boolean, rules: Rule[], env: Env): TargetOutcome[] {
+	const path = expandPath(env, raw);
+	const deny = ofKind(rules, 'deny').find(
+		(r) =>
+			(r.tool === 'Read' || (write && r.tool === 'Edit')) &&
+			r.specifier !== undefined &&
+			pathRuleMatches(r, rules, path, env)
+	);
+	return deny ? [{ path, write, verdict: 'deny', rule: deny }] : [];
 }
 
 // --- Read / Edit / Write / Glob / Grep ------------------------------------------------------------

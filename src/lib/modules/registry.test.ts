@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { langs } from '#lib/i18n/langs.ts';
 import { chapters } from './chapters.ts';
+import { presetById } from '#lib/lab/presets.ts';
 import { loadContent, modules } from './registry.ts';
 
 const contentSources = import.meta.glob<string>('./*/*/content.*.md', {
@@ -31,6 +32,11 @@ describe('module registry', () => {
 	it('links the Claude Code docs in every module', () => {
 		for (const m of modules)
 			expect(m.docs.length, `${m.chapter}/${m.slug} has no docs`).toBeGreaterThan(0);
+	});
+
+	it('opens the Config Lab only on presets that exist', () => {
+		for (const m of modules)
+			if (m.lab?.preset) expect(presetById(m.lab.preset), `${m.chapter}/${m.slug}`).toBeDefined();
 	});
 
 	it('pins every module’s claims in a test next to it', () => {

@@ -14,5 +14,6 @@ export default {
 		{ page: 'permissions', anchor: 'settings-precedence' },
 		{ page: 'settings', anchor: 'a-value-you-set-is-ignored' }
 	],
-	related: ['permissions/allow-deny', 'permissions/modes']
+	related: ['permissions/allow-deny', 'permissions/modes'],
+	lab: { preset: 'cliDenyOverLocalAllow' }
 } satisfies ModuleMetaInput;

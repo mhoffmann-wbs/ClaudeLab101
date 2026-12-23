@@ -13,5 +13,6 @@ export default {
 		{ page: 'permission-modes', anchor: 'actions-no-mode-auto-approves' },
 		{ page: 'permission-modes', anchor: 'protected-paths' }
 	],
-	related: ['permissions/allow-deny']
+	related: ['permissions/allow-deny'],
+	lab: { preset: 'acceptEdits' }
 } satisfies ModuleMetaInput;

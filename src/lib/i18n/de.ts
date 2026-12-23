@@ -127,5 +127,10 @@ export default {
 	'lab.memorySkip.agentsShadowed': 'eine CLAUDE.md zählt, also lädt AGENTS.md nicht',
 	'lab.memorySkip.importTooDeep': 'mehr als vier Import-Stufen',
 	'lab.memorySkip.importMissing': 'die importierte Datei gibt es nicht',
-	'lab.memorySkip.externalImport': 'außerhalb des Arbeitsverzeichnisses und nicht bestätigt'
+	'lab.memorySkip.externalImport': 'außerhalb des Arbeitsverzeichnisses und nicht bestätigt',
+	'module.lab': 'Probier es im Config Lab aus →',
+	'module.labPreset':
+		'Öffnet mit dem Preset „{preset}“: schick Nachtzug-Aufrufe dagegen und sieh, was sie entscheidet.',
+	'module.labReference':
+		'Öffnet mit dem Referenz-Setup: schick Nachtzug-Aufrufe dagegen und sieh, was sie entscheidet.'
 } satisfies Record<keyof typeof en, string>;

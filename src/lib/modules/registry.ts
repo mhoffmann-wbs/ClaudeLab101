@@ -13,6 +13,8 @@ export interface ModuleMetaInput {
 	docs: DocRef[];
 	/** Other modules worth visiting next, as 'chapter/slug'. */
 	related?: string[];
+	/** Open the Config Lab from this module: on a preset (lib/lab/presets.ts) or the reference setup. */
+	lab?: { preset?: string };
 }
 
 export interface ModuleMeta extends ModuleMetaInput {

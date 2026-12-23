@@ -12,5 +12,6 @@ export default {
 		{ page: 'permissions', anchor: 'what-read-and-edit-rules-cover' },
 		{ page: 'permissions', anchor: 'working-directories' }
 	],
-	related: ['permissions/allow-deny', 'permissions/modes']
+	related: ['permissions/allow-deny', 'permissions/modes'],
+	lab: { preset: 'userSlashAnchor' }
 } satisfies ModuleMetaInput;

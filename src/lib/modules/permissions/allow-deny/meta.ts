@@ -12,5 +12,6 @@ export default {
 		{ page: 'permissions', anchor: 'wildcard-patterns' },
 		{ page: 'permissions', anchor: 'compound-commands' },
 		{ page: 'permission-modes' }
-	]
+	],
+	lab: { preset: 'localAllowUnderDeny' }
 } satisfies ModuleMetaInput;

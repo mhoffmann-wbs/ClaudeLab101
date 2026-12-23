@@ -20,8 +20,10 @@ export function missionsHref(lang: Lang): string {
 	return resolve('/[lang=lang]/missions', { lang }) + '/';
 }
 
-export function labHref(lang: Lang): string {
-	return resolve('/[lang=lang]/lab', { lang }) + '/';
+/** The Config Lab, optionally opened on a preset (lib/lab/presets.ts; read in the browser). */
+export function labHref(lang: Lang, preset?: string): string {
+	const href = resolve('/[lang=lang]/lab', { lang }) + '/';
+	return preset ? `${href}?preset=${encodeURIComponent(preset)}` : href;
 }
 
 export function explorerHref(lang: Lang): string {

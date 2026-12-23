@@ -14,5 +14,6 @@ export default {
 		{ page: 'permissions', anchor: 'read-only-commands' },
 		{ page: 'permission-modes', anchor: 'which-mode-a-session-starts-in' }
 	],
-	related: ['permissions/modes', 'permissions/paths']
+	related: ['permissions/modes', 'permissions/paths'],
+	lab: { preset: 'untrusted' }
 } satisfies ModuleMetaInput;

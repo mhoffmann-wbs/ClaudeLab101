@@ -13,5 +13,6 @@ export default {
 		{ page: 'memory', anchor: 'write-effective-instructions' },
 		{ page: 'memory', anchor: 'view-and-edit-with-/memory' }
 	],
-	related: ['permissions/settings-files']
+	related: ['permissions/settings-files'],
+	lab: {}
 } satisfies ModuleMetaInput;

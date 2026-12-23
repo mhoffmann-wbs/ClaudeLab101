@@ -9,7 +9,8 @@ ClaudeLab101 is an interactive, bilingual (EN/DE) web app that teaches Claude Co
 `../PandasLab101` and copies their stack, conventions and module pattern. Claude Code can't run in a browser, so
 "run it yourself" has two forms: **pure-TS simulators** of Claude Code's deterministic mechanics (`src/lib/sim/`),
 and **terminal tasks** (`<TerminalTask>`) you do in a real Claude Code session in the Night Train starter repo.
-Next to the modules come the Config Lab, the Session Explorer and missions (placeholders until their phase). The
+Next to the modules come the Config Lab (`lib/lab/`: a setup, scenarios and presets run through the simulators), the
+Session Explorer and missions (placeholders until their phase). The
 app is deployed as a static site to GitHub Pages.
 
 - `PLAN.md` holds the agreed decisions, the target architecture, the chapter list and the phased roadmap. **Check
@@ -93,6 +94,10 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build; on `main` 
 - **`<TerminalTask>`** (`ui/TerminalTask.svelte`): how to start Claude Code in the starter repo (`start`, e.g.
   `claude --settings lab/<module>.json`), the prompt or command, what you should see and what to do if not.
   `lib/starter/index.ts` → `STARTER_ZIP` turns the download link on once Phase 1 builds the zip.
+- **Config Lab** (`lib/lab/`): `setup.ts` (reference setup), `run.ts` (`runScenario` → `ScenarioRecord`, pure),
+  `scenarios.ts`, `presets.ts` (each pinned in `lab.test.ts`), `why.ts` (reason code → step), `FileEditor.svelte`
+  (CodeMirror from `lib/editor/`, loaded on mount), `WhyPanel.svelte`. A module opens it with `lab` in `meta.ts`
+  (`labHref(lang, preset)` → `?preset=`, read on mount since the page is prerendered).
 - **Theme**: CSS tokens in `src/app.css` (light/dark). Never use raw hex in components. Decisions are coloured
   `--good` (runs), `--series-2` (asks), `--critical` (refused).
 

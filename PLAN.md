@@ -190,7 +190,7 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
       your change lost. New `sim/session/checkpoints.ts` (rewind) and `resume.ts` (`--continue`, `/clear`,
       mode on resume, flags to pass again); 13 tests. Phase 5's `runSession` joins them in `sim/session/`
 
-### Phase 4 – Config Lab
+### Phase 4 – Config Lab ✅ (2026-12-23)
 
 Build a `.claude/` setup for the `sleeper` repo, fire Night Train tool calls at it, and see which level, rule,
 hook or memory file decides each one and why. Everything comes from the existing simulators; the lab adds no
@@ -218,9 +218,14 @@ behaviour of its own. Shape as in the architecture section (file editor, scenari
 - [x] "Why" panel: per call the decision chip (`--good` / `--series-2` / `--critical`), the path through
       `decide` as steps (deny → ask → … → mode fallback) with the step that decided marked, the deciding
       rule and its file, the hook's effect, and the CLAUDE.md files in play; worded from reason codes in i18n
-- [ ] Route `lab/` replaces the placeholder; EN/DE strings; extend `labHref(lang)` with an optional preset so a module can open the lab
+- [x] Route `lab/` replaces the placeholder; EN/DE strings; extend `labHref(lang)` with an optional preset so a module can open the lab
       on a preset, and the Phase 3 modules link their matching preset
-- [ ] Verify as for modules: check, lint, test, EN/DE, light/dark, `W=500`, axe at zero
+      Done as: presets picker with notes, trust toggle, `--permission-mode` select, the file editor, each
+      PreToolUse hook's exit code, the 14 scenarios with live decisions plus your own call, the why panel.
+      Links: allow-deny → localAllowUnderDeny, modes → acceptEdits, paths → userSlashAnchor, settings-files →
+      cliDenyOverLocalAllow, start → untrusted, claude-md and imports-rules → reference; approve, resume and
+      context have no lab link (hookBlocksPush and disableAllHooks wait for the hooks chapter)
+- [x] Verify as for modules: check, lint, test, EN/DE, light/dark, `W=500`, axe at zero
 
 ### Phase 5 – `sim/session` + Session Explorer
 

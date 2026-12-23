@@ -13,5 +13,6 @@ export default {
 		{ page: 'memory', anchor: 'path-specific-rules' },
 		{ page: 'memory', anchor: 'user-level-rules' }
 	],
-	related: ['memory/claude-md']
+	related: ['memory/claude-md'],
+	lab: {}
 } satisfies ModuleMetaInput;

@@ -2,12 +2,14 @@
 	import PageMeta from '#lib/ui/PageMeta.svelte';
 	import DocsBox from '#lib/ui/DocsBox.svelte';
 	import { t } from '#lib/i18n/index.ts';
-	import { chapterHref, moduleHref } from '#lib/paths.ts';
+	import { chapterHref, labHref, moduleHref } from '#lib/paths.ts';
+	import { presetById } from '#lib/lab/presets.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const lang = $derived(data.lang);
 	const Content = $derived(data.Content);
+	const labPreset = $derived(presetById(data.meta.lab?.preset));
 </script>
 
 <PageMeta
@@ -28,6 +30,17 @@
 	</div>
 
 	<DocsBox docs={data.meta.docs} />
+
+	{#if data.meta.lab}
+		<a class="panel lab" href={labHref(lang, labPreset?.id)}>
+			<strong>{t(lang, 'module.lab')}</strong>
+			<span>
+				{labPreset
+					? t(lang, 'module.labPreset', { preset: labPreset.title[lang] })
+					: t(lang, 'module.labReference')}
+			</span>
+		</a>
+	{/if}
 
 	{#if data.related.length}
 		<section class="related">
@@ -62,6 +75,19 @@
 <style>
 	article {
 		max-width: var(--content-width);
+	}
+	.lab {
+		display: grid;
+		gap: 0.2rem;
+		margin-top: 1.5rem;
+		padding: 0.75rem 1rem;
+		text-decoration: none;
+		color: var(--ink);
+		border-left: 4px solid var(--accent);
+	}
+	.lab span {
+		color: var(--ink-2);
+		font-size: 0.95rem;
 	}
 	.eyebrow {
 		color: var(--accent);

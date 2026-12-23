@@ -1,0 +1,65 @@
+// The files of a setup as the lab's file editor lists them: the five settings levels (highest
+// precedence first, as the docs name each file) and the instruction files (yours first, then the
+// repo's top-down). Pure; FileEditor.svelte reads and writes the setup through these keys.
+
+import type { Source } from '#lib/sim/permissions/types.ts';
+import { levelFile, levels } from '#lib/sim/settings/resolve.ts';
+import type { Setup } from './setup.ts';
+
+export type FileKey = `settings:${Source}` | `memory:${string}`;
+
+export interface LabFile {
+	key: FileKey;
+	group: 'settings' | 'memory';
+	/** How the file is named: `.claude/settings.json`, `~/.claude/CLAUDE.md`, `migrations/CLAUDE.md`. */
+	name: string;
+	language: 'json' | 'markdown';
+	level?: Source;
+	text: string;
+}
+
+/** A path as you'd write it: relative to the start directory, or from `~`. */
+export function shortPath(setup: Pick<Setup, 'cwd' | 'home'>, path: string): string {
+	if (path.startsWith(setup.cwd + '/')) return path.slice(setup.cwd.length + 1);
+	if (path.startsWith(setup.home + '/')) return '~' + path.slice(setup.home.length);
+	return path;
+}
+
+export function labFiles(setup: Setup): LabFile[] {
+	const settings: LabFile[] = levels.map((level) => ({
+		key: `settings:${level}`,
+		group: 'settings',
+		name: levelFile[level],
+		language: 'json',
+		level,
+		text: setup.settings[level] ?? ''
+	}));
+	const inRepo = (p: string) => p.startsWith(setup.cwd + '/');
+	const memory: LabFile[] = Object.keys(setup.memory)
+		.sort(
+			(a, b) =>
+				Number(inRepo(a)) - Number(inRepo(b)) ||
+				depth(owner(a)) - depth(owner(b)) ||
+				Number(a.includes('/.claude/')) - Number(b.includes('/.claude/')) ||
+				a.localeCompare(b)
+		)
+		.map((path) => ({
+			key: `memory:${path}`,
+			group: 'memory',
+			name: shortPath(setup, path),
+			language: 'markdown',
+			text: setup.memory[path]
+		}));
+	return [...settings, ...memory];
+}
+
+const depth = (p: string) => p.split('/').length;
+/** The folder a file belongs to: `.claude/` files (CLAUDE.md, rules) count as their project's. */
+const owner = (p: string) =>
+	p.includes('/.claude/') ? p.replace(/\/\.claude\/.*$/, '') : p.replace(/\/[^/]*$/, '');
+
+/** Write a file's new text into the setup. An empty settings file means no file at that level. */
+export function writeFile(setup: Setup, key: FileKey, text: string): void {
+	if (key.startsWith('settings:')) setup.settings[key.slice(9) as Source] = text;
+	else setup.memory[key.slice(7)] = text;
+}

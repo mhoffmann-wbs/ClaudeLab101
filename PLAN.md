@@ -211,7 +211,7 @@ behaviour of its own. Shape as in the architecture section (file editor, scenari
       shows pinned in `lab.test.ts`, e.g. a local allow under a project deny, `defaultMode: acceptEdits`,
       a hook that blocks `git push`, an untrusted folder, `--settings` deny over local allow, a `/`-anchored
       Read rule
-- [ ] File editor: CodeMirror per file as in `../SQLLab101/src/lib/editor/codemirror.ts` (dynamic import on
+- [x] File editor: CodeMirror per file as in `../SQLLab101/src/lib/editor/codemirror.ts` (dynamic import on
       mount), JSON and Markdown modes; add `@codemirror/lang-json` and `@codemirror/lang-markdown` with
       `npm install` at the siblings' versions, never by regenerating the lock. Broken JSON shows the
       resolver's "ignored" reason instead of breaking the page

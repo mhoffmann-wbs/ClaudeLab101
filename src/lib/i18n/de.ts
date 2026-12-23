@@ -91,5 +91,17 @@ export default {
 	'perm.partReadOnly': 'nur lesend',
 	'perm.partAcceptEdits': 'acceptEdits',
 	'perm.unparseable':
-		'Der Befehl endet mit && oder || ohne etwas dahinter. Er lässt sich nicht zerlegen, also greift keine Allow-Regel.'
+		'Der Befehl endet mit && oder || ohne etwas dahinter. Er lässt sich nicht zerlegen, also greift keine Allow-Regel.',
+	'settings.level.managed': 'Verwaltet',
+	'settings.level.cli': 'Kommandozeile',
+	'settings.level.local': 'Projekt lokal',
+	'settings.level.project': 'Geteiltes Projekt',
+	'settings.level.user': 'Benutzer',
+	'settings.ignored.brokenFile': 'kein gültiges JSON, also gilt nichts aus dieser Datei',
+	'settings.ignored.invalidRule': 'keine gültige Regel: übersprungen, der Rest der Datei gilt',
+	'settings.ignored.notFromProject':
+		'Projekt- und lokale Einstellungen können diesen Wert nicht setzen',
+	'settings.ignored.waitsForTrust': 'wartet, bis du dem Ordner vertraust',
+	'settings.ignored.managedRulesOnly':
+		'die verwalteten Einstellungen lassen nur ihre eigenen Regeln zu'
 } satisfies Record<keyof typeof en, string>;

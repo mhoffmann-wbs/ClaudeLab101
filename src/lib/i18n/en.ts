@@ -86,5 +86,15 @@ export default {
 	'perm.partReadOnly': 'read-only',
 	'perm.partAcceptEdits': 'acceptEdits',
 	'perm.unparseable':
-		'The command ends in && or || with nothing after it, so it can’t be split and no allow rule applies.'
+		'The command ends in && or || with nothing after it, so it can’t be split and no allow rule applies.',
+	'settings.level.managed': 'Managed',
+	'settings.level.cli': 'Command line',
+	'settings.level.local': 'Project local',
+	'settings.level.project': 'Shared project',
+	'settings.level.user': 'User',
+	'settings.ignored.brokenFile': 'not valid JSON, so nothing in this file applies',
+	'settings.ignored.invalidRule': 'not a valid rule: skipped, the rest of the file applies',
+	'settings.ignored.notFromProject': 'project and local settings can’t set this value',
+	'settings.ignored.waitsForTrust': 'waits until you trust the folder',
+	'settings.ignored.managedRulesOnly': 'managed settings allow only their own rules'
 };

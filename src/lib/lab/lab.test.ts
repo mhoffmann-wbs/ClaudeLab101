@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { ToolCall } from '#lib/sim/permissions/types.ts';
+import { labFiles, writeFile } from './files.ts';
 import { runScenario } from './run.ts';
 import { NO_PUSH_HOOK, presetById, presets } from './presets.ts';
 import { scenarios } from './scenarios.ts';
@@ -238,5 +239,32 @@ describe('lab/presets', () => {
 		const r = runScenario(presetById('disableAllHooks')!.setup(), scenario('editLegacy').call);
 		expect(r.hooks.skipped.map((h) => h.reason)).toEqual(['disabled']);
 		expect(r.rule?.text).toBe('Edit(src/**)');
+	});
+});
+
+describe('lab/files', () => {
+	it('lists the five levels highest first, then your instructions and the repo top-down', () => {
+		expect(labFiles(referenceSetup()).map((f) => f.name)).toEqual([
+			'managed-settings.json',
+			'--settings',
+			'.claude/settings.local.json',
+			'.claude/settings.json',
+			'~/.claude/settings.json',
+			'~/.claude/CLAUDE.md',
+			'CLAUDE.md',
+			'.claude/rules/fares.md',
+			'.claude/rules/testing.md',
+			'migrations/CLAUDE.md'
+		]);
+	});
+
+	it('a write lands in the setup; broken JSON reaches the resolver as an ignored file', () => {
+		const s = referenceSetup();
+		writeFile(s, 'settings:local', '{ "permissions": ');
+		writeFile(s, `memory:${ROOT}/CLAUDE.md`, '# sleeper');
+		expect(s.memory[`${ROOT}/CLAUDE.md`]).toBe('# sleeper');
+		expect(runScenario(s, bash('npm test')).ignored).toMatchObject([
+			{ source: 'local', reason: 'brokenFile' }
+		]);
 	});
 });

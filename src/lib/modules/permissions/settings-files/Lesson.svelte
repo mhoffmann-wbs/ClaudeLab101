@@ -14,7 +14,6 @@
 		permissionRules,
 		resolveSettings,
 		valueAt,
-		type IgnoreReason,
 		type Json
 	} from '#lib/sim/settings/resolve.ts';
 	import { files, rows } from './examples.ts';
@@ -27,13 +26,6 @@
 	const L = {
 		en: {
 			stack: 'The settings files of one session, highest precedence on top',
-			level: {
-				managed: 'Managed',
-				cli: 'Command line',
-				local: 'Project local',
-				project: 'Shared project',
-				user: 'User'
-			},
 			empty: 'no file',
 			reset: 'Reset all files',
 			trusted: 'You have trusted the sleeper folder',
@@ -43,13 +35,6 @@
 			nothingLost: 'Nothing: every value applies.',
 			overriddenBy: 'overridden by {by}',
 			restrictive: '{by} sets the restrictive true, which holds',
-			reason: {
-				brokenFile: 'not valid JSON, so nothing in this file applies',
-				invalidRule: 'not a valid rule: skipped, the rest of the file applies',
-				notFromProject: 'project and local settings can’t set this value',
-				waitsForTrust: 'waits until you trust the folder',
-				managedRulesOnly: 'managed settings allow only their own rules'
-			} satisfies Record<IgnoreReason, string>,
 			calls: 'What the calls get',
 			mode: 'The session starts in {mode}',
 			modeFrom: 'set in {file}',
@@ -58,13 +43,6 @@
 		},
 		de: {
 			stack: 'Die Einstellungsdateien einer Sitzung, höchster Rang oben',
-			level: {
-				managed: 'Verwaltet',
-				cli: 'Kommandozeile',
-				local: 'Projekt lokal',
-				project: 'Geteiltes Projekt',
-				user: 'Benutzer'
-			},
 			empty: 'keine Datei',
 			reset: 'Alle Dateien zurücksetzen',
 			trusted: 'Du hast dem Ordner sleeper vertraut',
@@ -74,13 +52,6 @@
 			nothingLost: 'Nichts: jeder Wert gilt.',
 			overriddenBy: 'überschrieben von der Ebene {by}',
 			restrictive: 'die Ebene {by} setzt das strengere true, und das hält',
-			reason: {
-				brokenFile: 'kein gültiges JSON, also gilt nichts aus dieser Datei',
-				invalidRule: 'keine gültige Regel: übersprungen, der Rest der Datei gilt',
-				notFromProject: 'Projekt- und lokale Einstellungen können diesen Wert nicht setzen',
-				waitsForTrust: 'wartet, bis du dem Ordner vertraust',
-				managedRulesOnly: 'die verwalteten Einstellungen lassen nur ihre eigenen Regeln zu'
-			} satisfies Record<IgnoreReason, string>,
 			calls: 'Was die Aufrufe bekommen',
 			mode: 'Die Sitzung startet im Modus {mode}',
 			modeFrom: 'gesetzt in {file}',
@@ -89,6 +60,7 @@
 		}
 	};
 	const s = $derived(L[lang]);
+	const lvl = (l: Source) => t(lang, `settings.level.${l}`);
 
 	const blank = Object.fromEntries(levels.map((l) => [l, files[l] ?? ''])) as Record<
 		Source,
@@ -107,7 +79,7 @@
 	);
 
 	const show = (v: Json | undefined) => JSON.stringify(v);
-	const name = (l: Source) => `${levelFile[l]} (${s.level[l]})`;
+	const name = (l: Source) => `${levelFile[l]} (${lvl(l)})`;
 
 	/** Every value in effect, single values and list entries, with its level. */
 	const effective = $derived([
@@ -130,13 +102,13 @@
 			source: o.source,
 			path: o.path,
 			value: show(o.value),
-			why: (o.restrictive ? s.restrictive : s.overriddenBy).replace('{by}', s.level[o.by])
+			why: (o.restrictive ? s.restrictive : s.overriddenBy).replace('{by}', lvl(o.by))
 		})),
 		...resolved.ignored.map((i) => ({
 			source: i.source,
 			path: i.path,
 			value: i.value === undefined ? '' : show(i.value),
-			why: s.reason[i.reason] + (i.detail ? `: ${i.detail}` : '')
+			why: t(lang, `settings.ignored.${i.reason}`) + (i.detail ? `: ${i.detail}` : '')
 		}))
 	]);
 
@@ -170,7 +142,7 @@
 			<li>
 				<label for="{uid}-{l}">
 					<span class="rank">{i + 1}</span>
-					<strong>{s.level[l]}</strong>
+					<strong>{lvl(l)}</strong>
 					<code>{levelFile[l]}</code>
 					{#if !texts[l].trim()}<span class="empty">· {s.empty}</span>{/if}
 				</label>
@@ -195,7 +167,7 @@
 			{#each effective as e, i (i)}
 				<li>
 					<code>{e.path}: {e.value}</code>
-					<span class="lvl">{s.level[e.source]}</span>
+					<span class="lvl">{lvl(e.source)}</span>
 				</li>
 			{/each}
 		</ul>
@@ -209,7 +181,7 @@
 			{#each lost as e, i (i)}
 				<li>
 					<code><s>{e.path}{e.value ? `: ${e.value}` : ''}</s></code>
-					<span class="lvl">{s.level[e.source]}</span>
+					<span class="lvl">{lvl(e.source)}</span>
 					<span class="why">{e.why}</span>
 				</li>
 			{/each}

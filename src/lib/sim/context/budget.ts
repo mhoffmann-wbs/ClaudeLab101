@@ -6,7 +6,8 @@
 //   illustrative token table is pinned in context.test.ts.
 // - context-window#what-survives-compaction: startup content reloads; path-scoped rules, nested
 //   CLAUDE.md files and hook context loaded during the conversation are summarized away; invoked
-//   skill bodies come back (per-skill and total caps not modelled).
+//   skill bodies come back within sim/skills' caps (`reattach`: 5K per skill, 25K in all, newest
+//   first; an item's label names its skill).
 // - model-config#set-the-auto-compact-window: CLAUDE_CODE_AUTO_COMPACT_WINDOW > `--autocompact` >
 //   `/autocompact` (modelSettings) > `autoCompactWindow` > default; command and flag take 100K or more,
 //   `k`/`M` suffixes and bare 100–1000 as thousands; capped at the model's window.
@@ -19,6 +20,8 @@
 // Left out: idle compaction, cloud sessions, gateways and unknown model IDs, sessions that run past
 // 400K on auto, subagent windows, managed modelSettings, the prompt cache. Token counts are inputs:
 // `estimateTokens` is a rough rule of thumb for display, not Claude's tokenizer.
+
+import { reattach } from '#lib/sim/skills/lifecycle.ts';
 
 export type Part =
 	| 'system' // system prompt, environment info, output style
@@ -148,13 +151,18 @@ export function wouldCompact(items: readonly ContextItem[], win: CompactWindow):
 
 /**
  * The context after a compaction: startup items reload, the conversation becomes one summary, and
- * invoked skill bodies are added back (context-window#what-survives-compaction).
+ * invoked skill bodies are added back, newest first, within their caps
+ * (context-window#what-survives-compaction, skills#skill-content-lifecycle).
  */
 export function compact(items: readonly ContextItem[], summaryTokens: number): ContextItem[] {
+	const skills = items.filter((i) => !i.startup && i.part === 'skill');
+	const back = reattach(skills.map((i) => ({ skill: i.label, tokens: i.tokens })))
+		.filter((r) => r.kept > 0)
+		.reverse();
 	return [
 		...items.filter((i) => i.startup),
 		{ label: 'Conversation summary', part: 'summary', tokens: summaryTokens },
-		...items.filter((i) => !i.startup && i.part === 'skill')
+		...back.map((r) => ({ label: r.skill, part: 'skill' as const, tokens: r.kept }))
 	];
 }
 

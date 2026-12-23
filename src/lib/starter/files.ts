@@ -18,6 +18,7 @@ import claudeHooksNoPush from '/starter/sleeper/.claude/hooks/no-push.ts?raw';
 import claudeHooksReply from '/starter/sleeper/.claude/hooks/reply.ts?raw';
 import claudeHooksRunTests from '/starter/sleeper/.claude/hooks/run-tests.ts?raw';
 import claudeHooksProtectLegacy from '/starter/sleeper/.claude/hooks/protect-legacy.ts?raw';
+import claudeSkillsQuote from '/starter/sleeper/.claude/skills/quote/SKILL.md?raw';
 import claudeRulesFares from '/starter/sleeper/.claude/rules/fares.md?raw';
 import claudeRulesTesting from '/starter/sleeper/.claude/rules/testing.md?raw';
 import env from '/starter/sleeper/.env?raw';
@@ -35,6 +36,7 @@ export const dotFiles: Record<string, string> = {
 	'.claude/hooks/run-tests.ts': claudeHooksRunTests,
 	'.claude/rules/fares.md': claudeRulesFares,
 	'.claude/rules/testing.md': claudeRulesTesting,
+	'.claude/skills/quote/SKILL.md': claudeSkillsQuote,
 	'.env': env,
 	'.env.example': envExample,
 	'.github/workflows/ci.yml': githubCi,

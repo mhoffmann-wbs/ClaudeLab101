@@ -323,8 +323,16 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       a table of the met commands by the docs' workflow stages, each linking its module. 16 sim tests.
       Assumed: the order of several matches, what counts as a close match after a typo, that the menu
       only filters before the first space. Terminal task: `/clera`, then `/new`
-- [ ] `skills/skill-md` (20): `SKILL.md`, descriptions at startup, the body on invocation, what compaction
+- [x] `skills/skill-md` (20): `SKILL.md`, descriptions at startup, the body on invocation, what compaction
       keeps (new `sim/skills`, sim/context)
+      Done as: the starter's `.claude/skills/quote/SKILL.md` (editable; named arguments, an `!` line
+      running the new `scripts/quote.ts --routes`, `allowed-tools` for that script) against four
+      messages (`/quote` with all or one argument, a matching question, `/quote` later in the
+      message): the listing line, the `/` menu, who invokes, the rendered text or why it aborts, and
+      what a compaction brings back with 0–6 later skills. New `sim/skills` (frontmatter, listing,
+      invocation, substitutions, `!` commands checked through sim/permissions, lifecycle caps; 30
+      tests); sim/context `compact` now applies the 5K/25K caps. Assumed: a skill that no longer
+      fits the 25K budget drops with every older one; which arguments Claude passes is an example
 - [ ] `skills/output-styles` (30): output styles and where they sit in the context
 - [ ] `claude/models` (10): models and their windows, when to use which (sim/context `models`)
 - [ ] `claude/tokens` (20): tokens, the context window, what each part costs (sim/context)
@@ -358,6 +366,9 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
 - `permissions/allow-deny`: a WebFetch domain rule (`domain:*.example.com` vs the apex); a Read deny that also
   blocks Edit; `Bash(* --version)` as a rule with a leading wildcard.
 
+- `skills/skill-md`: `user-invocable: false` as background knowledge (a `legacy-tariff` skill);
+  `context: fork` with `agent: Explore`; a personal skill of the same name (personal beats project);
+  `skillOverrides` from `/skills`; `when_to_use` past the 1,536-character cap.
 - `skills/commands`: stacking skills (`/skill-a /skill-b args`, up to six, stopping at a forked
   skill) once sim/skills exists; `/btw` as a side question that stays out of the context; `/model`
   sent mid-turn.

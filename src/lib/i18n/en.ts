@@ -121,6 +121,11 @@ export default {
 	'lab.memorySkip.importTooDeep': 'more than four import hops',
 	'lab.memorySkip.importMissing': 'the imported file doesn’t exist',
 	'lab.memorySkip.externalImport': 'outside the working directory and not approved',
+	'module.explorer': 'Step through it in the Session Explorer →',
+	'module.explorerPreset':
+		'Opens on the preset “{preset}”: a whole Night Train session, step by step, with what decides each step.',
+	'module.explorerReference':
+		'Opens on the reference setup: a whole Night Train session, step by step, with what decides each step.',
 	'module.lab': 'Try it in the Config Lab →',
 	'module.labPreset':
 		'Opens on the preset “{preset}”: fire Night Train calls at it and see what decides them.',

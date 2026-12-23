@@ -128,6 +128,11 @@ export default {
 	'lab.memorySkip.importTooDeep': 'mehr als vier Import-Stufen',
 	'lab.memorySkip.importMissing': 'die importierte Datei gibt es nicht',
 	'lab.memorySkip.externalImport': 'außerhalb des Arbeitsverzeichnisses und nicht bestätigt',
+	'module.explorer': 'Schritt für Schritt im Session Explorer →',
+	'module.explorerPreset':
+		'Öffnet mit dem Preset „{preset}“: eine ganze Nachtzug-Sitzung, Schritt für Schritt, mit dem, was jeden Schritt entscheidet.',
+	'module.explorerReference':
+		'Öffnet mit dem Referenz-Setup: eine ganze Nachtzug-Sitzung, Schritt für Schritt, mit dem, was jeden Schritt entscheidet.',
 	'module.lab': 'Probier es im Config Lab aus →',
 	'module.labPreset':
 		'Öffnet mit dem Preset „{preset}“: schick Nachtzug-Aufrufe dagegen und sieh, was sie entscheidet.',

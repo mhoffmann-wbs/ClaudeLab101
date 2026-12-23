@@ -8,7 +8,8 @@
 // - hooks#hook-lifecycle: SessionStart once, UserPromptSubmit and Stop per turn, PreToolUse and
 //   PostToolUse (PostToolUseFailure) per tool call; hooks#exit-code-2-behavior-per-event (a blocked
 //   prompt never reaches Claude; a Stop block keeps Claude going); hooks#stop (Stop doesn't run when
-//   you interrupt).
+//   you interrupt); hooks#posttooluse-decision-control (a block adds its reason next to the result:
+//   feedback Claude reacts to with the step's `ifFeedback` steps).
 // - permissions#precedence-among-rules-hooks-and-mods (sim/hooks → decideWithHooks), then
 //   permissions#permission-system: the prompt, your answer (sim/permissions/prompt.ts), "don't ask
 //   again" saved to `.claude/settings.local.json`, a file-modification approval until session end.
@@ -30,6 +31,7 @@
 //   tool output caps. Tool calls with `ifRefused` steps stand for Claude reacting to a refusal; what
 //   it would really do instead isn't simulated.
 // - A denied or refused call adds its reason (or a fixed size) as the tool result.
+// - Hooks don't run: the setup says what each returns, per run if `hookSequences` gives a list.
 
 import { compact, compactWindow, estimateTokens, usage } from '../context/budget.ts';
 import type { CompactWindow, ContextItem, Usage } from '../context/budget.ts';
@@ -65,7 +67,7 @@ import {
 	type Resolved
 } from '../settings/resolve.ts';
 import type { Change, Conversation } from './checkpoints.ts';
-import type { Setup } from './setup.ts';
+import { hookResult, type Setup } from './setup.ts';
 
 /** One of Claude's steps: a tool call, or text. */
 export type ClaudeStep = ToolStep | SayStep;
@@ -81,6 +83,8 @@ export interface ToolStep {
 	writes?: Record<string, string | null>;
 	/** What Claude does instead when the call is denied or you refuse it with a comment. */
 	ifRefused?: ClaudeStep[];
+	/** What Claude does when a PostToolUse (or PostToolUseFailure) hook blocks: its reason is feedback. */
+	ifFeedback?: ClaudeStep[];
 }
 
 export interface SayStep {
@@ -179,7 +183,7 @@ export type TraceEvent = Base &
 				localFile?: string;
 				/** The call stopped the turn (No without a comment, Esc). */
 				endsTurn?: boolean;
-				/** Part of a step's `ifRefused` or a turn's `ifStopBlocked`: what Claude did instead. */
+				/** Part of a step's `ifRefused`/`ifFeedback` or a turn's `ifStopBlocked`: what Claude did instead. */
 				instead?: string;
 		  }
 		| { kind: 'say'; instead?: string }
@@ -238,6 +242,8 @@ export function runSession(script: Script, config: SessionConfig): Trace {
 	});
 
 	const events: TraceEvent[] = [];
+	/** How often each hook command has run, for `hookSequences`. */
+	const runs = new Map<string, number>();
 	let items: ContextItem[] = [];
 	let turn = -1;
 	/** Files the session's tool calls touched since the last compaction (for on-demand memory). */
@@ -257,7 +263,11 @@ export function runSession(script: Script, config: SessionConfig): Trace {
 	};
 	const hooks = (event: HookEvent, trigger: Trigger): HookRun => {
 		const selection = selectHooks(hookConfig(resolved), event, trigger, env);
-		const results = selection.runs.map((s) => setup.hookResults[s.handler.command] ?? { exit: 0 });
+		const results = selection.runs.map((s) => {
+			const n = runs.get(s.handler.command) ?? 0;
+			runs.set(s.handler.command, n + 1);
+			return hookResult(setup, s.handler.command, n);
+		});
 		return { selection, results, effect: combine(event, results) };
 	};
 	/** What hooks give Claude (context, and reasons where Claude sees them) as one context item. */
@@ -318,11 +328,12 @@ export function runSession(script: Script, config: SessionConfig): Trace {
 			const r = runTool(step, instead);
 			if (r === 'stop') return false;
 			if (r === 'refused' && step.ifRefused && !runSteps(step.ifRefused, step.id)) return false;
+			if (r === 'feedback' && step.ifFeedback && !runSteps(step.ifFeedback, step.id)) return false;
 		}
 		return true;
 	};
 
-	const runTool = (step: ToolStep, instead?: string): 'ok' | 'refused' | 'stop' => {
+	const runTool = (step: ToolStep, instead?: string): 'ok' | 'refused' | 'feedback' | 'stop' => {
 		const pre = hooks('PreToolUse', { call: step.call });
 		const outcome = decideWithHooks(step.call, pre.effect, rules, mode, env);
 		const call = outcome.call;
@@ -405,7 +416,8 @@ export function runSession(script: Script, config: SessionConfig): Trace {
 			instead
 		});
 		if (endsTurn) return 'stop';
-		return ran ? 'ok' : 'refused';
+		if (!ran) return 'refused';
+		return post?.effect.blocked ? 'feedback' : 'ok';
 	};
 
 	/** A file tool's touch: the instruction files it loads that aren't in context yet. */
@@ -468,6 +480,7 @@ export function toConversation(
 			if (s.kind !== 'tool') return;
 			steps.set(s.id, s);
 			if (s.ifRefused) collect(s.ifRefused);
+			if (s.ifFeedback) collect(s.ifFeedback);
 		});
 	script.turns.forEach((t) => (collect(t.steps), collect(t.ifStopBlocked ?? [])));
 

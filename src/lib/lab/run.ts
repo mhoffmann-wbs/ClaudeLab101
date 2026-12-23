@@ -39,6 +39,7 @@ import {
 	type Overridden,
 	type Resolved
 } from '#lib/sim/settings/resolve.ts';
+import { hookResult } from '#lib/sim/session/setup.ts';
 import { startingMode } from '#lib/sim/settings/mode.ts';
 import type { Setup } from './setup.ts';
 
@@ -122,7 +123,7 @@ export function runScenario(setup: Setup, call: ToolCall): ScenarioRecord {
 	const { mode, modeFrom, modeUnmodelled } = startingMode(resolved, setup.mode);
 
 	const hooks = selectHooks(hookConfig(resolved), 'PreToolUse', { call }, env);
-	const hookResults = hooks.runs.map((s) => setup.hookResults[s.handler.command] ?? { exit: 0 });
+	const hookResults = hooks.runs.map((s) => hookResult(setup, s.handler.command));
 	const hookEffect = combine('PreToolUse', hookResults);
 	const outcome = decideWithHooks(call, hookEffect, rules, mode, env);
 

@@ -4,7 +4,7 @@
 
 import de from '#lib/i18n/de.ts';
 import en from '#lib/i18n/en.ts';
-import type { Lang } from '#lib/i18n/langs.ts';
+import type { Lang, Localized } from '#lib/i18n/langs.ts';
 import { shortPath } from '#lib/lab/files.ts';
 import type { Setup } from '#lib/lab/setup.ts';
 import { callLabel } from '#lib/sim/permissions/call.ts';
@@ -47,11 +47,19 @@ export function reasonText(e: ToolEvent, lang: Lang): string {
 	});
 }
 
+/** The words of a script: your prompts and Claude's texts, by turn and step id. */
+export interface Words {
+	prompts: Record<string, Localized>;
+	says: Record<string, Localized>;
+}
+
+/** A caption for one event. `words` default to the Explorer's script; a module passes its own. */
 export function caption(
 	e: TraceEvent,
 	trace: Trace,
 	setup: Pick<Setup, 'cwd' | 'home'>,
-	lang: Lang
+	lang: Lang,
+	words: Words = { prompts, says }
 ): Caption {
 	const L = text[lang];
 	const C = L.cap;
@@ -81,7 +89,7 @@ export function caption(
 			const before =
 				(e.switchedFrom ? fill(C.switched, { from: e.switchedFrom, mode: e.mode }) : '') +
 				(e.blocked ? C.blocked : '');
-			return { title: C.promptTitle, text: before + `“${prompts[e.id]?.[lang] ?? e.id}”` };
+			return { title: C.promptTitle, text: before + `“${words.prompts[e.id]?.[lang] ?? e.id}”` };
 		}
 		case 'tool': {
 			const answer = e.answer ? L.answer[e.answer] : '';
@@ -104,7 +112,7 @@ export function caption(
 			return { title: callLabel(e.call), text: parts.join('').trim(), tone };
 		}
 		case 'say':
-			return { title: C.sayTitle, text: says[e.id]?.[lang] ?? e.id };
+			return { title: C.sayTitle, text: words.says[e.id]?.[lang] ?? e.id };
 		case 'compact':
 			return {
 				title: C.compactTitle,

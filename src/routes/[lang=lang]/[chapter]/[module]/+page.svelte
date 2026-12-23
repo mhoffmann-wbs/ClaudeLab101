@@ -2,7 +2,8 @@
 	import PageMeta from '#lib/ui/PageMeta.svelte';
 	import DocsBox from '#lib/ui/DocsBox.svelte';
 	import { t } from '#lib/i18n/index.ts';
-	import { chapterHref, labHref, moduleHref } from '#lib/paths.ts';
+	import { chapterHref, explorerHref, labHref, moduleHref } from '#lib/paths.ts';
+	import { presetById as explorerPresetById } from '#lib/explorer/presets.ts';
 	import { presetById } from '#lib/lab/presets.ts';
 	import type { PageProps } from './$types';
 
@@ -10,6 +11,7 @@
 	const lang = $derived(data.lang);
 	const Content = $derived(data.Content);
 	const labPreset = $derived(presetById(data.meta.lab?.preset));
+	const explorerPreset = $derived(explorerPresetById(data.meta.explorer?.preset));
 </script>
 
 <PageMeta
@@ -38,6 +40,17 @@
 				{labPreset
 					? t(lang, 'module.labPreset', { preset: labPreset.title[lang] })
 					: t(lang, 'module.labReference')}
+			</span>
+		</a>
+	{/if}
+
+	{#if data.meta.explorer}
+		<a class="panel lab" href={explorerHref(lang, explorerPreset?.id)}>
+			<strong>{t(lang, 'module.explorer')}</strong>
+			<span>
+				{explorerPreset && explorerPreset.id !== 'reference'
+					? t(lang, 'module.explorerPreset', { preset: explorerPreset.title[lang] })
+					: t(lang, 'module.explorerReference')}
 			</span>
 		</a>
 	{/if}

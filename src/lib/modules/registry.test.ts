@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { langs } from '#lib/i18n/langs.ts';
 import { chapters } from './chapters.ts';
+import { presetById as explorerPreset } from '#lib/explorer/presets.ts';
 import { presetById } from '#lib/lab/presets.ts';
 import { loadContent, modules } from './registry.ts';
 
@@ -37,6 +38,13 @@ describe('module registry', () => {
 	it('opens the Config Lab only on presets that exist', () => {
 		for (const m of modules)
 			if (m.lab?.preset) expect(presetById(m.lab.preset), `${m.chapter}/${m.slug}`).toBeDefined();
+	});
+
+	it('opens the Session Explorer only on presets that exist', () => {
+		const missing = modules
+			.filter((m) => m.explorer?.preset && !explorerPreset(m.explorer.preset))
+			.map((m) => `${m.chapter}/${m.slug}`);
+		expect(missing).toEqual([]);
 	});
 
 	it('pins every module’s claims in a test next to it', () => {

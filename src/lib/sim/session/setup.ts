@@ -16,6 +16,12 @@ export interface Setup {
 	settings: Partial<Record<Source, string>>;
 	/** What a hook command returns, keyed by the command as written. Not listed: exit 0, no output. */
 	hookResults: Record<string, HookResult>;
+	/**
+	 * What a hook command returns on its first, second, … run in a session (the last one repeats),
+	 * for hooks whose answer changes, such as a test run that fails and then passes. Takes precedence
+	 * over `hookResults`.
+	 */
+	hookSequences?: Record<string, HookResult[]>;
 	/** The directory Claude Code starts in, and your home directory. Absolute. */
 	cwd: string;
 	home: string;
@@ -25,4 +31,11 @@ export interface Setup {
 	trusted: boolean;
 	/** The instruction files (CLAUDE.md, CLAUDE.local.md, .claude/rules/), absolute path → text. */
 	memory: Record<string, string>;
+}
+
+/** What a hook command returns on its run number `n` (0 = first) in a session. */
+export function hookResult(setup: Setup, command: string, n = 0): HookResult {
+	const seq = setup.hookSequences?.[command];
+	if (seq?.length) return seq[Math.min(n, seq.length - 1)];
+	return setup.hookResults[command] ?? { exit: 0 };
 }

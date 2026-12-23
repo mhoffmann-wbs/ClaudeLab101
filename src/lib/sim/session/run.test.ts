@@ -444,3 +444,58 @@ describe('toConversation → checkpoints', () => {
 		expect(rewind(conv, 1, 'code').files[fares]).toBe('v1');
 	});
 });
+
+describe('hooks whose answer changes, and feedback (hooks#posttooluse-decision-control)', () => {
+	const cmd = 'run-tests';
+	const post = (s: Setup) => {
+		s.settings.project = project(
+			hooks(
+				`{"PostToolUse": [{"matcher": "Edit", "hooks": [{"type": "command", "command": "${cmd}"}]}]}`
+			)
+		);
+		s.hookSequences = { [cmd]: [{ exit: 2, stderr: '1 test failed' }, { exit: 0 }] };
+	};
+	const turns = [
+		turn('t1', [
+			tool('edit', { tool: 'Edit', path: 'src/fares.ts' }, 100, {
+				ifFeedback: [tool('fix', { tool: 'Edit', path: 'src/fares.ts' }, 100)]
+			}),
+			say('done')
+		])
+	];
+
+	it('a PostToolUse block is feedback: Claude runs the ifFeedback steps, and the next run passes', () => {
+		const t = run(turns, post);
+		expect(t.events.filter((e) => e.kind !== 'start').map((e) => e.id)).toEqual([
+			't1',
+			'edit',
+			'fix',
+			'done',
+			't1:stop'
+		]);
+		expect(ev(t.events, 'tool', 'edit').post?.effect.reasons).toEqual(['1 test failed']);
+		expect(ev(t.events, 'tool', 'fix').post?.effect.blocked).toBe(false);
+		expect(ev(t.events, 'tool', 'fix').instead).toBe('edit');
+	});
+
+	it('without the hook there is no feedback, and Claude goes straight on', () => {
+		const t = run(turns);
+		expect(ev(t.events, 'tool', 'fix')).toBeUndefined();
+	});
+
+	it('the last result of a sequence repeats', () => {
+		const t = run(
+			[
+				turn('t1', [
+					tool('a', { tool: 'Edit', path: 'src/a.ts' }),
+					tool('b', { tool: 'Edit', path: 'src/b.ts' }),
+					tool('c', { tool: 'Edit', path: 'src/c.ts' })
+				])
+			],
+			(s) => (post(s), (s.hookSequences![cmd] = [{ exit: 0 }, { exit: 2, stderr: 'x' }]))
+		);
+		expect(['a', 'b', 'c'].map((id) => ev(t.events, 'tool', id).post?.results[0].exit)).toEqual([
+			0, 2, 2
+		]);
+	});
+});

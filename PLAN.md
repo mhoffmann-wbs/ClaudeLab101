@@ -283,8 +283,13 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       exit 1 with JSON allow, broken JSON, additionalContext) × four calls (allow rule, ask rule, no rule,
       deny rule), the selected reply's output and reading, and exit 2 per event. The starter gained
       `.claude/hooks/reply.ts` (answers as `HOOK_REPLY` says) and `lab/exit-codes.json`
-- [ ] `hooks/after-edits` (30): PostToolUse formatting and feedback, a Stop hook that keeps Claude going until
+- [x] `hooks/after-edits` (30): PostToolUse formatting and feedback, a Stop hook that keeps Claude going until
       the tests pass (sim/session); links the Explorer
+      Done as: two checkboxes (PostToolUse on Edit|Write, Stop) over one runSession script that breaks a fares
+      test; the transcript reuses the Explorer's captions. sim/session gained `hookSequences` (a hook's answer
+      per run) and `ifFeedback` (steps after a PostToolUse block). The starter gained
+      `.claude/hooks/run-tests.ts` (failing tests → exit 2, honours `stop_hook_active`) and
+      `lab/after-edits.json`. Modules can link the Explorer with `explorer` in `meta.ts`
 - [ ] `workflows/plan-mode` (10): explore → plan → code → commit; what plan mode lets through (sim/permissions)
 - [ ] `workflows/verify` (20): give Claude a check: tests first, run them, the loop until green (sim/session)
 - [ ] `workflows/review` (30): read the diff, checkpoints as the undo, commit with Claude

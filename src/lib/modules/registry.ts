@@ -15,6 +15,8 @@ export interface ModuleMetaInput {
 	related?: string[];
 	/** Open the Config Lab from this module: on a preset (lib/lab/presets.ts) or the reference setup. */
 	lab?: { preset?: string };
+	/** Open the Session Explorer from this module: on a preset (lib/explorer/presets.ts) or the reference. */
+	explorer?: { preset?: string };
 }
 
 export interface ModuleMeta extends ModuleMetaInput {

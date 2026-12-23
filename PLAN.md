@@ -151,8 +151,11 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
       (presets for the four anchors and the allow/deny depth difference) and what `Read(.env)` reaches
       (file tools, `cat`/`head`/`tail`/`sed`, not `grep -r` or `node --env-file`). The starter gained
       `tools/agency-export/` (own `src/` and `.env`) for the depth cases
-- [ ] `permissions/settings-files` (40): the five levels, which file wins, lists merged across levels, local vs
-      project, `--settings` (sim/settings)
+- [x] `permissions/settings-files` (40): the five levels, which file wins, lists merged across levels, local vs
+      project, `--settings` (sim/settings). Done as: an editable stack of the five files (user allows
+      `git push`, project denies it and asks before migrations, local allows them and tries
+      `bypassPermissions`), what is in effect with its level, what was overridden or ignored, a trust
+      toggle. Terminal task: a hand-written local allow loses to a `--settings` deny; `/status`
 - [ ] `memory/claude-md` (10): which CLAUDE.md files load at start and which on touch, user / project / local,
       `/init`, `/memory` (sim/memory)
 - [ ] `memory/imports-rules` (20): `@` imports and `.claude/rules/` with `paths` (sim/memory)
@@ -179,6 +182,8 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
 
 - `permissions/modes`: Shift+Tab into plan mode in the terminal task; `dontAsk` with `claude -p` and
   `--allowedTools` as the CI setup.
+- `permissions/settings-files`: an `env` block merged per variable; a restrictive `true` from a project
+  file holding over a managed `false`; the local file at the repo root when you start in a subdirectory.
 - `permissions/allow-deny`: a WebFetch domain rule (`domain:*.example.com` vs the apex); a Read deny that also
   blocks Edit; `Bash(* --version)` as a rule with a leading wildcard.
 

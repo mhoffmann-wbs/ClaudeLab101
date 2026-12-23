@@ -25,8 +25,9 @@
 // `useAutoModeDuringPlan`, …), schema validation of values, the order within the managed tier, a
 // tracked or symlinked local file, `availableModels` and `modelSettings`.
 
+import { expandPath } from '../permissions/paths.ts';
 import { parseRule } from '../permissions/rules.ts';
-import type { Rule, RuleKind, Source } from '../permissions/types.ts';
+import type { Env, Rule, RuleKind, Source } from '../permissions/types.ts';
 
 /** The levels, highest precedence first. */
 export const levels: Source[] = ['managed', 'cli', 'local', 'project', 'user'];
@@ -261,4 +262,26 @@ export function permissionRules(resolved: Resolved): Rule[] {
 		});
 	}
 	return rules;
+}
+
+/**
+ * The session's working directories and block-outside keys from the effective settings, for
+ * `decide` (permissions#working-directories). `addDirs` are the `--add-dir` paths. Relative and `~`
+ * entries resolve against the primary working directory and the home directory.
+ */
+export function sessionEnv(resolved: Resolved, base: Env, addDirs: string[] = []): Env {
+	const listed = valueAt(resolved, 'permissions.additionalDirectories');
+	const dirs = [...addDirs, ...(Array.isArray(listed) ? listed.map(String) : [])].map((d) =>
+		expandPath(base, d)
+	);
+	return {
+		...base,
+		additionalDirectories: [...new Set([...(base.additionalDirectories ?? []), ...dirs])],
+		blockReadsOutside:
+			valueAt(resolved, 'permissions.blockReadsOutsideWorkingDirectories') === true ||
+			base.blockReadsOutside,
+		blockWritesOutside:
+			valueAt(resolved, 'permissions.blockWritesOutsideWorkingDirectories') === true ||
+			base.blockWritesOutside
+	};
 }

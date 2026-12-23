@@ -86,9 +86,10 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build; on `main` 
 - **`src/lib/sim/`** (pure TS, UI-free; the UI words outcomes from codes, `perm.reason.*` in i18n):
   `permissions/` = `rules.ts` (parse `Tool(specifier)`, tool-name globs), `bash.ts` (split compound commands,
   strip wrappers and variables, wildcard match, read-only set, acceptEdits commands), `paths.ts` (gitignore-style
-  Read/Edit patterns with their four anchors, protected paths), `decide.ts` (deny → ask → protected paths →
-  bypass → allow / read-only / acceptEdits → mode fallback). Later phases add `settings/`, `memory/`, `hooks/`,
-  `context/`, `session/` and `vfs.ts` (PLAN.md).
+  Read/Edit patterns with their four anchors, protected paths, `!` carve-outs, working directories), `decide.ts`
+  (deny → ask → critical paths / AskUserQuestion / block-outside → protected paths → bypass → allow / read-only /
+  acceptEdits / plan → mode fallback). Also `settings/` (`resolve.ts`; `sessionEnv()` gives `decide` the working
+  directories), `memory/`, `hooks/`, `context/` and `vfs.ts`; Phase 5 adds `session/` (PLAN.md).
 - **`<TerminalTask>`** (`ui/TerminalTask.svelte`): how to start Claude Code in the starter repo (`start`, e.g.
   `claude --settings lab/<module>.json`), the prompt or command, what you should see and what to do if not.
   `lib/starter/index.ts` → `STARTER_ZIP` turns the download link on once Phase 1 builds the zip.

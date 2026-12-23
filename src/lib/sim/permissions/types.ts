@@ -3,9 +3,13 @@
 // Docs: https://code.claude.com/docs/en/permissions and …/permission-modes (Claude Code, see
 // CC_VERSION in sim/version.ts). What the simulator leaves out is listed in decide.ts.
 
-/** The permission modes the simulator models. `plan` and `auto` involve a classifier and come later. */
-export type Mode = 'default' | 'acceptEdits' | 'dontAsk' | 'bypassPermissions';
-export const modes: Mode[] = ['default', 'acceptEdits', 'dontAsk', 'bypassPermissions'];
+/**
+ * The permission modes the simulator models. `plan` is modelled as it runs without the auto mode
+ * classifier (auto mode unavailable or `useAutoModeDuringPlan` off); `auto` needs the classifier and
+ * isn't modelled.
+ */
+export type Mode = 'default' | 'acceptEdits' | 'plan' | 'dontAsk' | 'bypassPermissions';
+export const modes: Mode[] = ['default', 'acceptEdits', 'plan', 'dontAsk', 'bypassPermissions'];
 
 export type RuleKind = 'deny' | 'ask' | 'allow';
 
@@ -20,13 +24,24 @@ export interface Rule {
 	tool: string;
 	/** The part in parentheses; undefined for a bare tool name (`Bash`, `Bash(*)`). */
 	specifier?: string;
+	/** Written as `Tool(*)`: the same as the bare name, except for file-tool allow rules. */
+	star?: boolean;
+	/** A `param:value` rule (deny and ask only): the input field and the value pattern. */
+	param?: { name: string; value: string };
+	/** Accepted in the settings file but never matches (e.g. an MCP allow rule with parentheses). */
+	inert?: boolean;
 	source: Source;
 }
 
+/** A tool call. `input` holds the other fields Claude sends, for `param:value` rules. */
 export type ToolCall =
-	| { tool: 'Bash'; command: string }
-	| { tool: 'Read' | 'Edit' | 'Write'; path: string }
-	| { tool: 'WebFetch'; url: string }
+	| { tool: 'Bash'; command: string; input?: Record<string, unknown> }
+	| {
+			tool: 'Read' | 'Edit' | 'Write' | 'Glob' | 'Grep';
+			path: string;
+			input?: Record<string, unknown>;
+	  }
+	| { tool: 'WebFetch'; url: string; input?: Record<string, unknown> }
 	| { tool: string; input?: Record<string, unknown> };
 
 /** Where the session runs. All paths absolute, POSIX. */
@@ -34,6 +49,12 @@ export interface Env {
 	/** The directory Claude Code was started in: the primary working directory. */
 	cwd: string;
 	home: string;
+	/** `--add-dir` and `permissions.additionalDirectories`, absolute. */
+	additionalDirectories?: string[];
+	/** `permissions.blockReadsOutsideWorkingDirectories`. */
+	blockReadsOutside?: boolean;
+	/** `permissions.blockWritesOutsideWorkingDirectories`. */
+	blockWritesOutside?: boolean;
 }
 
 export type Decision = 'allow' | 'ask' | 'deny';
@@ -52,7 +73,16 @@ export type Reason =
 	| 'acceptEdits' // acceptEdits mode approves edits and filesystem commands in the working directory
 	| 'bypass' // bypassPermissions approves everything that isn't denied or an ask rule
 	| 'prompt' // nothing approves it: default and acceptEdits ask you
-	| 'dontAsk'; // nothing approves it, and dontAsk denies instead of asking
+	| 'dontAsk' // nothing approves it, and dontAsk denies instead of asking
+	| 'noApproval' // the tool needs no approval (starting a subagent)
+	| 'planEdit' // plan mode: an edit waits for you (or the plan) whatever the allow rules say
+	| 'criticalPath' // rm/rmdir on a critical path: no allow rule or mode approves it
+	| 'criticalPathDontAsk'
+	| 'userInteraction' // AskUserQuestion: never auto-approved
+	| 'userInteractionDontAsk'
+	| 'outsideBlocked' // a file tool outside the working directories while a block-outside key is on
+	| 'redirectTarget' // a redirect or tee target needs its own approval (an edit outside what's allowed)
+	| 'redirectDenied'; // a redirect or tee target matches an Edit (or Read) deny rule
 
 /** How one part of a compound Bash command was judged. */
 export interface PartOutcome {
@@ -62,6 +92,19 @@ export interface PartOutcome {
 	matched: string;
 	/** Allowed on its own: by this rule, as read-only, or by acceptEdits. Undefined: needs approval. */
 	allowedBy?: Rule | 'readOnly' | 'acceptEdits';
+	/** Files this part writes through `>`, `>>` or `tee`, resolved, and what each target needs. */
+	targets?: TargetOutcome[];
+	/** A critical-path removal (`rm -rf ~`): it always waits for you. */
+	critical?: string;
+}
+
+/** How a redirect or `tee` target was judged (P#redirections). */
+export interface TargetOutcome {
+	path: string;
+	write: boolean;
+	/** ok: covered; ask: needs approval; deny: an Edit/Read deny rule matches. */
+	verdict: 'ok' | 'ask' | 'deny';
+	rule?: Rule;
 }
 
 export interface Outcome {

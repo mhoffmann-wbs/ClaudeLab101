@@ -25,7 +25,7 @@
 // Modelled events: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, Stop.
 // Left out: other events, HTTP/MCP/prompt/agent handlers, timeouts, async hooks, `onFailure`,
 // `once`, plugins and skill/agent hooks, the missing-script rule for Stop, the 10,000-character cap,
-// `defer` (needs -p), Monitor commands, plan and auto mode, mods. Assumed: a hook's `ask` becomes a
+// `defer` (needs -p), Monitor commands, auto mode, mods. Assumed: a hook's `ask` becomes a
 // denial in dontAsk mode, like any other prompt.
 
 import { bashPatternMatches, splitCommand } from '../permissions/bash.ts';
@@ -335,11 +335,21 @@ export function decideWithHooks(
 	if (pre.permissionDecision === 'deny' || pre.permissionDecision === 'defer')
 		return done('deny', 'hookDeny');
 	if (byRules.decision === 'deny') return done('deny', byRules.reason, byRules.rule);
-	// An ask rule still prompts after a hook's allow; so do the actions no mode auto-approves.
-	if (byRules.reason === 'askRule' || byRules.reason.startsWith('protectedPath'))
+	// An ask rule still prompts after a hook's allow; so do the actions no mode auto-approves
+	// (critical-path removals, AskUserQuestion, protected paths).
+	if (
+		byRules.reason === 'askRule' ||
+		byRules.reason.startsWith('protectedPath') ||
+		byRules.reason.startsWith('criticalPath') ||
+		byRules.reason.startsWith('userInteraction') ||
+		byRules.reason === 'outsideBlocked'
+	)
 		return done(byRules.decision, byRules.reason, byRules.rule);
 	if (pre.permissionDecision === 'ask') return done(mode === 'dontAsk' ? 'deny' : 'ask', 'hookAsk');
-	if (pre.permissionDecision === 'allow') return done('allow', 'hookAllow');
+	// In plan mode a hook's allow has no effect on a call that isn't read-only
+	// (permissions#hook-approvals-in-plan-mode): it gets what it would get with no hook.
+	if (pre.permissionDecision === 'allow' && (mode !== 'plan' || byRules.decision === 'allow'))
+		return done('allow', 'hookAllow');
 	return done(byRules.decision, byRules.reason, byRules.rule);
 }
 

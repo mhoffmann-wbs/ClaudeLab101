@@ -67,6 +67,24 @@ export default {
 	'perm.reason.bypass': 'bypassPermissions gibt alles frei, was keine Deny- oder Ask-Regel stoppt.',
 	'perm.reason.prompt': 'Keine Regel erlaubt es, also fragt Claude Code dich.',
 	'perm.reason.dontAsk': 'Keine Regel erlaubt es. Im Modus dontAsk heißt das: abgelehnt.',
+	'perm.reason.noApproval':
+		'Einen Subagenten zu starten braucht keine Freigabe; seine eigenen Tool-Aufrufe werden geprüft, wenn sie laufen.',
+	'perm.reason.planEdit':
+		'Plan-Modus: Eine Änderung wartet auf dich (oder auf den freigegebenen Plan), egal was die Allow-Regeln sagen.',
+	'perm.reason.criticalPath':
+		'Dieses rm zielt auf einen kritischen Pfad. Keine Allow-Regel und kein Modus gibt es frei, also fragt Claude Code dich.',
+	'perm.reason.criticalPathDontAsk':
+		'Dieses rm zielt auf einen kritischen Pfad. dontAsk lehnt es ab.',
+	'perm.reason.userInteraction':
+		'AskUserQuestion braucht deine Antwort, also überspringt kein Modus und keine Allow-Regel die Frage.',
+	'perm.reason.userInteractionDontAsk':
+		'AskUserQuestion braucht deine Antwort. Im Modus dontAsk antwortet niemand, also wird es abgelehnt.',
+	'perm.reason.outsideBlocked':
+		'{path} liegt außerhalb der Arbeitsverzeichnisse, und eine Block-Einstellung lässt die Datei-Tools das ablehnen.',
+	'perm.reason.redirectTarget':
+		'Der Befehl ist erlaubt, aber die Datei, die er schreibt (oder liest), braucht eine eigene Freigabe.',
+	'perm.reason.redirectDenied':
+		'Die Datei, die dieser Befehl schreibt oder liest, passt auf die Deny-Regel {rule}.',
 	'perm.part': 'Teil {n}',
 	'perm.partNeeds': 'braucht Freigabe',
 	'perm.partByRule': 'erlaubt durch {rule}',

@@ -103,7 +103,7 @@ real session in the Night Train starter repo. Sister app of `../SQLLab101`, `../
       choice. Before recording, update `claude`, bump `CC_VERSION`, and check the field names of the
       `permission_denied` system message that `record.mjs` guesses (`message` / `reason`)
 
-### Phase 2 – Simulator core
+### Phase 2 – Simulator core ✅ (2026-12-23)
 
 Each part pinned by unit tests from the docs' own examples (fixtures once recorded).
 
@@ -127,7 +127,14 @@ Each part pinned by unit tests from the docs' own examples (fixtures once record
 - [x] `sim/context` (`budget.ts`): items by part, the docs' timeline table (22,225 → 10,195 after `/compact`),
       what survives compaction, the auto-compact window (env > flag > `/autocompact` > `autoCompactWindow` >
       default; `auto` = 400K on native-1M models, 200K otherwise; compaction ~33K below the window). 8 tests
-- [ ] `sim/permissions` (complete): what `decide.ts` lists as left out, where the Config Lab needs it
+- [x] `sim/permissions` (complete): working directories (`additionalDirectories`, `sessionEnv()` from settings,
+      the block-outside keys, Bash path arguments outside them, `Edit(*)` only inside), plan mode without the
+      classifier (assumed: allow rules approve commands, edits always wait), critical-path `rm` (targets,
+      variables, substitutions, nested and `sh -c`), redirect and `tee` targets checked as edits, `!` negations,
+      `param:value` rules (built-in and MCP), `mcp__server` rules, `Agent(name)`, AskUserQuestion, WebFetch
+      inner wildcards, the newer protected files and the `.claude` exceptions, `cd` + `git`, the
+      10,000-character limit; hooks: a hook allow doesn't approve these or non-read-only calls in plan mode.
+      84 + 3 tests. Left out (in `decide.ts`): auto mode, symlinks, network paths, preapproved domains, mods
 
 ### Phase 3 – Chapters 2–4 (first session, permissions & settings, memory & context)
 

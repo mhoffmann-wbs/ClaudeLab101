@@ -109,7 +109,7 @@
 	<div class="mode">
 		<SegmentedControl
 			label={s.mode}
-			options={modes.map((m) => ({ value: m, label: m }))}
+			options={modes.filter((m) => m !== 'plan').map((m) => ({ value: m, label: m }))}
 			bind:value={mode}
 		/>
 	</div>

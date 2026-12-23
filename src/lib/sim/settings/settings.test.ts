@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { decide } from '../permissions/decide.ts';
 import type { Env } from '../permissions/types.ts';
-import { permissionRules, resolveSettings, valueAt } from './resolve.ts';
+import { permissionRules, resolveSettings, sessionEnv, valueAt } from './resolve.ts';
 
 const j = (v: unknown) => JSON.stringify(v);
 const env: Env = { cwd: '/home/you/sleeper', home: '/home/you' };
@@ -199,6 +199,30 @@ describe('what a file can and cannot set', () => {
 		});
 		// An ordinary key still follows the levels.
 		expect(valueAt(r, 'spinnerTipsEnabled')).toBe(false);
+	});
+});
+
+describe('working directories from settings (permissions#working-directories)', () => {
+	it('additionalDirectories and --add-dir become working directories; the block keys reach decide', () => {
+		const r = resolveSettings({
+			local: j({
+				permissions: {
+					additionalDirectories: ['../shared', '~/timetables'],
+					blockWritesOutsideWorkingDirectories: true
+				}
+			})
+		});
+		const e = sessionEnv(r, env, ['/srv/fixtures']);
+		expect(e.additionalDirectories).toEqual([
+			'/srv/fixtures',
+			'/home/you/shared',
+			'/home/you/timetables'
+		]);
+		expect(e.blockWritesOutside).toBe(true);
+		const read = decide({ tool: 'Read', path: '/home/you/shared/fares.json' }, [], 'default', e);
+		expect(read.reason).toBe('readOnly');
+		const edit = decide({ tool: 'Edit', path: '/tmp/x.md' }, [], 'bypassPermissions', e);
+		expect(edit.reason).toBe('outsideBlocked');
 	});
 });
 

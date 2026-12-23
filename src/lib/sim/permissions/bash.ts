@@ -1,9 +1,11 @@
 // How Bash permission rules see a command: split into subcommands, wrappers stripped, wildcard match.
 // Docs: https://code.claude.com/docs/en/permissions#wildcard-patterns, #compound-commands, #wrappers,
-// #read-only-commands; acceptEdits commands: …/permission-modes#auto-approve-file-edits-with-acceptedits-mode
+// #read-only-commands, #redirections; acceptEdits commands and critical paths:
+// …/permission-modes#auto-approve-file-edits-with-acceptedits-mode, #critical-paths
 
+import { expandPath, isInside, workingDirs } from './paths.ts';
 import { globToRegExp } from './rules.ts';
-import type { RuleKind } from './types.ts';
+import type { Env, RuleKind } from './types.ts';
 
 interface Token {
 	text: string;
@@ -141,7 +143,7 @@ const REDIRECT_GLUED = /^(\d*>>?|&>>?|\d*<)(.+)$/;
 export interface Stripped {
 	/** The command the rules match against. */
 	command: string;
-	/** `> file` / `>> file` / `2> file` targets (not /dev/null, not `&1`). */
+	/** `> file` / `>> file` / `2> file` targets (not /dev/null, not `&1`), and the files `tee` writes. */
 	writes: string[];
 	/** `< file` targets. */
 	reads: string[];
@@ -207,6 +209,8 @@ export function stripCommand(part: string, kind: RuleKind): Stripped {
 		} else if (w === 'xargs' && words[i + 1] !== undefined && !isOption(words[i + 1])) i++;
 		else break;
 	}
+	// `tee` writes the files it names (P#redirections, v2.1.269+).
+	if (words[i] === 'tee') writes.push(...words.slice(i + 1).filter((w) => !w.startsWith('-')));
 	// Words joined by single spaces: the redirections are gone, and runs of spaces don't matter.
 	return { command: words.slice(i).join(' '), writes, reads, prefixed: i > 0 };
 }
@@ -252,11 +256,26 @@ const FIND_ACTIONS = /^-(exec|execdir|ok|okdir|delete|rm|fprint|fprint0|fprintf|
 /** Commands with write- or exec-capable flags: an unquoted glob makes them prompt. */
 const GLOB_SENSITIVE = new Set(['find', 'sort', 'sed', 'git']);
 
+const unquote = (w: string) => w.replace(/^(['"])(.*)\1$/s, '$2');
+
+/** Does a word name a path outside the working directories (`/…`, `~…`, `..`)? */
+function outside(word: string, env: Env): boolean {
+	const w = unquote(word);
+	if (!/^(\/|~|\.\.(\/|$))/.test(w)) return false;
+	const path = expandPath(env, w);
+	return !workingDirs(env).some((d) => isInside(d, path));
+}
+
+/** Read-only commands whose arguments aren't paths. */
+const NO_PATH_ARGS = new Set(['echo', 'pwd', 'which']);
+
 /**
- * Is this (stripped) command in the built-in read-only set? Paths outside the working directory
- * aren't checked here: the simulator's scenarios stay inside the repo.
+ * Is this (stripped) command in the built-in read-only set? With `env`, a path argument outside the
+ * working directories makes it prompt ("most of these commands prompt"; `echo`, `pwd` and `which`
+ * are taken as the ones that don't). Left out: `docker`, `file`, `ps` and `which` flag checks,
+ * special shell variables, Windows network paths.
  */
-export function isReadOnly(command: string): boolean {
+export function isReadOnly(command: string, env?: Env): boolean {
 	const tokens = tokenize(command);
 	const [first, second] = tokens.map((t) => t.text);
 	if (!first) return false;
@@ -267,6 +286,8 @@ export function isReadOnly(command: string): boolean {
 	if (program === 'find' && tokens.some((t) => FIND_ACTIONS.test(t.text))) return false;
 	if (GLOB_SENSITIVE.has(program) && tokens.some((t) => !t.quoted && /[*?[]/.test(t.text)))
 		return false;
+	if (env && !NO_PATH_ARGS.has(program) && tokens.slice(1).some((t) => outside(t.text, env)))
+		return false;
 	return true;
 }
 
@@ -274,11 +295,11 @@ export function isReadOnly(command: string): boolean {
 export const ACCEPT_EDITS_COMMANDS = new Set(['mkdir', 'touch', 'rm', 'rmdir', 'mv', 'cp', 'sed']);
 
 /**
- * Would acceptEdits approve this command? Every path must stay inside the working directory (no
- * absolute, `~` or `..` paths). `touch` only with plain file paths and nothing in front of it, and
- * `rm`/`rmdir` never on critical paths such as `.`, `..`, `/`, `~` or a bare `*`.
+ * Would acceptEdits approve this command? Every path must stay inside the working directories.
+ * `touch` only with plain file paths and nothing in front of it. Critical-path removals are caught
+ * before this (`criticalRemoval`).
  */
-export function acceptEditsApproves(stripped: Stripped): boolean {
+export function acceptEditsApproves(stripped: Stripped, env: Env): boolean {
 	const words = tokenize(stripped.command).map((t) => t.text);
 	const [program, ...args] = words;
 	if (!program || !ACCEPT_EDITS_COMMANDS.has(program)) return false;
@@ -291,12 +312,87 @@ export function acceptEditsApproves(stripped: Stripped): boolean {
 		program === 'sed'
 			? args.filter((a) => !a.startsWith('-')).slice(1)
 			: args.filter((a) => !a.startsWith('-'));
-	const inScope = (p: string) => !/^(\/|~|\.\.(\/|$))/.test(p.replace(/^['"]|['"]$/g, ''));
-	if (!paths.every(inScope)) return false;
-	if (
-		(program === 'rm' || program === 'rmdir') &&
-		paths.some((p) => ['.', './', '*', '..'].includes(p))
-	)
-		return false;
-	return true;
+	return !paths.some((p) => outside(p, env));
+}
+
+/** Common top-level directory names: `$VAR/<name>` removes `/<name>` when the variable is empty. */
+const TOP_LEVEL_NAMES = new Set([
+	'bin',
+	'boot',
+	'dev',
+	'etc',
+	'home',
+	'lib',
+	'mnt',
+	'opt',
+	'private',
+	'root',
+	'sbin',
+	'srv',
+	'sys',
+	'tmp',
+	'usr',
+	'var',
+	'Applications',
+	'Library',
+	'System',
+	'Users',
+	'Volumes'
+]);
+const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
+
+/**
+ * The target that makes this (stripped) command a critical-path removal, if any (M#critical-paths):
+ * `rm`/`rmdir` on the root, a top-level directory, your home directory, the working directory or one
+ * of its parents; a glob directly under an additional directory or one of its parents; a glob or
+ * trailing slash right under an unguarded variable or positional parameter (`"$DIR"/*`); a variable
+ * followed by a common top-level name (`"$TMPDIR/mnt"`); a recursive removal of a bare command
+ * substitution; a target with a glob before its last segment (`logs/*\/*`). Inline `sh -c` scripts
+ * are checked too. Left out: variables assigned from `$(pwd)`, trailing substitutions, Windows
+ * paths, mounted drives, untraceable `cd` sequences.
+ */
+export function criticalRemoval(command: string, env: Env): string | undefined {
+	const words = tokenize(command).map((t) => t.text);
+	const [program, ...args] = words;
+	if (program && SHELLS.has(program)) {
+		const c = args.indexOf('-c');
+		if (c < 0 || args[c + 1] === undefined) return undefined;
+		const script = splitCommand(unquote(args[c + 1]));
+		for (const part of [...script.parts, ...script.nested]) {
+			const hit = criticalRemoval(stripCommand(part, 'deny').command, env);
+			if (hit) return hit;
+		}
+		return undefined;
+	}
+	if (program !== 'rm' && program !== 'rmdir') return undefined;
+	const recursive = args.some((a) => /^-[a-zA-Z]*[rR]/.test(a) || a === '--recursive');
+	const targets = args.filter((a) => !a.startsWith('-'));
+	const additional = env.additionalDirectories ?? [];
+	const parents = (dir: string) => {
+		const out = [dir];
+		while (dir !== '/') out.push((dir = dir.slice(0, dir.lastIndexOf('/')) || '/'));
+		return out;
+	};
+	const critical = new Set(['/', env.home, ...parents(env.cwd)]);
+	for (const raw of targets) {
+		const t = raw.replace(/["']/g, '');
+		if (/^\$\{?[A-Za-z_@*0-9][A-Za-z0-9_]*\}?\/\*?\/?$/.test(t)) return raw;
+		if (
+			/^\$\{?[A-Za-z_][A-Za-z0-9_]*\}?\/([^/]+)\/?$/.test(t) &&
+			TOP_LEVEL_NAMES.has(t.split('/')[1])
+		)
+			return raw;
+		if (/^\$\(.*\)$|^`.*`$/s.test(t)) {
+			if (recursive) return raw;
+			continue;
+		}
+		if (t.includes('$')) continue;
+		const glob = /\/?\*\/?$/.test(t) || t === '*';
+		const base = t === '*' ? '.' : t.replace(/\/?\*\/?$/, '') || '/';
+		if (base.includes('*')) return raw;
+		const path = expandPath(env, base);
+		if (critical.has(path) || path.lastIndexOf('/') === 0) return raw;
+		if (glob && additional.some((d) => parents(d).includes(path))) return raw;
+	}
+	return undefined;
 }

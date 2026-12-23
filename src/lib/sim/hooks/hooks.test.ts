@@ -224,6 +224,27 @@ describe('PreToolUse decisions and permission rules', () => {
 	});
 });
 
+describe('what a hook allow cannot approve (permissions#hook-approvals-in-plan-mode, permission-modes#critical-paths)', () => {
+	const allow = combine('PreToolUse', [{ exit: 0, stdout: decision('allow') }]);
+	const none = rulesOf({}, 'project');
+
+	it('plan mode: a hook allow has no effect on an edit or a command that is not read-only', () => {
+		const edit: ToolCall = { tool: 'Edit', path: 'src/fares.ts' };
+		expect(decideWithHooks(edit, allow, none, 'plan', env).reason).toBe('planEdit');
+		expect(decideWithHooks(bash('npm test'), allow, none, 'plan', env).decision).toBe('ask');
+		expect(decideWithHooks(bash('npm test'), allow, none, 'default', env).decision).toBe('allow');
+	});
+
+	it('a critical-path removal and AskUserQuestion still prompt', () => {
+		expect(decideWithHooks(bash('rm -rf ~'), allow, none, 'default', env).reason).toBe(
+			'criticalPath'
+		);
+		expect(decideWithHooks({ tool: 'AskUserQuestion' }, allow, none, 'default', env).reason).toBe(
+			'userInteraction'
+		);
+	});
+});
+
 describe('other events (#decision-control, #exit-code-2-behavior-per-event)', () => {
 	it('Stop: block keeps Claude going with the reason; continue:false ends the turn anyway', () => {
 		const block = JSON.stringify({

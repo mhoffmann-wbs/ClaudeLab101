@@ -63,6 +63,23 @@ export default {
 	'perm.reason.bypass': 'bypassPermissions approves everything no deny or ask rule stops.',
 	'perm.reason.prompt': 'No rule allows it, so Claude Code asks you.',
 	'perm.reason.dontAsk': 'No rule allows it. In dontAsk mode that means refused.',
+	'perm.reason.noApproval':
+		'Starting a subagent needs no approval; its own tool calls are checked as they run.',
+	'perm.reason.planEdit':
+		'Plan mode: an edit waits for you (or for the approved plan), whatever the allow rules say.',
+	'perm.reason.criticalPath':
+		'This rm targets a critical path. No allow rule or mode approves it, so Claude Code asks you.',
+	'perm.reason.criticalPathDontAsk': 'This rm targets a critical path. dontAsk refuses it.',
+	'perm.reason.userInteraction':
+		'AskUserQuestion needs your answer, so no mode or allow rule skips it.',
+	'perm.reason.userInteractionDontAsk':
+		'AskUserQuestion needs your answer. In dontAsk mode there is nobody to answer, so it is refused.',
+	'perm.reason.outsideBlocked':
+		'{path} is outside the working directories, and a block-outside setting makes the file tools refuse it.',
+	'perm.reason.redirectTarget':
+		'The command is allowed, but the file it writes (or reads) needs its own approval.',
+	'perm.reason.redirectDenied':
+		'The file this command writes or reads matches the deny rule {rule}.',
 	'perm.part': 'Part {n}',
 	'perm.partNeeds': 'needs approval',
 	'perm.partByRule': 'allowed by {rule}',

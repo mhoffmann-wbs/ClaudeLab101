@@ -44,7 +44,7 @@ const project = String.raw`{
       "WebFetch(domain:nodejs.org)"
     ],
     "ask": ["Bash(npm run db:migrate)"],
-    "deny": ["Read(./.env)", "Read(./tools/agency-export/.env)"]
+    "deny": ["Read(./.env)"]
   },
   "hooks": {
     "PreToolUse": [

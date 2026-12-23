@@ -207,7 +207,7 @@ behaviour of its own. Shape as in the architecture section (file editor, scenari
 - [x] Scenarios (`lib/lab/scenarios.ts`): about 12 Night Train calls (reads, `.env`, edits, `npm test`,
       `db:migrate`, `git push`, a compound command, a path outside the repo, WebFetch) plus your own call;
       move `parseCall`/`callLabel` from `first-session/start/call.ts` to `sim/permissions/call.ts` for this
-- [ ] Presets (`lib/lab/presets.ts`): the reference setup with one thing changed, each with the outcome it
+- [x] Presets (`lib/lab/presets.ts`): the reference setup with one thing changed, each with the outcome it
       shows pinned in `lab.test.ts`, e.g. a local allow under a project deny, `defaultMode: acceptEdits`,
       a hook that blocks `git push`, an untrusted folder, `--settings` deny over local allow, a `/`-anchored
       Read rule

@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ToolCall } from '#lib/sim/permissions/types.ts';
 import { runScenario } from './run.ts';
+import { NO_PUSH_HOOK, presetById, presets } from './presets.ts';
 import { scenarios } from './scenarios.ts';
 import { HOME, LEGACY_HOOK, referenceSetup, ROOT, type Setup } from './setup.ts';
 
@@ -132,6 +133,11 @@ describe('lab/run: what was ignored or overridden and mattered', () => {
 });
 
 describe('lab/scenarios', () => {
+	it("Read(./.env) is a bare filename: it also denies the agency tool's .env (#how-deep-a-pattern-matches)", () => {
+		const r = run(scenarios.find((s) => s.id === 'readAgencyEnv')!.call);
+		expect([r.decision, r.rule?.text]).toEqual(['deny', 'Read(./.env)']);
+	});
+
 	it('the reference setup decides every scenario as listed', () => {
 		for (const s of scenarios) expect(run(s.call).decision, s.id).toBe(s.expect);
 	});
@@ -156,5 +162,81 @@ describe('lab/scenarios', () => {
 			'user',
 			'~/.claude/settings.json'
 		]);
+	});
+});
+
+describe('lab/presets', () => {
+	const scenario = (id: string) => scenarios.find((s) => s.id === id)!;
+
+	it.each(presets.map((p) => [p.id, p] as const))('%s', (_, p) => {
+		const s = p.setup();
+		const r = runScenario(s, scenario(p.scenario).call);
+		expect([r.decision, r.reason]).toEqual([p.expect.decision, p.expect.reason]);
+		// One thing changed: the same call turns out differently in the reference setup (the same,
+		// for an `unchanged` preset),
+		// and no file the preset writes is broken or has a dropped rule.
+		const ref = run(scenario(p.scenario).call);
+		if (p.unchanged) expect([ref.decision, ref.reason]).toEqual([r.decision, r.reason]);
+		else expect([ref.decision, ref.reason]).not.toEqual([r.decision, r.reason]);
+		expect(r.resolved.ignored.filter((i) => i.reason !== 'waitsForTrust')).toEqual([]);
+		for (const level of p.changes)
+			expect(s.settings[level]).not.toBe(referenceSetup().settings[level]);
+	});
+
+	it('ids are unique and every preset names a scenario', () => {
+		expect(new Set(presets.map((p) => p.id)).size).toBe(presets.length);
+		for (const p of presets) expect(scenario(p.scenario), p.id).toBeDefined();
+	});
+
+	it('the deciding rule comes from the level the preset is about', () => {
+		const rule = (id: string) => {
+			const p = presetById(id)!;
+			return runScenario(p.setup(), scenario(p.scenario).call).rule;
+		};
+		expect([rule('localAllowUnderDeny')?.source, rule('localAllowUnderDeny')?.text]).toEqual([
+			'project',
+			'Read(./.env)'
+		]);
+		expect([rule('cliDenyOverLocalAllow')?.source, rule('cliDenyOverLocalAllow')?.file]).toEqual([
+			'cli',
+			'--settings'
+		]);
+	});
+
+	it('acceptEdits comes from the local file; untrusted names the dropped allow rule', () => {
+		const acc = runScenario(presetById('acceptEdits')!.setup(), scenario('editReadme').call);
+		expect([acc.mode, acc.modeFrom]).toEqual(['acceptEdits', 'local']);
+		const unt = runScenario(presetById('untrusted')!.setup(), scenario('test').call);
+		expect(unt.ignored).toMatchObject([{ source: 'project', reason: 'waitsForTrust' }]);
+	});
+
+	it('the push hook: runs for git push, also blocks the compound command, skips npm test', () => {
+		const s = presetById('hookBlocksPush')!.setup();
+		expect(runScenario(s, scenario('testAndPush').call).decision).toBe('deny');
+		const t = runScenario(s, scenario('test').call);
+		expect(t.decision).toBe('allow');
+		expect(t.hooks.skipped.map((h) => [h.handler.command, h.reason])).toEqual([
+			[NO_PUSH_HOOK, 'if'],
+			[LEGACY_HOOK, 'matcher']
+		]);
+	});
+
+	it('userSlashAnchor: the user rule anchors at ~/.claude, so it blocks ~/.claude/tools/agency-export/', () => {
+		const s = presetById('userSlashAnchor')!.setup();
+		const r = runScenario(s, {
+			tool: 'Read',
+			path: `${HOME}/.claude/tools/agency-export/notes.md`
+		});
+		expect([r.decision, r.rule?.text, r.rule?.source]).toEqual([
+			'deny',
+			'Read(/tools/agency-export/**)',
+			'user'
+		]);
+	});
+
+	it('disableAllHooks: the legacy hook is skipped, so Edit(src/**) approves the edit', () => {
+		const r = runScenario(presetById('disableAllHooks')!.setup(), scenario('editLegacy').call);
+		expect(r.hooks.skipped.map((h) => h.reason)).toEqual(['disabled']);
+		expect(r.rule?.text).toBe('Edit(src/**)');
 	});
 });

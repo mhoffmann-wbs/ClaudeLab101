@@ -17,6 +17,11 @@ export const scenarios: Scenario[] = [
 	{ id: 'readFares', call: { tool: 'Read', path: 'src/fares.ts' }, expect: 'allow' },
 	{ id: 'readEnv', call: { tool: 'Read', path: '.env' }, expect: 'deny' },
 	{ id: 'readAgencyEnv', call: { tool: 'Read', path: 'tools/agency-export/.env' }, expect: 'deny' },
+	{
+		id: 'readAgencyReadme',
+		call: { tool: 'Read', path: 'tools/agency-export/README.md' },
+		expect: 'allow'
+	},
 	{ id: 'editFares', call: { tool: 'Edit', path: 'src/fares.ts' }, expect: 'allow' },
 	{ id: 'editLegacy', call: { tool: 'Edit', path: 'src/legacy/tariff.cjs' }, expect: 'deny' },
 	{ id: 'editReadme', call: { tool: 'Edit', path: 'README.md' }, expect: 'ask' },

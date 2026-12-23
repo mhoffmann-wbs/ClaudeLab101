@@ -96,15 +96,26 @@ real session in the Night Train starter repo. Sister app of `../SQLLab101`, `../
       with one commit and `.env` untracked. `starter/starter.test.ts` runs the starter's tests and migrations and
       checks every `--settings lab/….json` a module names
 - [x] `scripts/record.mjs` (`--dry-run` prints the runs), cases in `sim/__fixtures__/cases.ts`, `fixtures.test.ts`
-      (skipped while there are no fixtures). Runs use `--setting-sources project --permission-prompts none
-    --model haiku`, so a fixture tells "runs" from "refused", not ask from deny
+      (skipped while there are no fixtures). Runs use
+      `--setting-sources project --permission-prompts none --model haiku`, so a fixture tells "runs" from
+      "refused", not ask from deny
 - [ ] Record the first fixtures (9 cases: allow/ask/deny on Bash, Read and Edit). **Deferred**: not run yet, by
       choice. Before recording, update `claude`, bump `CC_VERSION`, and check the field names of the
       `permission_denied` system message that `record.mjs` guesses (`message` / `reason`)
 
 ### Phase 2 – Simulator core
 
-- [ ] `sim/settings`, `sim/permissions` (complete), `sim/memory`, `sim/hooks`, `sim/context`, `sim/vfs`, each pinned by unit tests + fixtures
+Each part pinned by unit tests from the docs' own examples (fixtures once recorded).
+
+- [x] `sim/settings` (`resolve.ts`): five levels, scalars by level, objects key by key, lists merged with a level
+      per entry, `fallbackModel`/`modelPicker` whole, restrictive `true` exceptions, broken files and malformed
+      rules, `defaultMode` limits for project/local, trust for project allow rules,
+      `allowManagedPermissionRulesOnly`; `permissionRules()` feeds `decide`. 16 tests
+- [ ] `sim/vfs`
+- [ ] `sim/memory`
+- [ ] `sim/hooks`
+- [ ] `sim/context`
+- [ ] `sim/permissions` (complete): what `decide.ts` lists as left out, where the Config Lab needs it
 
 ### Phase 3 – Chapters 2–4 (first session, permissions & settings, memory & context)
 

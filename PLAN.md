@@ -160,7 +160,10 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
       `/init`, `/memory` (sim/memory). Done as: a session timeline (start in `sleeper/` or `migrations/`,
       clickable Read/Write calls, the text that reaches Claude). The starter gained `CLAUDE.md` and
       `migrations/CLAUDE.md`; the terminal task checks `/context all` before and after a read there
-- [ ] `memory/imports-rules` (20): `@` imports and `.claude/rules/` with `paths` (sim/memory)
+- [x] `memory/imports-rules` (20): `@` imports and `.claude/rules/` with `paths` (sim/memory). Done as: the
+      session timeline with editable CLAUDE.md (imports the README), CLAUDE.local.md (an external import,
+      approval toggle) and the two rules. The starter gained `.claude/rules/testing.md` (no `paths`) and
+      `.claude/rules/fares.md` (fares, legacy tariff, fare tests); `memory/claude-md` leaves them out
 - [ ] `memory/context` (30): what fills the window, `/context`, `/compact` and what survives it, auto-compact
       (sim/context)
 - [ ] `first-session/start` (10): starting `claude` in the repo, reading tool calls, what runs and what asks by
@@ -184,6 +187,8 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
 
 - `permissions/modes`: Shift+Tab into plan mode in the terminal task; `dontAsk` with `claude -p` and
   `--allowedTools` as the CI setup.
+- `memory/imports-rules`: `sed -i` on a matching file doesn't load a path-scoped rule; a rule in a
+  subdirectory's `.claude/rules/`; brace expansion in `paths`; `claudeMdExcludes`.
 - `memory/claude-md`: a `CLAUDE.md` in a parent folder above the repo; `.claude/CLAUDE.md` instead of the
   root file; `/init` on a repo without one (and `CLAUDE_CODE_NEW_INIT`).
 - `permissions/settings-files`: an `env` block merged per variable; a restrictive `true` from a project

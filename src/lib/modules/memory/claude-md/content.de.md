@@ -26,7 +26,8 @@ jedem Verzeichnis darüber. Dateien in Unterordnern warten, bis Claude eine ande
 Ordner liest, schreibt oder bearbeitet
 (siehe <DocLink page="memory" anchor="how-claude-md-files-load">wie CLAUDE.md-Dateien laden</DocLink>).
 Das Repo `sleeper` hat oben eine `CLAUDE.md` und eine zweite in `migrations/`. Daneben liegen eine
-Benutzer- und eine lokale Datei, wie du sie haben könntest. Starte eine Sitzung und lass Claude
+Benutzer- und eine lokale Datei, wie du sie haben könntest. (Den Ordner `.claude/rules/` des Repos
+lässt die Ansicht weg; um ihn geht es im nächsten Modul.) Starte eine Sitzung und lass Claude
 arbeiten.
 
 <Lesson />
@@ -55,8 +56,8 @@ bearbeiten</DocLink>). Welche Dateien eine Sitzung bisher geladen hat, zeigt `/c
 **Memory files**.
 
 Starte Claude Code im Ordner `sleeper` und führ zuerst `/context all` aus. Unter **Memory files**
-steht `CLAUDE.md`, dazu deine eigene `~/.claude/CLAUDE.md`, falls du eine hast. Schick dann den
-Prompt.
+stehen `CLAUDE.md` und `.claude/rules/testing.md` (eine Regel, siehe das nächste Modul), dazu deine
+eigene `~/.claude/CLAUDE.md`, falls du eine hast. Schick dann den Prompt.
 
 <TerminalTask
 	start="claude --permission-mode default"

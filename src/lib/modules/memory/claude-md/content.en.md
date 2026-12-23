@@ -23,8 +23,8 @@ Where you start matters. At launch, Claude Code loads the files in the start dir
 directory above it. Files in subdirectories wait until Claude reads, writes or edits another file in
 that folder (see <DocLink page="memory" anchor="how-claude-md-files-load">how CLAUDE.md files
 load</DocLink>). The `sleeper` repo has a `CLAUDE.md` at the top and a second one in `migrations/`.
-Next to them are a user file and a local file, as you might have them. Start a session and let Claude
-work.
+Next to them are a user file and a local file, as you might have them. (The repo's `.claude/rules/`
+folder is left out here; the next module covers it.) Start a session and let Claude work.
 
 <Lesson />
 
@@ -49,7 +49,8 @@ one in your editor (see <DocLink page="memory" anchor="view-and-edit-with-/memor
 **Memory files**.
 
 Start Claude Code in the `sleeper` folder and run `/context all` first. Under **Memory files** you
-see `CLAUDE.md`, plus your own `~/.claude/CLAUDE.md` if you have one. Then send the prompt.
+see `CLAUDE.md` and `.claude/rules/testing.md` (a rule, see the next module), plus your own
+`~/.claude/CLAUDE.md` if you have one. Then send the prompt.
 
 <TerminalTask
 	start="claude --permission-mode default"

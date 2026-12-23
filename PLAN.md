@@ -299,7 +299,11 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       (just the fix, then the tests, a failing test first) × the allow rule for `npm test`, played
       through runSession in acceptEdits; red then green as the evidence, one prompt per test run
       without the rule. Docs page `goal` added; the starter gained `lab/verify.json`
-- [ ] `workflows/review` (30): read the diff, checkpoints as the undo, commit with Claude
+- [x] `workflows/review` (30): read the diff, checkpoints as the undo, commit with Claude
+      Done as: one two-prompt session (Claude's edits and a new file, a sed rename, a migration into the
+      ignored data/, your comment) against `/diff`'s turn views, `/code-review` (tracked files only),
+      `/rewind` (sim/session/checkpoints) and `git restore .`; a restore's handling of a file Claude
+      created is flagged as the simulator's assumption. Docs page `code-review-local` added
 - [ ] `subagents/delegate` (10): a subagent's own context window, what comes back (new `sim/agents`, sim/context)
 - [ ] `subagents/custom` (20): `.claude/agents/*.md` frontmatter (tools, model, permissions), which agent
       Claude picks, built-in agents (sim/agents)

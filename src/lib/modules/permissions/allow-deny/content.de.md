@@ -42,7 +42,7 @@ Ein paar davon lohnen einen zweiten Blick:
   Lesebefehlen.
 
 <TerminalTask
-	start="claude --settings lab/allow-deny.json"
+	start="claude --permission-mode default --settings lab/allow-deny.json"
 	prompt={task.prompt}
 	expect="Claude führt die Tests ohne Nachfrage aus, wenn es `npm run test` verwendet. Versucht es `git push`, lehnt Claude Code den Befehl ab, und Claude sagt dir, dass es nicht pushen darf."
 	instead="Führt Claude `npm test` aus, bekommst du eine Nachfrage: Das ist der Unterschied im Befehlstext von oben. Antworte mit **No**, oder nimm `Bash(npm test)` in die Allow-Liste von `lab/allow-deny.json` auf und starte neu."

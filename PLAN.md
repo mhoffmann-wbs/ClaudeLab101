@@ -138,6 +138,30 @@ Each part pinned by unit tests from the docs' own examples (fixtures once record
 
 ### Phase 3 – Chapters 2–4 (first session, permissions & settings, memory & context)
 
+One module per item, each with one example, a `<TerminalTask>` (and its `lab/<slug>.json` where it needs
+settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest simulator support), then 4, then 2.
+
+- [x] `permissions/allow-deny` (10): the three lists, deny → ask → allow, compound commands (Phase 0)
+- [x] `permissions/modes` (20): default, acceptEdits, plan, dontAsk, bypassPermissions; Shift+Tab; what each mode
+      does with a call no rule matches; what still asks in bypass (sim/permissions). Auto mode (the built-in
+      starting mode since v2.1.283) is explained, not simulated; so every prompt `<TerminalTask>` names its
+      mode with `--permission-mode` (`starter.test.ts` checks it; allow-deny now starts in `default`)
+- [ ] `permissions/paths` (30): Read/Edit patterns and their four anchors, `.env` deny, protected paths, working
+      directories and `additionalDirectories` (sim/permissions)
+- [ ] `permissions/settings-files` (40): the five levels, which file wins, lists merged across levels, local vs
+      project, `--settings` (sim/settings)
+- [ ] `memory/claude-md` (10): which CLAUDE.md files load at start and which on touch, user / project / local,
+      `/init`, `/memory` (sim/memory)
+- [ ] `memory/imports-rules` (20): `@` imports and `.claude/rules/` with `paths` (sim/memory)
+- [ ] `memory/context` (30): what fills the window, `/context`, `/compact` and what survives it, auto-compact
+      (sim/context)
+- [ ] `first-session/start` (10): starting `claude` in the repo, reading tool calls, what runs and what asks by
+      default (sim/permissions in default mode)
+- [ ] `first-session/approve` (20): the prompt's answers, "don't ask again" and the rule it saves, Esc
+      (sim/permissions + sim/settings)
+- [ ] `first-session/resume` (30): `--continue`, `--resume`, `/clear`, checkpoints and rewind (sim/context; what
+      rewind can't undo)
+
 ### Phase 4 – Config Lab
 
 ### Phase 5 – `sim/session` + Session Explorer
@@ -150,6 +174,8 @@ Each part pinned by unit tests from the docs' own examples (fixtures once record
 
 ## Additional examples (backlog)
 
+- `permissions/modes`: Shift+Tab into plan mode in the terminal task; `dontAsk` with `claude -p` and
+  `--allowedTools` as the CI setup.
 - `permissions/allow-deny`: a WebFetch domain rule (`domain:*.example.com` vs the apex); a Read deny that also
   blocks Edit; `Bash(* --version)` as a rule with a leading wildcard.
 

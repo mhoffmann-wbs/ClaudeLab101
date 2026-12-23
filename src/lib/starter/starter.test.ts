@@ -61,6 +61,17 @@ describe('starter/sleeper', () => {
 			expect(() => JSON.parse(readFileSync(path, 'utf8')), lab).not.toThrow();
 		}
 	});
+
+	it('starts every prompt task in a named permission mode (the built-in default is auto)', () => {
+		// permission-modes#which-mode-a-session-starts-in: since v2.1.283 an interactive session starts
+		// in auto mode, where a classifier answers instead of the prompts the texts describe.
+		for (const f of contentFiles(modules)) {
+			for (const [tag] of readFileSync(f, 'utf8').matchAll(/<TerminalTask[\s\S]*?\/>/g)) {
+				if (/\scommand=/.test(tag)) continue;
+				expect(tag.match(/\sstart="([^"]*)"/)?.[1] ?? 'claude', f).toMatch(/--permission-mode \w+/);
+			}
+		}
+	});
 });
 
 describe('starterVfs', () => {

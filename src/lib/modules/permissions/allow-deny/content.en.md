@@ -38,7 +38,7 @@ A few of these are worth a second look:
 - `git status` runs although no rule mentions it: it's one of the built-in read-only commands.
 
 <TerminalTask
-	start="claude --settings lab/allow-deny.json"
+	start="claude --permission-mode default --settings lab/allow-deny.json"
 	prompt={task.prompt}
 	expect="Claude runs the tests without asking if it uses `npm run test`. When it tries `git push`, Claude Code refuses the command, and Claude tells you it isn't allowed to push."
 	instead="If Claude runs `npm test`, you get a prompt: that is the rule-text mismatch from above. Answer **No**, or add `Bash(npm test)` to the allow list in `lab/allow-deny.json` and start again."

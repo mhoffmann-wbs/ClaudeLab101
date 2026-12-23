@@ -5,15 +5,12 @@
 // alone doesn't change the built-in Explore and Plan. A family alias runs on the parent's version
 // when the parent is of the same family.
 //
-// Assumed: the aliases resolve to the newest models in sim/context/budget.ts (Anthropic API,
-// no allowlist). Left out: Explore on Opus when the parent runs Fable, mods, allowlists, providers.
+// The aliases are sim/models' (Anthropic API, no allowlist). Left out: Explore on Opus when the
+// parent runs Fable, mods, allowlists, providers.
 
-export const ALIASES: Record<string, string> = {
-	opus: 'claude-opus-5-5',
-	sonnet: 'claude-sonnet-5-5',
-	haiku: 'claude-haiku-5-5',
-	fable: 'claude-fable-5-2'
-};
+import { ALIASES } from '#lib/sim/models/models.ts';
+
+export { ALIASES };
 
 export type ModelFrom = 'parameter' | 'definition' | 'env' | 'parent';
 
@@ -21,7 +18,8 @@ const family = (id: string) => /claude-(opus|sonnet|haiku|fable)/.exec(id)?.[1];
 
 function resolve(value: string, parent: string): string {
 	if (value === 'inherit') return parent;
-	if (value in ALIASES) return family(parent) === value ? parent : ALIASES[value];
+	if (value in ALIASES)
+		return family(parent) === value ? parent : ALIASES[value as keyof typeof ALIASES];
 	return value;
 }
 

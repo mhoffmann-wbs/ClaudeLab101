@@ -19,7 +19,7 @@ describe('subagents/custom', () => {
 		expect(p.def!.source).toBe('project');
 		expect(p.pool!.tools).toEqual(['Bash', 'Glob', 'Grep', 'Read']);
 		expect(p.pool!.removed.find((r) => r.tool === 'Edit')!.by).toBe('notListed');
-		expect(p.model).toEqual({ model: 'claude-sonnet-5-5', from: 'definition' });
+		expect(p.model).toEqual({ model: 'claude-sonnet-5-6', from: 'definition' });
 		expect(p.mode).toEqual({ mode: 'plan', from: 'own' });
 	});
 

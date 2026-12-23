@@ -17,10 +17,11 @@
 //   default to `auto` = 400K (compaction at about 367K; at 1M about 967K, so ~33K below the window);
 //   4.6 models without extended context and CLAUDE_CODE_DISABLE_1M_CONTEXT compact at 200K.
 //
-// Left out: idle compaction, cloud sessions, gateways and unknown model IDs, sessions that run past
+// Model windows come from sim/models. Left out: idle compaction, cloud sessions, gateways and unknown model IDs, sessions that run past
 // 400K on auto, subagent windows, managed modelSettings, the prompt cache. Token counts are inputs:
 // `estimateTokens` is a rough rule of thumb for display, not Claude's tokenizer.
 
+import { contextWindow, native1M } from '#lib/sim/models/models.ts';
 import { reattach } from '#lib/sim/skills/lifecycle.ts';
 
 export type Part =
@@ -45,25 +46,6 @@ export interface ContextItem {
 
 export const BEFORE_COMPACTION_BUFFER = 33_000;
 export const MIN_WINDOW = 100_000;
-
-export interface ModelInfo {
-	/** The model's context window in tokens. */
-	contextWindow: number;
-	/** Native 1M window: `auto` is 400K. */
-	native1M: boolean;
-}
-
-/** The models the lessons use (model-config#default-auto-compact-thresholds, #extended-context). */
-export const models: Record<string, ModelInfo> = {
-	'claude-opus-5-5': { contextWindow: 1_000_000, native1M: true },
-	'claude-sonnet-5-5': { contextWindow: 1_000_000, native1M: true },
-	'claude-haiku-5-5': { contextWindow: 1_000_000, native1M: true },
-	'claude-fable-5-2': { contextWindow: 1_000_000, native1M: true },
-	'claude-sonnet-4-6': { contextWindow: 200_000, native1M: false },
-	'claude-sonnet-4-6[1m]': { contextWindow: 1_000_000, native1M: false },
-	'claude-opus-4-6': { contextWindow: 200_000, native1M: false },
-	'claude-opus-4-6[1m]': { contextWindow: 1_000_000, native1M: false }
-};
 
 /** A size as `/autocompact` and `--autocompact` read it: tokens, `k`/`M`, or bare 100–1000 = thousands. */
 export function parseWindow(value: string): number | undefined {
@@ -111,8 +93,8 @@ export interface CompactWindow {
 }
 
 export function compactWindow(input: WindowInput): CompactWindow {
-	const info = models[input.model] ?? { contextWindow: 200_000, native1M: false };
-	const limit = input.disable1M && info.native1M ? 200_000 : info.contextWindow;
+	const info = { contextWindow: contextWindow(input.model), native1M: native1M(input.model) };
+	const limit = contextWindow(input.model, input.disable1M);
 	const chosen: [number | undefined, WindowSource][] = [
 		[input.env !== undefined ? parseEnvWindow(input.env) : undefined, 'env'],
 		[input.flag !== undefined ? parseWindow(input.flag) : undefined, 'flag'],

@@ -237,7 +237,7 @@ describe('model (#choose-a-model)', () => {
 			'claude-opus-4-6'
 		);
 		expect(subagentModel({ parent: 'claude-opus-4-6', definition: 'sonnet' }).model).toBe(
-			'claude-sonnet-5-5'
+			'claude-sonnet-5-6'
 		);
 	});
 });

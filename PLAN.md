@@ -343,7 +343,13 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       that names no style leaves Default, `/output-style` with an unknown name changes nothing, a
       mid-session switch keeps the system prompt the session started with (read from prompt-caching).
       Docs page `prompt-caching` added; the docs render the frontmatter table's anchor as `#frontmatter`
-- [ ] `claude/models` (10): models and their windows, when to use which (sim/context `models`)
+- [x] `claude/models` (10): models and their windows, when to use which (sim/context `models`)
+      Done as: how you start (account, `model` setting, `--model`, `/model`, `--effort`, 1M context
+      off) against the model and the source that picked it, its window and compaction point, effort
+      levels and level, and thinking; the docs' alias guidance with a sleeper job each. New
+      `sim/models` (aliases now Opus/Sonnet 5.6, model priority, account defaults, windows, effort,
+      thinking; 16 tests) replaces sim/context's model table and sim/agents' aliases (subagent
+      `sonnet` is now Sonnet 5.6). The 5.6 models need v2.1.354, newer than CC_VERSION
 - [ ] `claude/tokens` (20): tokens, the context window, what each part costs (sim/context)
 - [ ] `claude/tool-loop` (30): the agentic loop, tool calls and results (sim/session); links the Explorer
 - [ ] `prompting/specific` (10): say what, where and how you'll know it worked; point at files with `@`
@@ -385,6 +391,9 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
 - `skills/output-styles`: a style in `src/.claude/output-styles/` that wins over the root's when you
   start in `src/`; the Learning style's `TODO(human)` round; a plugin style with `force-for-plugin`;
   a custom style without `keep-coding-instructions` turning Claude into a timetable clerk (no coding).
+- `claude/models`: `ANTHROPIC_DEFAULT_MODEL` and what `/model` saves for later sessions; a resumed
+  session keeping its model; the effort order with `CLAUDE_CODE_EFFORT_LEVEL` and `/effort`;
+  `ultrathink` for one turn; fallback models.
 - `skills/commands`: stacking skills (`/skill-a /skill-b args`, up to six, stopping at a forked
   skill) once sim/skills exists; `/btw` as a side question that stays out of the context; `/model`
   sent mid-turn.

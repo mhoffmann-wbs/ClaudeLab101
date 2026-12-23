@@ -95,7 +95,12 @@ real session in the Night Train starter repo. Sister app of `../SQLLab101`, `../
       `test/upgrade.test.ts` (~1 in 10), couchette fares left as a TODO for later tasks; the zip is a git repo
       with one commit and `.env` untracked. `starter/starter.test.ts` runs the starter's tests and migrations and
       checks every `--settings lab/….json` a module names
-- [ ] `scripts/record.mjs` + the first fixtures (permission allow/deny/ask on Bash and Edit)
+- [x] `scripts/record.mjs` (`--dry-run` prints the runs), cases in `sim/__fixtures__/cases.ts`, `fixtures.test.ts`
+      (skipped while there are no fixtures). Runs use `--setting-sources project --permission-prompts none
+    --model haiku`, so a fixture tells "runs" from "refused", not ask from deny
+- [ ] Record the first fixtures (9 cases: allow/ask/deny on Bash, Read and Edit). **Deferred**: not run yet, by
+      choice. Before recording, update `claude`, bump `CC_VERSION`, and check the field names of the
+      `permission_denied` system message that `record.mjs` guesses (`message` / `reason`)
 
 ### Phase 2 – Simulator core
 

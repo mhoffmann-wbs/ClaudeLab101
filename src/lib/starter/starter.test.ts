@@ -7,6 +7,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { dotFiles } from './files.ts';
 
 const repo = resolve(import.meta.dirname, '../../../starter/sleeper');
 const modules = resolve(import.meta.dirname, '../modules');
@@ -22,6 +23,19 @@ function contentFiles(dir: string): string[] {
 }
 
 describe('starter/sleeper', () => {
+	it('imports every dot-file by name (the production glob skips them)', () => {
+		const walk = (dir: string, rel = ''): string[] =>
+			readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+				const path = rel ? `${rel}/${e.name}` : e.name;
+				if (e.isDirectory())
+					return ['node_modules', 'data'].includes(e.name) ? [] : walk(join(dir, e.name), path);
+				return e.name === '.DS_Store' ? [] : [path];
+			});
+		const onDisk = walk(repo).filter((p) => p.split('/').some((seg) => seg.startsWith('.')));
+		expect(Object.keys(dotFiles).sort()).toEqual(onDisk.sort());
+		for (const p of onDisk) expect(dotFiles[p], p).toBe(readFileSync(join(repo, p), 'utf8'));
+	});
+
 	it('passes its tests (without the flaky upgrade test)', () => {
 		const files = readdirSync(join(repo, 'test'))
 			.filter((f) => f.endsWith('.test.ts') && f !== 'upgrade.test.ts')

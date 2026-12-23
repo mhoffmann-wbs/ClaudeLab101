@@ -3,19 +3,41 @@
 
 import { makeVfs } from '#lib/sim/vfs.ts';
 
-const raw = import.meta.glob(
-	['/starter/sleeper/**/*', '/starter/sleeper/**/.*', '/starter/sleeper/.*/**/*'],
-	{
-		query: '?raw',
-		import: 'default',
-		eager: true
-	}
-) as Record<string, string>;
+// Vite 8 builds with rolldown, whose import.meta.glob skips dot-files and dot-folders (dev and vitest
+// don't). So the glob covers the rest, and every dot-file is imported by name. starter.test.ts checks
+// that `dotFiles` lists every dot-file on disk.
+const raw = import.meta.glob('/starter/sleeper/**/*', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+}) as Record<string, string>;
+
+import claudeRulesFares from '/starter/sleeper/.claude/rules/fares.md?raw';
+import claudeRulesTesting from '/starter/sleeper/.claude/rules/testing.md?raw';
+import env from '/starter/sleeper/.env?raw';
+import envExample from '/starter/sleeper/.env.example?raw';
+import githubCi from '/starter/sleeper/.github/workflows/ci.yml?raw';
+import gitignore from '/starter/sleeper/.gitignore?raw';
+import agencyEnv from '/starter/sleeper/tools/agency-export/.env?raw';
+
+/** The dot-files and the files in dot-folders, by path inside the repo. */
+export const dotFiles: Record<string, string> = {
+	'.claude/rules/fares.md': claudeRulesFares,
+	'.claude/rules/testing.md': claudeRulesTesting,
+	'.env': env,
+	'.env.example': envExample,
+	'.github/workflows/ci.yml': githubCi,
+	'.gitignore': gitignore,
+	'tools/agency-export/.env': agencyEnv
+};
 
 /** Path inside the repo (e.g. `src/fares.ts`) → text. */
-export const starterFiles: Record<string, string> = Object.fromEntries(
-	Object.entries(raw).map(([path, text]) => [path.replace('/starter/sleeper/', ''), text])
-);
+export const starterFiles: Record<string, string> = {
+	...Object.fromEntries(
+		Object.entries(raw).map(([path, text]) => [path.replace('/starter/sleeper/', ''), text])
+	),
+	...dotFiles
+};
 
 /** The starter repo as a virtual tree rooted at `root`. */
 export function starterVfs(root = '/home/you/sleeper') {

@@ -204,7 +204,7 @@ behaviour of its own. Shape as in the architecture section (file editor, scenari
       `sessionEnv`, starting mode → `decideWithHooks`; the record holds the decision, the reason code, the
       rule with its level and file, the hook and its effect, the overridden and ignored values that
       mattered, and the memory files loaded for the call's path (`sim/memory`). `lab.test.ts` pins it
-- [ ] Scenarios (`lib/lab/scenarios.ts`): about 12 Night Train calls (reads, `.env`, edits, `npm test`,
+- [x] Scenarios (`lib/lab/scenarios.ts`): about 12 Night Train calls (reads, `.env`, edits, `npm test`,
       `db:migrate`, `git push`, a compound command, a path outside the repo, WebFetch) plus your own call;
       move `parseCall`/`callLabel` from `first-session/start/call.ts` to `sim/permissions/call.ts` for this
 - [ ] Presets (`lib/lab/presets.ts`): the reference setup with one thing changed, each with the outcome it

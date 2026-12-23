@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { decide } from '#lib/sim/permissions/decide.ts';
 import type { ToolCall } from '#lib/sim/permissions/types.ts';
 import { resolveSettings, valueAt } from '#lib/sim/settings/resolve.ts';
-import { callLabel, parseCall } from './call.ts';
+import { callLabel, parseCall } from '#lib/sim/permissions/call.ts';
 import { env, task, turns } from './examples.ts';
 
 const run = (call: ToolCall) => decide(call, [], 'default', env);

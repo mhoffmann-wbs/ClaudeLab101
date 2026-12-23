@@ -8,7 +8,7 @@
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import { decide } from '#lib/sim/permissions/decide.ts';
 	import type { Outcome, ToolCall } from '#lib/sim/permissions/types.ts';
-	import { callLabel, parseCall } from './call.ts';
+	import { callLabel, parseCall } from '#lib/sim/permissions/call.ts';
 	import { env, task, turns, type Turn } from './examples.ts';
 
 	const lang = $derived(currentLang());

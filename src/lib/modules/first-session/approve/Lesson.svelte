@@ -9,7 +9,7 @@
 	import { decide } from '#lib/sim/permissions/decide.ts';
 	import type { Answer, Prompt } from '#lib/sim/permissions/prompt.ts';
 	import type { Outcome, ToolCall } from '#lib/sim/permissions/types.ts';
-	import { callLabel } from '../start/call.ts';
+	import { callLabel } from '#lib/sim/permissions/call.ts';
 	import { calls, defaultAnswers, env, nextSession, prompt } from './examples.ts';
 	import { localRules, play, type Status } from './play.ts';
 

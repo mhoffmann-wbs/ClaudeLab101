@@ -2,8 +2,8 @@
 // `Bash(npm test)`. A line without the `Tool(…)` form is taken as a Bash command. The file tools take
 // absolute paths, so a `~/` path is expanded to the home directory here.
 
-import { expandPath } from '#lib/sim/permissions/paths.ts';
-import type { Env, ToolCall } from '#lib/sim/permissions/types.ts';
+import { expandPath } from './paths.ts';
+import type { Env, ToolCall } from './types.ts';
 
 export function parseCall(text: string, env: Env): ToolCall | undefined {
 	const s = text.trim();

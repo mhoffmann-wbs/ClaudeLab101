@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ToolCall } from '#lib/sim/permissions/types.ts';
 import { runScenario } from './run.ts';
+import { scenarios } from './scenarios.ts';
 import { HOME, LEGACY_HOOK, referenceSetup, ROOT, type Setup } from './setup.ts';
 
 const bash = (command: string): ToolCall => ({ tool: 'Bash', command });
@@ -126,6 +127,34 @@ describe('lab/run: what was ignored or overridden and mattered', () => {
 		expect(auto.mode).toBe('default');
 		expect(auto.ignored).toMatchObject([
 			{ path: 'permissions.defaultMode', reason: 'notFromProject' }
+		]);
+	});
+});
+
+describe('lab/scenarios', () => {
+	it('the reference setup decides every scenario as listed', () => {
+		for (const s of scenarios) expect(run(s.call).decision, s.id).toBe(s.expect);
+	});
+
+	it('ids are unique', () => {
+		expect(new Set(scenarios.map((s) => s.id)).size).toBe(scenarios.length);
+	});
+
+	it('in the compound command, npm test is approved and git push is what asks', () => {
+		const r = run(scenarios.find((s) => s.id === 'testAndPush')!.call);
+		expect(r.outcome.rules.parts?.map((p) => [p.text, p.allowedBy !== undefined])).toEqual([
+			['npm test', true],
+			['git push origin main', false]
+		]);
+	});
+
+	it('git log is approved by the allow rule in your user file', () => {
+		const r = run(scenarios.find((s) => s.id === 'log')!.call);
+		expect([r.reason, r.rule?.text, r.rule?.source, r.rule?.file]).toEqual([
+			'allowRule',
+			'Bash(git log *)',
+			'user',
+			'~/.claude/settings.json'
 		]);
 	});
 });

@@ -316,7 +316,13 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       skipped, unknown fields, and the model, mode and tool pool with a reason for each removed tool.
       Which agent Claude picks on its own (from descriptions) isn't simulated; the text covers naming
       it and `@agent-…`
-- [ ] `skills/commands` (10): built-in slash commands you've met so far, in one place
+- [x] `skills/commands` (10): built-in slash commands you've met so far, in one place
+      Done as: a prompt box over the new `sim/commands` (a catalog of the 15 commands the modules used
+      plus a few from the docs' examples, with aliases, Skill/built-in, hidden and immediate; the menu's
+      matching rules; what Enter does: run now, queued after the turn, Unknown command, or a prompt) and
+      a table of the met commands by the docs' workflow stages, each linking its module. 16 sim tests.
+      Assumed: the order of several matches, what counts as a close match after a typo, that the menu
+      only filters before the first space. Terminal task: `/clera`, then `/new`
 - [ ] `skills/skill-md` (20): `SKILL.md`, descriptions at startup, the body on invocation, what compaction
       keeps (new `sim/skills`, sim/context)
 - [ ] `skills/output-styles` (30): output styles and where they sit in the context
@@ -351,6 +357,10 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
   file holding over a managed `false`; the local file at the repo root when you start in a subdirectory.
 - `permissions/allow-deny`: a WebFetch domain rule (`domain:*.example.com` vs the apex); a Read deny that also
   blocks Edit; `Bash(* --version)` as a rule with a leading wildcard.
+
+- `skills/commands`: stacking skills (`/skill-a /skill-b args`, up to six, stopping at a forked
+  skill) once sim/skills exists; `/btw` as a side question that stays out of the context; `/model`
+  sent mid-turn.
 
 ## Open questions
 

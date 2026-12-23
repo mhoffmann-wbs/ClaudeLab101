@@ -65,7 +65,9 @@ export function pathMatches(
 	return re.test(rel);
 }
 
-function globBody(glob: string): string {
+// A glob as a regular-expression body: `**` followed by a slash matches any directories, a bare `**`
+// anything, `*` and `?` stay within one path segment. No brackets or braces.
+export function globBody(glob: string): string {
 	let out = '';
 	for (let i = 0; i < glob.length; i++) {
 		const c = glob[i];

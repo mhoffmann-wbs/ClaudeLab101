@@ -111,8 +111,13 @@ Each part pinned by unit tests from the docs' own examples (fixtures once record
       per entry, `fallbackModel`/`modelPicker` whole, restrictive `true` exceptions, broken files and malformed
       rules, `defaultMode` limits for project/local, trust for project allow rules,
       `allowManagedPermissionRulesOnly`; `permissionRules()` feeds `decide`. 16 tests
-- [ ] `sim/vfs`
-- [ ] `sim/memory`
+- [x] `sim/vfs` (path → text, `ancestors`, `filesUnder`) and `starter/files.ts` → `starterVfs()` (the starter repo via
+      `import.meta.glob`, dot-folders included; a test keeps it equal to the repo's files)
+- [x] `sim/memory` (`load.ts`): managed/user/project/local, ancestors top-down without `/`, subdirectories on
+      touch, `@` imports (relative, `~/`, four hops, code spans, `\ `, external-import approval), comment
+      stripping, `.claude/rules/` with `paths` (brace expansion, user rules first), `claudeMdExcludes`,
+      AGENTS.md and the four `instructionFiles` values. 22 tests. The order within one directory is assumed
+      (the docs don't give it): CLAUDE.md, .claude/CLAUDE.md, rules, CLAUDE.local.md, AGENTS.md
 - [ ] `sim/hooks`
 - [ ] `sim/context`
 - [ ] `sim/permissions` (complete): what `decide.ts` lists as left out, where the Config Lab needs it

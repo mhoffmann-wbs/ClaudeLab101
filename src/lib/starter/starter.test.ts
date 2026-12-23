@@ -62,3 +62,22 @@ describe('starter/sleeper', () => {
 		}
 	});
 });
+
+describe('starterVfs', () => {
+	it('holds every file of the repo, dotfiles included', async () => {
+		const { starterFiles, starterVfs } = await import('./files.ts');
+		const names = Object.keys(starterFiles).sort();
+		expect(names).toContain('.env');
+		expect(names).toContain('.github/workflows/ci.yml');
+		expect(names).toContain('src/fares.ts');
+		expect(names).toContain('lab/allow-deny.json');
+		expect(starterVfs().get('/home/you/sleeper/.env')).toMatch(/PAYMENT_API_KEY=/);
+		const onDisk = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
+			cwd: repo,
+			encoding: 'utf8'
+		})
+			.split('\n')
+			.filter(Boolean);
+		expect(names).toEqual([...new Set([...onDisk, '.env'])].sort());
+	});
+});

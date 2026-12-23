@@ -18,6 +18,7 @@ const en = {
 	noFlag: 'not set',
 	trusted: 'You trusted the sleeper folder',
 	openInLab: 'Open this setup’s preset in the Config Lab',
+	files: 'Files and what each hook returns',
 	answers: 'Your answers',
 	answersNote: 'What you answer when a call asks. Change one and the session plays again.',
 	noPrompts: 'No call asks in this session.',
@@ -141,6 +142,7 @@ const de: Text = {
 	noFlag: 'nicht gesetzt',
 	trusted: 'Du hast dem Ordner sleeper vertraut',
 	openInLab: 'Das Preset dieses Setups im Config Lab öffnen',
+	files: 'Dateien und was jeder Hook zurückgibt',
 	answers: 'Deine Antworten',
 	answersNote: 'Was du antwortest, wenn ein Aufruf fragt. Änder eine, und die Sitzung läuft neu.',
 	noPrompts: 'In dieser Sitzung fragt kein Aufruf.',
@@ -157,8 +159,8 @@ const de: Text = {
 	notMade: 'Nicht erreicht: Der Zug endete vorher.',
 	context: {
 		title: 'Kontextfenster',
-		used: '{used} von {window} Tokens bis zur Kompaktierung',
-		trigger: 'kompaktiert bei etwa {trigger}',
+		used: '{used} von {window} Tokens bis zur Komprimierung',
+		trigger: 'komprimiert bei etwa {trigger}',
 		source: {
 			env: 'aus CLAUDE_CODE_AUTO_COMPACT_WINDOW',
 			flag: 'aus --autocompact',
@@ -238,7 +240,7 @@ const de: Text = {
 		saves: '{rules} kommt in .claude/settings.local.json. ',
 		postContext: 'Ein {event}-Hook ergänzt Kontext für Claude. ',
 		sayTitle: 'Claude',
-		compactTitle: 'Auto-Kompaktierung',
+		compactTitle: 'Auto-Komprimierung',
 		compact:
 			'Der Kontext hält {before} Tokens, über dem Auslöser bei etwa {trigger}. Vor der nächsten Anfrage fasst Claude Code das Gespräch zusammen: Der Startinhalt lädt neu, {n} Einträge gehen in der Zusammenfassung auf, und bei Bedarf geladene Dateien laden wieder, sobald Claude sie das nächste Mal anfasst.',
 		compactHook: ' Ein SessionStart-Hook mit dem Matcher compact ergänzt seine Ausgabe erneut.',

@@ -26,8 +26,9 @@ export function labHref(lang: Lang, preset?: string): string {
 	return preset ? `${href}?preset=${encodeURIComponent(preset)}` : href;
 }
 
-export function explorerHref(lang: Lang): string {
-	return resolve('/[lang=lang]/explorer', { lang }) + '/';
+export function explorerHref(lang: Lang, preset?: string): string {
+	const href = resolve('/[lang=lang]/explorer', { lang }) + '/';
+	return preset ? `${href}?preset=${encodeURIComponent(preset)}` : href;
 }
 
 /**

@@ -227,7 +227,7 @@ behaviour of its own. Shape as in the architecture section (file editor, scenari
       context have no lab link (hookBlocksPush and disableAllHooks wait for the hooks chapter)
 - [x] Verify as for modules: check, lint, test, EN/DE, light/dark, `W=500`, axe at zero
 
-### Phase 5 – `sim/session` + Session Explorer
+### Phase 5 – `sim/session` + Session Explorer ✅ (2026-12-23)
 
 Step through a scripted Night Train session: your prompts, Claude's tool calls and texts. The script fixes
 what Claude tries; the setup decides what happens (hooks, permission decisions and prompts with your
@@ -253,9 +253,14 @@ answers, instruction files loading, the context filling up and compacting). Chan
       `presets.ts` (reference, acceptEdits, disableAllHooks and hookBlocksPush reuse the lab's setups;
       refuseTestEdit answers No; smallWindow sets autoCompactWindow 150000), 23 tests
 - [x] Captions and wording (`text.ts` EN/DE, `captions.ts` from trace events, pure, tested)
-- [ ] Route `explorer/`: step player, transcript up to the step, context bar with the compaction line,
+- [x] Route `explorer/`: step player, transcript up to the step, context bar with the compaction line,
       the step's detail (hooks, decision, prompt and your answer, memory loaded), the setup editor
       (reused `FileEditor`), your answers per prompt; EN/DE, light/dark, `W=500`, axe at zero
+      Done as: `ContextBar.svelte`, `StepDetail.svelte`, the page (presets with notes and a link to
+      the matching lab preset, trust, `--permission-mode`, files and every hook's exit code, the
+      player, the transcript, your answers); `explorerHref(lang, preset)` → `?preset=`, which opens on
+      the step the preset changes. Not yet: modules linking the Explorer, a rewind view over
+      `toConversation`
 
 ### Phase 6 – Chapters 0–1, 5–8
 

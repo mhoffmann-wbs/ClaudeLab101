@@ -111,7 +111,7 @@ export const presets: Preset[] = [
 		title: { en: 'autoCompactWindow: 150000', de: 'autoCompactWindow: 150000' },
 		notice: {
 			en: 'Your user file sets a 150K auto-compact window. The log search in the third prompt fills it: the context compacts before Claude reads src/fares.ts again, and the fares rule loads a second time.',
-			de: 'Deine Benutzerdatei setzt ein Auto-Compact-Fenster von 150K. Die Log-Suche im dritten Prompt füllt es: der Kontext wird kompaktiert, bevor Claude src/fares.ts erneut liest, und die Tarif-Regel lädt ein zweites Mal.'
+			de: 'Deine Benutzerdatei setzt ein Auto-Compact-Fenster von 150K. Die Log-Suche im dritten Prompt füllt es: der Kontext wird komprimiert, bevor Claude src/fares.ts erneut liest, und die Tarif-Regel lädt ein zweites Mal.'
 		},
 		step: 'readFares2',
 		expect: { compactBefore: true },

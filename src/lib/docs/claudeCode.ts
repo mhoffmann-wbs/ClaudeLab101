@@ -30,6 +30,7 @@ export const ccPages = {
 	memory: { en: 'How Claude remembers your project', de: 'Wie Claude sich Ihr Projekt merkt' },
 	'context-window': { en: 'Explore the context window', de: 'Erkunden Sie das Kontextfenster' },
 	checkpointing: { en: 'Checkpointing', de: 'Checkpointing' },
+	sessions: { en: 'Manage sessions', de: 'Sitzungen verwalten' },
 	'model-config': { en: 'Model configuration', de: 'Modellkonfiguration' },
 	costs: { en: 'Manage costs effectively', de: 'Kosten effektiv verwalten' },
 	skills: { en: 'Extend Claude with skills', de: 'Claude mit Skills erweitern' },

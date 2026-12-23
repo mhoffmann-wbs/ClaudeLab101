@@ -136,7 +136,7 @@ Each part pinned by unit tests from the docs' own examples (fixtures once record
       10,000-character limit; hooks: a hook allow doesn't approve these or non-read-only calls in plan mode.
       84 + 3 tests. Left out (in `decide.ts`): auto mode, symlinks, network paths, preapproved domains, mods
 
-### Phase 3 – Chapters 2–4 (first session, permissions & settings, memory & context)
+### Phase 3 – Chapters 2–4 (first session, permissions & settings, memory & context) ✅ (2026-12-23)
 
 One module per item, each with one example, a `<TerminalTask>` (and its `lab/<slug>.json` where it needs
 settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest simulator support), then 4, then 2.
@@ -183,8 +183,12 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
       New `sim/permissions/prompt.ts` (offered answers, saved rules per subcommand up to 5, one-time-only
       prompts, effects; 14 tests); `decide` now needs an exact rule for exec wrappers and find actions.
       Assumed: a saved rule is `Bash(<subcommand> *)` (the docs' one example), the rest-of-session label
-- [ ] `first-session/resume` (30): `--continue`, `--resume`, `/clear`, checkpoints and rewind (sim/context; what
-      rewind can't undo)
+- [x] `first-session/resume` (30): `--continue`, `--resume`, `/clear`, checkpoints and rewind (sim/context; what
+      rewind can't undo). Done as: a three-prompt session (Claude edits `src/cabins.ts` and a test, a `sed`
+      renames `PLACES` in `cabins.ts` and `seatmap.ts`, `db:migrate` creates the database, you edit
+      `cabins.ts` and `fares.ts`), the rewind menu and its three restore actions, per file restored / stays /
+      your change lost. New `sim/session/checkpoints.ts` (rewind) and `resume.ts` (`--continue`, `/clear`,
+      mode on resume, flags to pass again); 13 tests. Phase 5's `runSession` joins them in `sim/session/`
 
 ### Phase 4 – Config Lab
 
@@ -198,6 +202,8 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
 
 ## Additional examples (backlog)
 
+- `first-session/resume`: a subagent's edits (restored only in files Claude had edited); Summarize from
+  here; `/clear` then the rewind menu's previous-session entry; `/branch`.
 - `first-session/approve`: a WebFetch prompt (saves `domain:`, takes no comment); a project ask rule whose
   prompt you answer with don't ask again, and it still asks; `/permissions` to remove a saved rule.
 - `first-session/start`: a third prompt that looks something up on the web (WebFetch asks; a preapproved

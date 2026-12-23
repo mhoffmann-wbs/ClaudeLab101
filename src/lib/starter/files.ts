@@ -13,6 +13,7 @@ const raw = import.meta.glob('/starter/sleeper/**/*', {
 }) as Record<string, string>;
 
 import claudeHooksNoPush from '/starter/sleeper/.claude/hooks/no-push.ts?raw';
+import claudeHooksReply from '/starter/sleeper/.claude/hooks/reply.ts?raw';
 import claudeHooksProtectLegacy from '/starter/sleeper/.claude/hooks/protect-legacy.ts?raw';
 import claudeRulesFares from '/starter/sleeper/.claude/rules/fares.md?raw';
 import claudeRulesTesting from '/starter/sleeper/.claude/rules/testing.md?raw';
@@ -26,6 +27,7 @@ import agencyEnv from '/starter/sleeper/tools/agency-export/.env?raw';
 export const dotFiles: Record<string, string> = {
 	'.claude/hooks/no-push.ts': claudeHooksNoPush,
 	'.claude/hooks/protect-legacy.ts': claudeHooksProtectLegacy,
+	'.claude/hooks/reply.ts': claudeHooksReply,
 	'.claude/rules/fares.md': claudeRulesFares,
 	'.claude/rules/testing.md': claudeRulesTesting,
 	'.env': env,

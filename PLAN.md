@@ -276,9 +276,13 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       PostToolUse fares test with `if: Edit(src/fares.ts)`, a Stop hook) against ten moments of a session.
       The starter gained `.claude/hooks/protect-legacy.ts` and `no-push.ts` (tested in starter.test.ts);
       the lab's hook commands now run them with `node`. Terminal task: `/hooks`, both blocks in acceptEdits
-- [ ] `hooks/exit-codes` (20): exit 0/2/other, JSON output (`permissionDecision`, `additionalContext`,
+- [x] `hooks/exit-codes` (20): exit 0/2/other, JSON output (`permissionDecision`, `additionalContext`,
       `updatedInput`, `continue`), what each event does with a block; deny and ask rules hold over a hook's
       allow (sim/hooks `interpret`/`combine`/`decideWithHooks`)
+      Done as: a matrix of ten replies of one PreToolUse hook (exit 0/1/2, JSON deny/ask/allow, exit 2 and
+      exit 1 with JSON allow, broken JSON, additionalContext) × four calls (allow rule, ask rule, no rule,
+      deny rule), the selected reply's output and reading, and exit 2 per event. The starter gained
+      `.claude/hooks/reply.ts` (answers as `HOOK_REPLY` says) and `lab/exit-codes.json`
 - [ ] `hooks/after-edits` (30): PostToolUse formatting and feedback, a Stop hook that keeps Claude going until
       the tests pass (sim/session); links the Explorer
 - [ ] `workflows/plan-mode` (10): explore → plan → code → commit; what plan mode lets through (sim/permissions)

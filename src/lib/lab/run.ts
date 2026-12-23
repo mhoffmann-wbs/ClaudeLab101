@@ -15,6 +15,7 @@ import {
 	selectHooks,
 	type EventOutcome,
 	type Handler,
+	type HookResult,
 	type HookConfig,
 	type HookedOutcome,
 	type Selection
@@ -59,6 +60,8 @@ export interface ScenarioRecord {
 	modeUnmodelled?: string;
 	/** The PreToolUse hooks: which run and which don't, and what they decide together. */
 	hooks: Selection;
+	/** What each hook in `hooks.runs` returned, in the same order. */
+	hookResults: HookResult[];
 	hookEffect: EventOutcome;
 	/** Ignored and overridden values that touch this call: broken files, rules that would match it, the mode. */
 	ignored: Ignored[];
@@ -140,6 +143,17 @@ function matters(
 	});
 }
 
+/** A whole dropped rule list (waitsForTrust, managedRulesOnly) narrowed to the rules that match the call. */
+function narrow<T extends { path: string; value?: Json; source: Source }>(
+	entry: T,
+	call: ToolCall,
+	env: Env
+): T {
+	if (!Array.isArray(entry.value)) return entry;
+	const value = entry.value.filter((v) => matters({ ...entry, value: v }, call, env));
+	return { ...entry, value };
+}
+
 /** The file a file tool touches, for sim/memory. */
 function touchOf(call: ToolCall, cwd: string): Touch | undefined {
 	if ((call.tool === 'Read' || call.tool === 'Edit' || call.tool === 'Write') && 'path' in call)
@@ -154,10 +168,8 @@ export function runScenario(setup: Setup, call: ToolCall): ScenarioRecord {
 	const { mode, modeFrom, modeUnmodelled } = startMode(setup, resolved);
 
 	const hooks = selectHooks(hookConfig(resolved), 'PreToolUse', { call }, env);
-	const hookEffect = combine(
-		'PreToolUse',
-		hooks.runs.map((s) => setup.hookResults[s.handler.command] ?? { exit: 0 })
-	);
+	const hookResults = hooks.runs.map((s) => setup.hookResults[s.handler.command] ?? { exit: 0 });
+	const hookEffect = combine('PreToolUse', hookResults);
 	const outcome = decideWithHooks(call, hookEffect, rules, mode, env);
 
 	const excludes = valueAt(resolved, 'claudeMdExcludes');
@@ -181,8 +193,9 @@ export function runScenario(setup: Setup, call: ToolCall): ScenarioRecord {
 		modeFrom,
 		modeUnmodelled,
 		hooks,
+		hookResults,
 		hookEffect,
-		ignored: resolved.ignored.filter((e) => matters(e, call, env)),
+		ignored: resolved.ignored.filter((e) => matters(e, call, env)).map((e) => narrow(e, call, env)),
 		overridden: resolved.overridden.filter((e) => matters(e, call, env)),
 		memory,
 		resolved,

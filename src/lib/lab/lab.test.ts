@@ -6,6 +6,7 @@ import { labFiles, writeFile } from './files.ts';
 import { runScenario } from './run.ts';
 import { NO_PUSH_HOOK, presetById, presets } from './presets.ts';
 import { scenarios } from './scenarios.ts';
+import { stepOf, steps, whySteps } from './why.ts';
 import { HOME, LEGACY_HOOK, referenceSetup, ROOT, type Setup } from './setup.ts';
 
 const bash = (command: string): ToolCall => ({ tool: 'Bash', command });
@@ -102,7 +103,14 @@ describe('lab/run: what was ignored or overridden and mattered', () => {
 	it('an untrusted folder: the project allow rule waits, so npm test asks', () => {
 		const r = run(bash('npm test'), (s) => (s.trusted = false));
 		expect(r.decision).toBe('ask');
-		expect(r.ignored).toMatchObject([{ source: 'project', reason: 'waitsForTrust' }]);
+		expect(r.ignored).toEqual([
+			{
+				source: 'project',
+				path: 'permissions.allow',
+				value: ['Bash(npm test)'],
+				reason: 'waitsForTrust'
+			}
+		]);
 		// The same dropped list doesn't matter to a call none of its rules match.
 		expect(run(bash('git status'), (s) => (s.trusted = false)).ignored).toEqual([]);
 	});
@@ -266,5 +274,51 @@ describe('lab/files', () => {
 		expect(runScenario(s, bash('npm test')).ignored).toMatchObject([
 			{ source: 'local', reason: 'brokenFile' }
 		]);
+	});
+});
+
+describe('lab/why', () => {
+	const decided = (call: ToolCall, setup = referenceSetup()) =>
+		whySteps(runScenario(setup, call).reason).find((st) => st.state === 'decided')?.id;
+	const sc = (id: string) => scenarios.find((s) => s.id === id)!.call;
+
+	it('marks the step that decided each reference scenario', () => {
+		expect(Object.fromEntries(scenarios.map((s) => [s.id, decided(s.call)]))).toEqual({
+			readFares: 'allow',
+			readEnv: 'deny',
+			readAgencyEnv: 'deny',
+			readAgencyReadme: 'allow',
+			editFares: 'allow',
+			editLegacy: 'hookBlock',
+			editReadme: 'fallback',
+			test: 'allow',
+			migrate: 'ask',
+			log: 'allow',
+			push: 'fallback',
+			testAndPush: 'fallback',
+			outside: 'fallback',
+			fetchDocs: 'allow'
+		});
+	});
+
+	it('steps before the deciding one passed, the ones after were not reached', () => {
+		expect(whySteps('askRule').map((st) => st.state)).toEqual([
+			'passed',
+			'passed',
+			'decided',
+			...Array(6).fill('notReached')
+		]);
+	});
+
+	it('a protected path decides before a hook allow; plan holds an edit before allow rules', () => {
+		expect(stepOf('protectedPath')).toBe('protected');
+		expect(steps.indexOf('protected')).toBeLessThan(steps.indexOf('hookAnswer'));
+		const plan = referenceSetup();
+		plan.mode = 'plan';
+		expect(decided(sc('editFares'), plan)).toBe('modeFirst');
+	});
+
+	it('records what each hook returned', () => {
+		expect(run(sc('editLegacy')).hookResults.map((r) => r.exit)).toEqual([2]);
 	});
 });

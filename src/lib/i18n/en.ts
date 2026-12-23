@@ -96,5 +96,29 @@ export default {
 	'settings.ignored.invalidRule': 'not a valid rule: skipped, the rest of the file applies',
 	'settings.ignored.notFromProject': 'project and local settings can’t set this value',
 	'settings.ignored.waitsForTrust': 'waits until you trust the folder',
-	'settings.ignored.managedRulesOnly': 'managed settings allow only their own rules'
+	'settings.ignored.managedRulesOnly': 'managed settings allow only their own rules',
+	'lab.step.hookBlock': 'PreToolUse hooks that block',
+	'lab.step.deny': 'Deny rules',
+	'lab.step.ask': 'Ask rules',
+	'lab.step.never': 'What no mode approves',
+	'lab.step.protected': 'Protected paths',
+	'lab.step.hookAnswer': 'A hook’s ask or allow',
+	'lab.step.modeFirst': 'The mode, before allow rules',
+	'lab.step.allow': 'Allow rules, read-only, acceptEdits',
+	'lab.step.fallback': 'Nothing approves it: the mode decides',
+	'lab.reason.hookDeny': 'A PreToolUse hook blocks the call before any rule is checked.',
+	'lab.reason.hookAsk':
+		'A PreToolUse hook answers ask, so Claude Code asks you (dontAsk refuses instead).',
+	'lab.reason.hookAllow':
+		'A PreToolUse hook answers allow, and no deny or ask rule holds the call back.',
+	'lab.hookSkip.matcher': 'its matcher doesn’t match {tool}',
+	'lab.hookSkip.if': 'its if rule doesn’t match this call',
+	'lab.hookSkip.ifOffToolEvent': 'if works only on tool events',
+	'lab.hookSkip.disabled': 'disableAllHooks is on',
+	'lab.hookSkip.managedOnly': 'only managed hooks run (allowManagedHooksOnly)',
+	'lab.memorySkip.excluded': 'excluded by claudeMdExcludes',
+	'lab.memorySkip.agentsShadowed': 'a CLAUDE.md counts, so AGENTS.md doesn’t load',
+	'lab.memorySkip.importTooDeep': 'more than four import hops',
+	'lab.memorySkip.importMissing': 'the imported file doesn’t exist',
+	'lab.memorySkip.externalImport': 'outside the working directory and not approved'
 };

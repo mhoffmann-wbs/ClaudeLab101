@@ -215,7 +215,7 @@ behaviour of its own. Shape as in the architecture section (file editor, scenari
       mount), JSON and Markdown modes; add `@codemirror/lang-json` and `@codemirror/lang-markdown` with
       `npm install` at the siblings' versions, never by regenerating the lock. Broken JSON shows the
       resolver's "ignored" reason instead of breaking the page
-- [ ] "Why" panel: per call the decision chip (`--good` / `--series-2` / `--critical`), the path through
+- [x] "Why" panel: per call the decision chip (`--good` / `--series-2` / `--critical`), the path through
       `decide` as steps (deny → ask → … → mode fallback) with the step that decided marked, the deciding
       rule and its file, the hook's effect, and the CLAUDE.md files in play; worded from reason codes in i18n
 - [ ] Route `lab/` replaces the placeholder; EN/DE strings; extend `labHref(lang)` with an optional preset so a module can open the lab

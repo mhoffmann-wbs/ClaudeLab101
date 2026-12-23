@@ -103,5 +103,29 @@ export default {
 		'Projekt- und lokale Einstellungen können diesen Wert nicht setzen',
 	'settings.ignored.waitsForTrust': 'wartet, bis du dem Ordner vertraust',
 	'settings.ignored.managedRulesOnly':
-		'die verwalteten Einstellungen lassen nur ihre eigenen Regeln zu'
+		'die verwalteten Einstellungen lassen nur ihre eigenen Regeln zu',
+	'lab.step.hookBlock': 'PreToolUse-Hooks, die blockieren',
+	'lab.step.deny': 'Deny-Regeln',
+	'lab.step.ask': 'Ask-Regeln',
+	'lab.step.never': 'Was kein Modus freigibt',
+	'lab.step.protected': 'Geschützte Pfade',
+	'lab.step.hookAnswer': 'Ask oder Allow eines Hooks',
+	'lab.step.modeFirst': 'Der Modus, vor den Allow-Regeln',
+	'lab.step.allow': 'Allow-Regeln, nur lesend, acceptEdits',
+	'lab.step.fallback': 'Nichts gibt ihn frei: der Modus entscheidet',
+	'lab.reason.hookDeny': 'Ein PreToolUse-Hook blockiert den Aufruf, bevor eine Regel geprüft wird.',
+	'lab.reason.hookAsk':
+		'Ein PreToolUse-Hook antwortet ask, also fragt Claude Code dich (dontAsk lehnt stattdessen ab).',
+	'lab.reason.hookAllow':
+		'Ein PreToolUse-Hook antwortet allow, und keine Deny- oder Ask-Regel hält den Aufruf auf.',
+	'lab.hookSkip.matcher': 'sein Matcher passt nicht auf {tool}',
+	'lab.hookSkip.if': 'seine if-Regel passt nicht auf diesen Aufruf',
+	'lab.hookSkip.ifOffToolEvent': 'if wirkt nur bei Tool-Events',
+	'lab.hookSkip.disabled': 'disableAllHooks ist an',
+	'lab.hookSkip.managedOnly': 'nur verwaltete Hooks laufen (allowManagedHooksOnly)',
+	'lab.memorySkip.excluded': 'von claudeMdExcludes ausgeschlossen',
+	'lab.memorySkip.agentsShadowed': 'eine CLAUDE.md zählt, also lädt AGENTS.md nicht',
+	'lab.memorySkip.importTooDeep': 'mehr als vier Import-Stufen',
+	'lab.memorySkip.importMissing': 'die importierte Datei gibt es nicht',
+	'lab.memorySkip.externalImport': 'außerhalb des Arbeitsverzeichnisses und nicht bestätigt'
 } satisfies Record<keyof typeof en, string>;

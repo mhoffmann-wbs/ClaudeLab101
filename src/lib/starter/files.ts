@@ -12,6 +12,8 @@ const raw = import.meta.glob('/starter/sleeper/**/*', {
 	eager: true
 }) as Record<string, string>;
 
+import claudeHooksNoPush from '/starter/sleeper/.claude/hooks/no-push.ts?raw';
+import claudeHooksProtectLegacy from '/starter/sleeper/.claude/hooks/protect-legacy.ts?raw';
 import claudeRulesFares from '/starter/sleeper/.claude/rules/fares.md?raw';
 import claudeRulesTesting from '/starter/sleeper/.claude/rules/testing.md?raw';
 import env from '/starter/sleeper/.env?raw';
@@ -22,6 +24,8 @@ import agencyEnv from '/starter/sleeper/tools/agency-export/.env?raw';
 
 /** The dot-files and the files in dot-folders, by path inside the repo. */
 export const dotFiles: Record<string, string> = {
+	'.claude/hooks/no-push.ts': claudeHooksNoPush,
+	'.claude/hooks/protect-legacy.ts': claudeHooksProtectLegacy,
 	'.claude/rules/fares.md': claudeRulesFares,
 	'.claude/rules/testing.md': claudeRulesTesting,
 	'.env': env,

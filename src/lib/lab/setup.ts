@@ -12,7 +12,7 @@ export const HOME = '/home/you';
 export const ROOT = `${HOME}/sleeper`;
 
 /** The PreToolUse hook of the reference setup, as written in the project file. */
-export const LEGACY_HOOK = '"$CLAUDE_PROJECT_DIR"/.claude/hooks/protect-legacy.sh';
+export const LEGACY_HOOK = 'node "$CLAUDE_PROJECT_DIR"/.claude/hooks/protect-legacy.ts';
 
 /** The `sleeper` project's `.claude/settings.json` in the lab. */
 const project = String.raw`{
@@ -34,7 +34,7 @@ const project = String.raw`{
           {
             "type": "command",
             "if": "Edit(src/legacy/**)",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-legacy.sh"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-legacy.ts"
           }
         ]
       }

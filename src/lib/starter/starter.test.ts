@@ -47,6 +47,31 @@ describe('starter/sleeper', () => {
 		expect(out).toMatch(/ℹ fail 0/);
 	});
 
+	it('its hook scripts block what they say, with exit code 2 and a reason (hooks#exit-code-2)', () => {
+		const hook = (script: string, input: object) => {
+			try {
+				execFileSync(process.execPath, [`.claude/hooks/${script}`], {
+					cwd: repo,
+					input: JSON.stringify(input),
+					stdio: ['pipe', 'pipe', 'pipe']
+				});
+				return { exit: 0, stderr: '' };
+			} catch (e) {
+				const err = e as { status: number; stderr: Buffer };
+				return { exit: err.status, stderr: err.stderr.toString() };
+			}
+		};
+		const edit = (file_path: string) => ({ tool_name: 'Edit', tool_input: { file_path } });
+		const bash = (command: string) => ({ tool_name: 'Bash', tool_input: { command } });
+		expect(hook('protect-legacy.ts', edit(`${repo}/src/legacy/tariff.cjs`))).toMatchObject({
+			exit: 2,
+			stderr: expect.stringMatching(/src\/legacy\//)
+		});
+		expect(hook('protect-legacy.ts', edit(`${repo}/src/fares.ts`)).exit).toBe(0);
+		expect(hook('no-push.ts', bash('npm test && git push origin main')).exit).toBe(2);
+		expect(hook('no-push.ts', bash('git status')).exit).toBe(0);
+	});
+
 	it('runs its migrations', () => {
 		const tmp = mkdtempSync(join(tmpdir(), 'sleeper-db-'));
 		try {

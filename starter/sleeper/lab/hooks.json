@@ -1,0 +1,49 @@
+{
+	"hooks": {
+		"SessionStart": [
+			{
+				"matcher": "startup",
+				"hooks": [{ "type": "command", "command": "git log --oneline -3" }]
+			}
+		],
+		"PreToolUse": [
+			{
+				"matcher": "Edit",
+				"hooks": [
+					{
+						"type": "command",
+						"if": "Edit(src/legacy/**)",
+						"command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-legacy.ts"
+					}
+				]
+			},
+			{
+				"matcher": "Bash",
+				"hooks": [
+					{
+						"type": "command",
+						"if": "Bash(git push *)",
+						"command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-push.ts"
+					}
+				]
+			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "Edit|Write",
+				"hooks": [
+					{
+						"type": "command",
+						"if": "Edit(src/fares.ts)",
+						"command": "node --test test/fares.test.ts"
+					}
+				]
+			}
+		],
+		"Stop": [
+			{
+				"hooks": [{ "type": "command", "command": "git status --short" }]
+			}
+		]
+	}
+}

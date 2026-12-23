@@ -264,6 +264,39 @@ answers, instruction files loading, the context filling up and compacting). Chan
 
 ### Phase 6 – Chapters 0–1, 5–8
 
+One module per item, as in Phase 3: one example, a `<TerminalTask>` (with its `lab/<slug>.json` where it needs
+settings), claims pinned in `<slug>.test.ts`. Order: chapter 8 (sim/hooks exists), 5, 7, 6, 0, 1. Modules
+that show a whole session link the Session Explorer (`explorer` in `meta.ts`, like `lab`). New simulators
+(agents, skills) are designed in the main session from the docs first, each with its own tests.
+
+- [x] `hooks/events` (10): events and when they fire, matcher groups, `if`, which hooks run for a call
+      (sim/hooks `selectHooks`). The starter gains `.claude/hooks/protect-legacy.ts` (Node, no jq) and
+      `lab/hooks.json`
+      Done as: editable `lab/hooks.json` (SessionStart `startup`, two PreToolUse hooks with `if`, a
+      PostToolUse fares test with `if: Edit(src/fares.ts)`, a Stop hook) against ten moments of a session.
+      The starter gained `.claude/hooks/protect-legacy.ts` and `no-push.ts` (tested in starter.test.ts);
+      the lab's hook commands now run them with `node`. Terminal task: `/hooks`, both blocks in acceptEdits
+- [ ] `hooks/exit-codes` (20): exit 0/2/other, JSON output (`permissionDecision`, `additionalContext`,
+      `updatedInput`, `continue`), what each event does with a block; deny and ask rules hold over a hook's
+      allow (sim/hooks `interpret`/`combine`/`decideWithHooks`)
+- [ ] `hooks/after-edits` (30): PostToolUse formatting and feedback, a Stop hook that keeps Claude going until
+      the tests pass (sim/session); links the Explorer
+- [ ] `workflows/plan-mode` (10): explore → plan → code → commit; what plan mode lets through (sim/permissions)
+- [ ] `workflows/verify` (20): give Claude a check: tests first, run them, the loop until green (sim/session)
+- [ ] `workflows/review` (30): read the diff, checkpoints as the undo, commit with Claude
+- [ ] `subagents/delegate` (10): a subagent's own context window, what comes back (new `sim/agents`, sim/context)
+- [ ] `subagents/custom` (20): `.claude/agents/*.md` frontmatter (tools, model, permissions), which agent
+      Claude picks, built-in agents (sim/agents)
+- [ ] `skills/commands` (10): built-in slash commands you've met so far, in one place
+- [ ] `skills/skill-md` (20): `SKILL.md`, descriptions at startup, the body on invocation, what compaction
+      keeps (new `sim/skills`, sim/context)
+- [ ] `skills/output-styles` (30): output styles and where they sit in the context
+- [ ] `claude/models` (10): models and their windows, when to use which (sim/context `models`)
+- [ ] `claude/tokens` (20): tokens, the context window, what each part costs (sim/context)
+- [ ] `claude/tool-loop` (30): the agentic loop, tool calls and results (sim/session); links the Explorer
+- [ ] `prompting/specific` (10): say what, where and how you'll know it worked; point at files with `@`
+- [ ] `prompting/plan-first` (20): ask for a plan, iterate, course-correct with Esc
+
 ### Phase 7 – Missions
 
 ### Phase 8 – Chapters 9–11, chapter art, polish, a11y, deploy

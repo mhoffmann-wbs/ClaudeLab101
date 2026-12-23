@@ -40,7 +40,7 @@ const withSetup = (change: (s: Setup) => void) => () => {
 	return s;
 };
 
-export const NO_PUSH_HOOK = '"$CLAUDE_PROJECT_DIR"/.claude/hooks/no-push.sh';
+export const NO_PUSH_HOOK = 'node "$CLAUDE_PROJECT_DIR"/.claude/hooks/no-push.ts';
 
 export const presets: Preset[] = [
 	{
@@ -103,7 +103,7 @@ export const presets: Preset[] = [
           {
             "type": "command",
             "if": "Bash(git push *)",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-push.sh"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-push.ts"
           }
         ]
       },

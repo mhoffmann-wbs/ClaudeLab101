@@ -333,7 +333,16 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       invocation, substitutions, `!` commands checked through sim/permissions, lifecycle caps; 30
       tests); sim/context `compact` now applies the 5K/25K caps. Assumed: a skill that no longer
       fits the 25K budget drops with every older one; which arguments Claude passes is an example
-- [ ] `skills/output-styles` (30): output styles and where they sit in the context
+- [x] `skills/output-styles` (30): output styles and where they sit in the context
+      Done as: the starter's `.claude/output-styles/timetable.md` (editable, keeps the coding
+      instructions) picked by `/output-style` or the `outputStyle` setting, on `claude-opus-5-5` (shorter system
+      prompt) or `claude-sonnet-4-6` (full), with `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT`, at the start or
+      switched mid-session: the active style and what the command saves, the system prompt's sections
+      (the coding section kept, dropped or absent), where the style sits (system prompt or a message),
+      who follows it (main, fork, not subagents). New `sim/styles` (15 tests). Assumed: an `outputStyle`
+      that names no style leaves Default, `/output-style` with an unknown name changes nothing, a
+      mid-session switch keeps the system prompt the session started with (read from prompt-caching).
+      Docs page `prompt-caching` added; the docs render the frontmatter table's anchor as `#frontmatter`
 - [ ] `claude/models` (10): models and their windows, when to use which (sim/context `models`)
 - [ ] `claude/tokens` (20): tokens, the context window, what each part costs (sim/context)
 - [ ] `claude/tool-loop` (30): the agentic loop, tool calls and results (sim/session); links the Explorer
@@ -343,6 +352,10 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
 ### Phase 7 – Missions
 
 ### Phase 8 – Chapters 9–11, chapter art, polish, a11y, deploy
+
+- Polish: `.content :global(p)` (1.05rem) outranks a Lesson's `.note`, so notes render at body size in
+  several Lessons (`grep -l '^\t\.note {' src/lib/modules/*/*/Lesson.svelte`); `skills/output-styles`
+  scopes it as `.lesson .note`. Fix the rest the same way, or in one shared rule.
 
 ## Additional examples (backlog)
 
@@ -369,6 +382,9 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
 - `skills/skill-md`: `user-invocable: false` as background knowledge (a `legacy-tariff` skill);
   `context: fork` with `agent: Explore`; a personal skill of the same name (personal beats project);
   `skillOverrides` from `/skills`; `when_to_use` past the 1,536-character cap.
+- `skills/output-styles`: a style in `src/.claude/output-styles/` that wins over the root's when you
+  start in `src/`; the Learning style's `TODO(human)` round; a plugin style with `force-for-plugin`;
+  a custom style without `keep-coding-instructions` turning Claude into a timetable clerk (no coding).
 - `skills/commands`: stacking skills (`/skill-a /skill-b args`, up to six, stopping at a forked
   skill) once sim/skills exists; `/btw` as a side question that stays out of the context; `/model`
   sent mid-turn.

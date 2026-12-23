@@ -40,6 +40,10 @@ export const ccPages = {
 	costs: { en: 'Manage costs effectively', de: 'Kosten effektiv verwalten' },
 	skills: { en: 'Extend Claude with skills', de: 'Claude mit Skills erweitern' },
 	'output-styles': { en: 'Output styles', de: 'Ausgabestile' },
+	'prompt-caching': {
+		en: 'How Claude Code uses prompt caching',
+		de: 'Wie Claude Code Prompt-Caching nutzt'
+	},
 	'sub-agents': { en: 'Create custom subagents', de: 'Benutzerdefinierte Subagenten erstellen' },
 	hooks: { en: 'Hooks reference', de: 'Hooks-Referenz' },
 	'hooks-guide': { en: 'Automate actions with hooks', de: 'Automatisieren Sie Aktionen mit Hooks' },

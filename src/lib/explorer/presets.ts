@@ -99,7 +99,7 @@ export const presets: Preset[] = [
 		title: { en: 'You answer No', de: 'Du antwortest mit Nein' },
 		notice: {
 			en: 'You answer No (without a comment) when Claude wants to edit test/fares.test.ts. The turn stops there: npm test is never run, and no Stop hook fires.',
-			de: 'Du antwortest mit Nein (ohne Kommentar), als Claude test/fares.test.ts ändern will. Der Turn endet dort: npm test läuft nie, und kein Stop-Hook feuert.'
+			de: 'Du antwortest mit Nein (ohne Kommentar), als Claude test/fares.test.ts ändern will. Der Zug endet dort: npm test läuft nie, und kein Stop-Hook feuert.'
 		},
 		step: 'test',
 		expect: { notMade: true },

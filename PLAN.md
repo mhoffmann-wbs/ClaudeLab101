@@ -252,7 +252,7 @@ answers, instruction files loading, the context filling up and compacting). Chan
       prompt; migrations with the ask rule and git push; a 150K log search, then src/fares.ts again),
       `presets.ts` (reference, acceptEdits, disableAllHooks and hookBlocksPush reuse the lab's setups;
       refuseTestEdit answers No; smallWindow sets autoCompactWindow 150000), 23 tests
-- [ ] Captions and wording (`text.ts` EN/DE, `captions.ts` from trace events, pure, tested)
+- [x] Captions and wording (`text.ts` EN/DE, `captions.ts` from trace events, pure, tested)
 - [ ] Route `explorer/`: step player, transcript up to the step, context bar with the compaction line,
       the step's detail (hooks, decision, prompt and your answer, memory loaded), the setup editor
       (reused `FileEditor`), your answers per prompt; EN/DE, light/dark, `W=500`, axe at zero

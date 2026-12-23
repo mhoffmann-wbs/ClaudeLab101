@@ -192,6 +192,36 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
 
 ### Phase 4 – Config Lab
 
+Build a `.claude/` setup for the `sleeper` repo, fire Night Train tool calls at it, and see which level, rule,
+hook or memory file decides each one and why. Everything comes from the existing simulators; the lab adds no
+behaviour of its own. Shape as in the architecture section (file editor, scenario list, "why" panel, presets).
+
+- [ ] `lib/lab/setup.ts`: a setup = the five settings levels (managed, `--settings`, local, project, user) as
+      text, hooks inside them, the start directory, the mode flag and the trust toggle; the reference setup
+      (the `sleeper` project settings plus a small user file and one PreToolUse hook) and the memory files
+      from `starterVfs()`
+- [ ] `lib/lab/run.ts`: `runScenario(setup, call) → Record`, pure: `resolveSettings` → `permissionRules`,
+      `sessionEnv`, starting mode → `decideWithHooks`; the record holds the decision, the reason code, the
+      rule with its level and file, the hook and its effect, the overridden and ignored values that
+      mattered, and the memory files loaded for the call's path (`sim/memory`). `lab.test.ts` pins it
+- [ ] Scenarios (`lib/lab/scenarios.ts`): about 12 Night Train calls (reads, `.env`, edits, `npm test`,
+      `db:migrate`, `git push`, a compound command, a path outside the repo, WebFetch) plus your own call;
+      move `parseCall`/`callLabel` from `first-session/start/call.ts` to `sim/permissions/call.ts` for this
+- [ ] Presets (`lib/lab/presets.ts`): the reference setup with one thing changed, each with the outcome it
+      shows pinned in `lab.test.ts`, e.g. a local allow under a project deny, `defaultMode: acceptEdits`,
+      a hook that blocks `git push`, an untrusted folder, `--settings` deny over local allow, a `/`-anchored
+      Read rule
+- [ ] File editor: CodeMirror per file as in `../SQLLab101/src/lib/editor/codemirror.ts` (dynamic import on
+      mount), JSON and Markdown modes; add `@codemirror/lang-json` and `@codemirror/lang-markdown` with
+      `npm install` at the siblings' versions, never by regenerating the lock. Broken JSON shows the
+      resolver's "ignored" reason instead of breaking the page
+- [ ] "Why" panel: per call the decision chip (`--good` / `--series-2` / `--critical`), the path through
+      `decide` as steps (deny → ask → … → mode fallback) with the step that decided marked, the deciding
+      rule and its file, the hook's effect, and the CLAUDE.md files in play; worded from reason codes in i18n
+- [ ] Route `lab/` replaces the placeholder; EN/DE strings; extend `labHref(lang)` with an optional preset so a module can open the lab
+      on a preset, and the Phase 3 modules link their matching preset
+- [ ] Verify as for modules: check, lint, test, EN/DE, light/dark, `W=500`, axe at zero
+
 ### Phase 5 – `sim/session` + Session Explorer
 
 ### Phase 6 – Chapters 0–1, 5–8

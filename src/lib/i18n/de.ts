@@ -1,0 +1,77 @@
+import type en from './en';
+
+export default {
+	'site.title': 'ClaudeLab101',
+	'site.tagline': 'Claude Code zum Anschauen und Ausprobieren',
+	'site.intro':
+		'Sieh, was Claude Code entscheidet und warum: welche Regel einen Befehl erlaubt, welche CLAUDE.md geladen wird, welcher Hook auslöst. Dann probierst du es selbst im Nachtzug-Repo aus. Jede Seite verlinkt die offizielle Claude-Code-Dokumentation.',
+	'nav.home': 'Start',
+	'nav.menu': 'Menü',
+	'nav.chapters': 'Kapitel',
+	'nav.language': 'Sprache',
+	'nav.prev': 'Zurück',
+	'nav.next': 'Weiter',
+	'nav.showModules': 'Module in {chapter}',
+	'nav.practice': 'Üben',
+	'nav.lab': 'Config Lab',
+	'nav.explorer': 'Session Explorer',
+	'nav.missions': 'Missionen',
+	'theme.toggle': 'Farbschema wechseln',
+	'chapter.label': 'Kapitel {n}',
+	'chapter.modules': 'Module',
+	'chapter.comingSoon': 'Folgt bald',
+	'chapter.count': '{n} Module',
+	'chapter.countOne': '1 Modul',
+	'module.tryThis': 'Probier es aus',
+	'module.content': 'Interaktive Erklärung',
+	'module.related': 'Verwandte Module',
+	'module.docs': 'Claude-Code-Dokumentation',
+	'docs.note': 'Die offizielle Dokumentation zur neuesten Version von Claude Code.',
+	'notFound.title': 'Seite nicht gefunden',
+	'notFound.back': 'Zurück zur Startseite',
+	'home.lab':
+		'Bau ein .claude-Setup für das Nachtzug-Repo, schick Tool-Aufrufe hinein und sieh, was entscheidet.',
+	'home.explorer':
+		'Geh eine ganze Sitzung Schritt für Schritt durch: Prompts, Tool-Aufrufe, Berechtigungsprüfungen, Hooks und das Kontextfenster.',
+	'home.missions': 'Kleine Aufgaben im Nachtzug-Repo, geprüft von den Simulatoren.',
+	'placeholder.soon':
+		'Dieser Teil entsteht gerade. Bis dahin findest du die Bausteine in den Kapiteln.',
+	'terminal.heading': 'In deinem Terminal',
+	'terminal.setup':
+		'Funktioniert im Nachtzug-Starter-Repo. Öffne ein Terminal in seinem Ordner und starte Claude Code mit',
+	'terminal.download': 'Starter-Repo herunterladen',
+	'terminal.expect': 'Was du sehen solltest',
+	'terminal.instead': 'Falls du etwas anderes siehst',
+	'terminal.copy': 'Kopieren',
+	'terminal.copied': 'Kopiert!',
+	'perm.allow': 'läuft',
+	'perm.ask': 'fragt dich',
+	'perm.deny': 'abgelehnt',
+	'perm.reason.denyRule': 'Die Deny-Regel {rule} passt. Deny-Regeln gewinnen in jedem Modus.',
+	'perm.reason.askRule': 'Die Ask-Regel {rule} passt, also fragt Claude Code dich vorher.',
+	'perm.reason.askRuleDontAsk':
+		'Die Ask-Regel {rule} passt. Im Modus dontAsk ist niemand zum Fragen da, also wird der Aufruf abgelehnt.',
+	'perm.reason.readDenyBlocksEdit':
+		'Die Read-Deny-Regel {rule} passt. Eine Read-Deny-Regel blockiert auch das Schreiben derselben Datei.',
+	'perm.reason.protectedPath':
+		'{path} ist ein geschützter Pfad. Schreiben dort fragt in diesem Modus immer nach; Allow-Regeln ändern daran nichts.',
+	'perm.reason.protectedPathDontAsk':
+		'{path} ist ein geschützter Pfad. dontAsk lehnt Schreiben dort ab.',
+	'perm.reason.protectedPathBypass':
+		'{path} ist ein geschützter Pfad, aber bypassPermissions überspringt auch diese Nachfrage.',
+	'perm.reason.allowRule': 'Die Allow-Regel {rule} passt, und keine Deny- oder Ask-Regel.',
+	'perm.reason.readOnly':
+		'Braucht keine Freigabe: ein reiner Lesebefehl oder eine gelesene Datei im Arbeitsverzeichnis.',
+	'perm.reason.acceptEdits':
+		'Der Modus acceptEdits gibt Dateiänderungen und Dateisystem-Befehle im Arbeitsverzeichnis frei.',
+	'perm.reason.bypass': 'bypassPermissions gibt alles frei, was keine Deny- oder Ask-Regel stoppt.',
+	'perm.reason.prompt': 'Keine Regel erlaubt es, also fragt Claude Code dich.',
+	'perm.reason.dontAsk': 'Keine Regel erlaubt es. Im Modus dontAsk heißt das: abgelehnt.',
+	'perm.part': 'Teil {n}',
+	'perm.partNeeds': 'braucht Freigabe',
+	'perm.partByRule': 'erlaubt durch {rule}',
+	'perm.partReadOnly': 'nur lesend',
+	'perm.partAcceptEdits': 'acceptEdits',
+	'perm.unparseable':
+		'Der Befehl endet mit && oder || ohne etwas dahinter. Er lässt sich nicht zerlegen, also greift keine Allow-Regel.'
+} satisfies Record<keyof typeof en, string>;

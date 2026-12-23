@@ -1,0 +1,302 @@
+// How Bash permission rules see a command: split into subcommands, wrappers stripped, wildcard match.
+// Docs: https://code.claude.com/docs/en/permissions#wildcard-patterns, #compound-commands, #wrappers,
+// #read-only-commands; acceptEdits commands: …/permission-modes#auto-approve-file-edits-with-acceptedits-mode
+
+import { globToRegExp } from './rules.ts';
+import type { RuleKind } from './types.ts';
+
+interface Token {
+	text: string;
+	start: number;
+	/** The token had quotes in it (a quoted glob can't expand). */
+	quoted: boolean;
+}
+
+export interface SplitCommand {
+	/** Top-level subcommands, in order, trimmed. */
+	parts: string[];
+	/** Commands inside `$(…)`, backticks or `( … )`: deny and ask rules see these too. */
+	nested: string[];
+	/** A dangling `&&`/`||`: the command isn't split, so no allow rule approves it. */
+	unparseable: boolean;
+}
+
+const SEPARATORS = ['&&', '||', '|&', ';', '|', '&', '\n'];
+
+/** Split a command at `&&`, `||`, `;`, `|`, `|&`, `&` and newlines outside quotes. */
+export function splitCommand(command: string): SplitCommand {
+	const parts: string[] = [];
+	const nested: string[] = [];
+	let quote: string | null = null;
+	let depth = 0; // inside $( … ) or ( … )
+	let nestStart = -1;
+	let start = 0;
+	let unparseable = false;
+	let lastSep = '';
+	for (let i = 0; i < command.length; i++) {
+		const c = command[i];
+		if (quote) {
+			if (c === '\\' && quote === '"') i++;
+			else if (c === quote) quote = null;
+			else if (quote === '"' && c === '$' && command[i + 1] === '(' && depth === 0) {
+				// command substitution inside double quotes still runs
+				const end = matchParen(command, i + 1);
+				nested.push(...splitCommand(command.slice(i + 2, end)).parts);
+				i = end;
+			}
+			continue;
+		}
+		if (c === '\\') {
+			i++;
+			continue;
+		}
+		if (c === "'" || c === '"') {
+			quote = c;
+			continue;
+		}
+		if (c === '`') {
+			const end = command.indexOf('`', i + 1);
+			const inner = command.slice(i + 1, end < 0 ? undefined : end);
+			nested.push(...splitCommand(inner).parts);
+			i = end < 0 ? command.length : end;
+			continue;
+		}
+		if (c === '(') {
+			if (depth === 0) nestStart = i + 1;
+			depth++;
+			continue;
+		}
+		if (c === ')' && depth > 0) {
+			depth--;
+			if (depth === 0) {
+				const inner = splitCommand(command.slice(nestStart, i));
+				nested.push(...inner.parts, ...inner.nested);
+			}
+			continue;
+		}
+		if (depth > 0) continue;
+		const sep = SEPARATORS.find((s) => command.startsWith(s, i));
+		if (sep) {
+			// `2>&1`, `>&2` and `&>file` are redirections, not the `&` separator
+			if (sep === '&' && (command[i - 1] === '>' || command[i + 1] === '>')) continue;
+			const text = command.slice(start, i).trim();
+			if (text) parts.push(text);
+			else if (sep === '&&' || sep === '||') unparseable = true;
+			lastSep = sep;
+			start = i + sep.length;
+			i += sep.length - 1;
+		}
+	}
+	const rest = command.slice(start).trim();
+	if (rest) parts.push(rest);
+	else if (lastSep === '&&' || lastSep === '||') unparseable = true;
+	return { parts, nested, unparseable };
+}
+
+function matchParen(s: string, open: number): number {
+	let depth = 0;
+	for (let i = open; i < s.length; i++) {
+		if (s[i] === '(') depth++;
+		else if (s[i] === ')' && --depth === 0) return i;
+	}
+	return s.length;
+}
+
+/** Whitespace-separated words, quote-aware, with their offsets. Quotes stay in the text. */
+export function tokenize(command: string): Token[] {
+	const tokens: Token[] = [];
+	let i = 0;
+	while (i < command.length) {
+		while (i < command.length && /\s/.test(command[i])) i++;
+		if (i >= command.length) break;
+		const start = i;
+		let quoted = false;
+		let quote: string | null = null;
+		while (i < command.length && (quote || !/\s/.test(command[i]))) {
+			const c = command[i];
+			if (quote) {
+				if (c === quote) quote = null;
+			} else if (c === "'" || c === '"') {
+				quote = c;
+				quoted = true;
+			} else if (c === '\\') i++;
+			i++;
+		}
+		tokens.push({ text: command.slice(start, i), start, quoted });
+	}
+	return tokens;
+}
+
+/**
+ * Variables an allow rule matches past. The docs name `NODE_ENV` (permissions) and `LANG=C`,
+ * `NO_COLOR=1` (acceptEdits) as known-safe examples without giving the full list; the simulator
+ * knows only these, so with another variable it prompts where Claude Code might not.
+ */
+export const SAFE_ENV = new Set(['NODE_ENV', 'LANG', 'NO_COLOR']);
+
+/** Redirection operators and the file they name. */
+const REDIRECT = /^(?:\d*>>?|&>>?|\d*<)$/;
+const REDIRECT_GLUED = /^(\d*>>?|&>>?|\d*<)(.+)$/;
+
+export interface Stripped {
+	/** The command the rules match against. */
+	command: string;
+	/** `> file` / `>> file` / `2> file` targets (not /dev/null, not `&1`). */
+	writes: string[];
+	/** `< file` targets. */
+	reads: string[];
+	/** Something was stripped in front of the command (a wrapper or a variable). */
+	prefixed: boolean;
+}
+
+/**
+ * Strip what Claude Code strips before matching: leading variable assignments (all of them for deny
+ * and ask rules, only known-safe ones for allow rules), the wrappers `timeout`, `time`, `nice`,
+ * `nohup`, `stdbuf`, `command`, `builtin`, `noglob`, and `xargs` without flags. Redirections are
+ * taken out of the text and reported, because they're checked as file writes and reads.
+ */
+export function stripCommand(part: string, kind: RuleKind): Stripped {
+	const tokens = tokenize(part);
+	const writes: string[] = [];
+	const reads: string[] = [];
+	const kept: Token[] = [];
+	for (let i = 0; i < tokens.length; i++) {
+		const t = tokens[i].text;
+		let op: string | undefined;
+		let target: string | undefined;
+		if (REDIRECT.test(t)) {
+			op = t;
+			target = tokens[++i]?.text;
+		} else {
+			const glued = REDIRECT_GLUED.exec(t);
+			if (glued && !tokens[i].quoted) [, op, target] = glued;
+		}
+		if (op !== undefined) {
+			if (target && !target.startsWith('&') && target !== '/dev/null')
+				(op.includes('<') ? reads : writes).push(target);
+			continue;
+		}
+		kept.push(tokens[i]);
+	}
+
+	let i = 0;
+	const words = kept.map((t) => t.text);
+	const isOption = (w: string | undefined) => w !== undefined && w.startsWith('-');
+	for (;;) {
+		const w = words[i];
+		const assign = w && /^([A-Za-z_][A-Za-z0-9_]*)=/.exec(w);
+		if (assign) {
+			if (kind === 'allow' && !SAFE_ENV.has(assign[1])) break;
+			i++;
+		} else if (w === 'time' || w === 'nohup' || w === 'builtin' || w === 'noglob') i++;
+		else if (w === 'command') {
+			if (words[i + 1] === '-v' || words[i + 1] === '-V') break;
+			i++;
+			if (words[i] === '-p') i++;
+		} else if (w === 'timeout') {
+			i++;
+			while (isOption(words[i])) i += words[i] === '-s' || words[i] === '-k' ? 2 : 1;
+			i++; // the duration
+		} else if (w === 'nice') {
+			i++;
+			if (words[i] === '-n') i += 2;
+			else if (/^-\d+$/.test(words[i] ?? '')) i++;
+		} else if (w === 'stdbuf') {
+			i++;
+			while (isOption(words[i])) i += /^-[ioe]$/.test(words[i]) ? 2 : 1;
+		} else if (w === 'xargs' && words[i + 1] !== undefined && !isOption(words[i + 1])) i++;
+		else break;
+	}
+	// Words joined by single spaces: the redirections are gone, and runs of spaces don't matter.
+	return { command: words.slice(i).join(' '), writes, reads, prefixed: i > 0 };
+}
+
+/**
+ * Does a Bash rule's specifier match a command? Without `*` the whole command must match. A `*`
+ * stands in for any text, spaces included. A trailing ` *` that is the only wildcard also matches the
+ * bare command (`ls *` matches `ls`), and `:*` at the end means the same as ` *`.
+ */
+export function bashPatternMatches(specifier: string, command: string): boolean {
+	let p = specifier.trim();
+	if (p.endsWith(':*')) p = p.slice(0, -2) + ' *';
+	const stars = p.split('*').length - 1;
+	if (stars === 0) return command === p;
+	if (stars === 1 && p.endsWith(' *')) {
+		const prefix = p.slice(0, -2);
+		return command === prefix || command.startsWith(prefix + ' ');
+	}
+	return globToRegExp(p).test(command);
+}
+
+/** Commands that run without a prompt on paths in the working directory (docs: #read-only-commands). */
+export const READ_ONLY = new Set([
+	'ls',
+	'cat',
+	'echo',
+	'pwd',
+	'head',
+	'tail',
+	'grep',
+	'find',
+	'wc',
+	'which',
+	'diff',
+	'stat',
+	'du',
+	'cd'
+]);
+/** The read-only forms of git the simulator knows. */
+export const READ_ONLY_GIT = new Set(['status', 'log', 'diff', 'show']);
+/** `find` actions that run, delete or write: these make `find` prompt. */
+const FIND_ACTIONS = /^-(exec|execdir|ok|okdir|delete|rm|fprint|fprint0|fprintf|fls|files0-from)$/;
+/** Commands with write- or exec-capable flags: an unquoted glob makes them prompt. */
+const GLOB_SENSITIVE = new Set(['find', 'sort', 'sed', 'git']);
+
+/**
+ * Is this (stripped) command in the built-in read-only set? Paths outside the working directory
+ * aren't checked here: the simulator's scenarios stay inside the repo.
+ */
+export function isReadOnly(command: string): boolean {
+	const tokens = tokenize(command);
+	const [first, second] = tokens.map((t) => t.text);
+	if (!first) return false;
+	const program = first;
+	if (program === 'git') {
+		if (!second || !READ_ONLY_GIT.has(second)) return false;
+	} else if (!READ_ONLY.has(program)) return false;
+	if (program === 'find' && tokens.some((t) => FIND_ACTIONS.test(t.text))) return false;
+	if (GLOB_SENSITIVE.has(program) && tokens.some((t) => !t.quoted && /[*?[]/.test(t.text)))
+		return false;
+	return true;
+}
+
+/** Filesystem commands acceptEdits mode approves for paths in the working directory. */
+export const ACCEPT_EDITS_COMMANDS = new Set(['mkdir', 'touch', 'rm', 'rmdir', 'mv', 'cp', 'sed']);
+
+/**
+ * Would acceptEdits approve this command? Every path must stay inside the working directory (no
+ * absolute, `~` or `..` paths). `touch` only with plain file paths and nothing in front of it, and
+ * `rm`/`rmdir` never on critical paths such as `.`, `..`, `/`, `~` or a bare `*`.
+ */
+export function acceptEditsApproves(stripped: Stripped): boolean {
+	const words = tokenize(stripped.command).map((t) => t.text);
+	const [program, ...args] = words;
+	if (!program || !ACCEPT_EDITS_COMMANDS.has(program)) return false;
+	if (
+		program === 'touch' &&
+		(stripped.prefixed || args.some((a) => a.startsWith('-') || /[*?[]/.test(a)))
+	)
+		return false;
+	const paths =
+		program === 'sed'
+			? args.filter((a) => !a.startsWith('-')).slice(1)
+			: args.filter((a) => !a.startsWith('-'));
+	const inScope = (p: string) => !/^(\/|~|\.\.(\/|$))/.test(p.replace(/^['"]|['"]$/g, ''));
+	if (!paths.every(inScope)) return false;
+	if (
+		(program === 'rm' || program === 'rmdir') &&
+		paths.some((p) => ['.', './', '*', '..'].includes(p))
+	)
+		return false;
+	return true;
+}

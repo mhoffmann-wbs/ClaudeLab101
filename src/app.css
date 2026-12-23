@@ -1,0 +1,215 @@
+/* Design tokens. Chart colours follow the validated dataviz palette (categorical order is fixed). */
+:root {
+	color-scheme: light;
+	--page: #f9f9f7;
+	--surface: #fcfcfb;
+	--surface-2: #f0efec;
+	--ink: #0b0b0b;
+	--ink-2: #52514e;
+	--muted: #67655f;
+	--grid: #e1e0d9;
+	--axis: #c3c2b7;
+	--border: rgba(11, 11, 11, 0.1);
+	--accent: #256abf;
+	--accent-ink: #ffffff;
+	/* Filled buttons: white text needs ≥ 4.5:1 on this blue in both themes. */
+	--accent-fill: #256abf;
+	/* Syntax highlighting (text colours, WCAG AA on the code background). */
+	/* Text-safe variants of the first two series colours (AA on page and surfaces). */
+	--series-1-ink: #1c5cab;
+	--series-2-ink: #a8431a;
+	--code-keyword: #5b45c9;
+	--code-string: #0b6b0b;
+	--code-number: #a8431a;
+	--code-title: #1c5cab;
+	--good: #006300;
+	--critical: #c03030;
+
+	--series-1: #2a78d6; /* blue  – group A / main series */
+	--series-2: #eb6834; /* orange – group B */
+	--series-3: #1baf7a; /* aqua */
+	--series-4: #eda100; /* yellow */
+	--series-5: #e87ba4; /* magenta */
+	--series-6: #008300; /* green */
+	--series-7: #6250d6; /* violet */
+	--series-8: #e34948; /* red */
+
+	--font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--radius: 10px;
+	--shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+	--content-width: 860px;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:where(:not([data-theme='light'])) {
+		color-scheme: dark;
+		--page: #0d0d0d;
+		--surface: #1a1a19;
+		--surface-2: #262624;
+		--ink: #f0efec;
+		--ink-2: #c3c2b7;
+		--muted: #9a988f;
+		--grid: #2c2c2a;
+		--axis: #383835;
+		--border: rgba(255, 255, 255, 0.1);
+		--accent: #5598e7;
+		--series-1-ink: #6da7ec;
+		--series-2-ink: #f08a5d;
+		--code-keyword: #a9a0f0;
+		--code-string: #4cc24c;
+		--code-number: #f08a5d;
+		--code-title: #6da7ec;
+		--good: #0ca30c;
+		--critical: #e66767;
+		--series-1: #3987e5;
+		--series-2: #d95926;
+		--series-3: #199e70;
+		--series-4: #c98500;
+		--series-5: #d55181;
+		--series-6: #008300;
+		--series-7: #9085e9;
+		--series-8: #e66767;
+		--shadow: none;
+	}
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--page: #0d0d0d;
+	--surface: #1a1a19;
+	--surface-2: #262624;
+	--ink: #f0efec;
+	--ink-2: #c3c2b7;
+	--muted: #9a988f;
+	--grid: #2c2c2a;
+	--axis: #383835;
+	--border: rgba(255, 255, 255, 0.1);
+	--accent: #5598e7;
+	--series-1-ink: #6da7ec;
+	--series-2-ink: #f08a5d;
+	--code-keyword: #a9a0f0;
+	--code-string: #4cc24c;
+	--code-number: #f08a5d;
+	--code-title: #6da7ec;
+	--good: #0ca30c;
+	--critical: #e66767;
+	--series-1: #3987e5;
+	--series-2: #d95926;
+	--series-3: #199e70;
+	--series-4: #c98500;
+	--series-5: #d55181;
+	--series-6: #008300;
+	--series-7: #9085e9;
+	--series-8: #e66767;
+	--shadow: none;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--page);
+	color: var(--ink);
+	font-family: var(--font);
+	line-height: 1.6;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--page);
+}
+
+a {
+	color: var(--accent);
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.25;
+	overflow-wrap: break-word;
+	text-wrap: balance;
+}
+
+code {
+	font-family: var(--mono);
+	font-size: 0.9em;
+}
+
+/* Inline code gets a tinted chip so it stands out from prose. Zero specificity beyond `code`,
+   so a component's own code style (e.g. a statement list) still wins. */
+:where(:not(pre)) > code {
+	padding: 0.08em 0.35em;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--accent) 11%, var(--surface-2));
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+
+pre {
+	/* A long code line scrolls inside its block instead of widening the page. */
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+button {
+	font: inherit;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+:lang(de) {
+	/* German compounds are long; English reads better without automatic hyphenation. */
+	hyphens: auto;
+}
+
+:lang(de) :is(code, pre, kbd) {
+	/* Identifiers such as ordered_on must not be split. */
+	hyphens: manual;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* Shared look for a bordered panel (simulations, cards). */
+.panel {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	padding: 1rem;
+}
+
+.tabular {
+	font-variant-numeric: tabular-nums;
+}
+
+/* Two-column grid of Tile cards (start page, chapter pages). */
+.tile-grid {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	max-width: 1000px;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.25rem;
+}
+@media (max-width: 640px) {
+	.tile-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

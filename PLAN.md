@@ -1,0 +1,139 @@
+# ClaudeLab101 – Implementation Plan
+
+An interactive, bilingual (EN/DE) web app that teaches Claude Code, plus how Claude works. You see what Claude
+Code decides and why (which rule allows a command, which CLAUDE.md loads, which hook fires), and then try it in a
+real session in the Night Train starter repo. Sister app of `../SQLLab101`, `../StatLab101`, `../ETLLab101` and
+`../PandasLab101` (same stack and conventions).
+
+## Decisions (from the Q&A)
+
+| Topic       | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack       | Same as PandasLab101: SvelteKit 3 + adapter-static, mdsvex, `#lib` alias, `src/params.ts`, `paths.ts`, prerendered, GitHub Pages base `/ClaudeLab101`. Shell copied from **PandasLab101** (newest), minus `python/`, `sql/`, `frame/`, `data/`                                                                                                                                                                                                                                                                                                                                    |
+| Scope       | ~80% Claude Code; short foundation chapters on Claude (models, tokens, context, tool use, prompting)                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Readers     | Developers (terminal, git, editor) who are new to Claude Code. Text uses "you"/"du" and never names an audience                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Run it      | (1) TS simulators in `src/lib/sim/`; (2) terminal `<TryThis>` tasks against the starter repo, each with the expected outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Centrepiece | **Config Lab** (build a `.claude/` setup, fire scenarios at it, see which rule, hook or memory file decides and why), **Session Explorer** (step through a simulated agentic session, change the config, replay), **Missions** (result-checked by the simulators)                                                                                                                                                                                                                                                                                                                 |
+| Story       | **Night Train**: `sleeper`, booking code for a fictional European night-train line (cabins, routes, seat maps, a DB migration, a legacy module to refactor). Keep all examples in this storyline                                                                                                                                                                                                                                                                                                                                                                                  |
+| Starter     | A real repo in `starter/sleeper/`, zipped into `static/` at build time and downloaded from the app. TypeScript with no dependencies (Node ≥22 runs `.ts` natively, tests with `node --test`), so it needs no `npm install`                                                                                                                                                                                                                                                                                                                                                        |
+| Truth       | Every module links the official Claude Code docs (`DocLink` / `meta.docs`, URLs only via `lib/docs/claudeCode.ts`, `scripts/check_doc_links.mjs`). Simulator rules cite a docs page and target a **pinned Claude Code version** (currently installed: 2.1.339). `scripts/record.mjs` records real `claude -p --output-format stream-json` runs in a temp copy of the starter repo into fixtures. Tests check the simulators against those fixtures to catch drift. Fixtures are real data: never edit them by hand. Recording needs auth and costs tokens, so it is not run in CI |
+| ClaudePrep  | No links to it and no exam questions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+
+## Chapters (numbered from 0)
+
+0. **How Claude works**: models and when to use which, tokens, the context window, the tool-use loop
+1. **Prompting for code**: be specific, give context, point at files, iterate, ask for a plan first
+2. **First session**: install, `claude`, reading tool calls, approve/reject, Esc to interrupt, `--continue`/`--resume`, `/clear`, checkpoints/rewind
+3. **Permissions & settings**: permission modes, allow/ask/deny rule syntax (`Bash(npm test:*)`, `Edit(src/**)`, `Read(./.env)`), deny > ask > allow, settings scopes and precedence, sandboxing
+4. **Memory & context**: CLAUDE.md hierarchy (user / project / local / nested), `@` imports, `/init`, `/memory`, `/context`, compaction
+5. **Workflows**: explore → plan → code → commit, plan mode, TDD with Claude, thinking/effort, reviewing diffs
+6. **Commands & skills**: built-in slash commands, custom skills (`SKILL.md`), output styles
+7. **Subagents**: built-in agents, custom `.claude/agents/`, parallel work, model choice per agent
+8. **Hooks**: events, matchers, exit codes and JSON output, blocking a tool call, formatting after edits
+9. **MCP**: servers, scopes, `.mcp.json`, MCP tool names in permission rules
+10. **Plugins & team setup**: plugins, marketplaces, sharing settings in a repo
+11. **Automation**: headless `claude -p`, output formats, the Agent SDK, GitHub Actions, worktrees for parallel sessions
+
+## Architecture (target)
+
+- **Shell** (copy from `../PandasLab101`): routes `[lang=lang]/` → home, `[chapter]/`, `[chapter]/[module]/`,
+  `lab/` (Config Lab), `explorer/` (Session Explorer), `missions/`, `missions/[id]/`; `modules/registry.ts`
+  (`import.meta.glob`), `chapters.ts`, `i18n/{en,de}.ts` (`satisfies`), `ui/` (TryThis, DocLink, DocsBox,
+  ChapterArt), `app.css` tokens, `scripts/screenshot.mjs`, `scripts/a11y-audit.mjs`, `.github/workflows/deploy.yml`.
+  Add a branch to `switchLangHref` for each new top-level route.
+- **Modules**: `src/lib/modules/<chapter>/<slug>/` with `meta.ts` (`order`, `title`, `summary`, `docs`),
+  `content.{en,de}.md`, optional `Lesson.svelte` and `Art.svelte`, and a `<slug>.test.ts` that pins the text's
+  claims through the simulators. Config snippets (JSON, shell, markdown) go in `examples.ts` as `String.raw` (mdsvex
+  braces rule). New: `<TerminalTask>`, which shows the command or prompt to try in the starter repo, the expected
+  outcome, and a "what you might see instead" note.
+- **`src/lib/docs/claudeCode.ts`**: typed page names → URLs (`ccDoc('hooks')`, anchors), same pattern as
+  `PandasLab101/src/lib/docs/pandas.ts`; `check_doc_links.mjs` adapted from PandasLab.
+- **`src/lib/sim/`** (pure TS, UI-free, each part with a `README` comment that cites the docs pages and the pinned version):
+  - `settings/`: the scopes (managed, CLI, local, project, user) → the merged effective settings, with a record of which file each value came from.
+  - `permissions/`: parse rules for Bash prefixes, path globs for Read/Edit, `WebFetch(domain:)` and `mcp__server__tool`. `decide(toolCall, settings, mode)` → `{ decision, rule, source, reason }`.
+  - `memory/`: given a cwd, the files touched and a virtual file tree → which CLAUDE.md files load, in which order, with imports resolved.
+  - `hooks/`: given an event, a tool call and the hook config → which hooks fire, and the effect of their exit code or JSON output (block, feedback, continue).
+  - `context/`: a token budget per part (system, tools, MCP, memory, messages) and when compaction triggers.
+  - `session/`: `runSession(script, config) → Trace`, one record per step (prompt, tool call, permission, hooks, result, context). It is built only from the parts above, like ETLLab's `runPipeline`. The UI only renders traces.
+  - `vfs.ts`: a virtual `.claude/` + repo tree, seeded from `starter/sleeper/`.
+- **Fixtures**: `scripts/record.mjs` copies the starter repo to a temp folder, writes a given `.claude/settings.json`
+  (and hooks), runs `claude -p` with a fixed prompt and `--output-format stream-json`, and saves the result to
+  `src/lib/sim/__fixtures__/<case>.json` with the Claude Code version. It records tool calls, `permission_denials` and
+  hook effects. `fixtures.test.ts` checks that the simulators agree, and warns when a fixture's version differs from the pinned one.
+- **Config Lab** (`lib/lab/`): a file editor for the virtual `.claude/` (CodeMirror JSON/markdown, as in SQLLab's
+  editor), a scenario list (tool calls on the Night Train repo), and a "why" panel built from the `sim` records.
+  It has presets, each the reference setup with one thing changed, as in ETLLab's explorer.
+- **Session Explorer** (`lib/explorer/`): a step player over a `Trace` (as in ETLLab's explorer: `captions.ts`, `text.ts` with `de: Text`)
+  showing the context bar, permission prompts and hook firings. You change the config and replay.
+- **Missions** (`lib/missions/`): one file per chapter. A goal is a check over simulator output (for example "this
+  rule set allows `npm test` and denies `git push`"). `missions.test.ts` plays each reference solution.
+
+## Phases
+
+### Phase 0 – Setup ✅ (2026-12-23)
+
+- [x] `git init`; shell, ui, i18n, scripts, configs and CI copied from PandasLab101 (lock kept in step; SQL, Python,
+      d3 and highlight.js uninstalled); Python, SQL, frame, data, viz and editor parts removed; base path `/ClaudeLab101`
+- [x] Chapters 0–11 in `chapters.ts`; placeholder routes `lab/`, `explorer/`, `missions/` (`ui/Placeholder`);
+      placeholder `ChapterArt` (a terminal per chapter colour)
+- [x] `lib/docs/claudeCode.ts` (31 pages, EN + DE titles; German docs keep the English anchors), `DocLink`/`DocsBox`
+      in the reader's language, registry test (docs + a `<slug>.test.ts` per module), link checker for pages and anchors
+- [x] `sim/permissions` core: rule parsing, Bash wildcards / compound commands / wrappers / variables / read-only
+      set / acceptEdits commands, gitignore-style Read/Edit paths with their anchors, protected paths, WebFetch
+      domains, tool-name globs; modes default, acceptEdits, dontAsk, bypassPermissions. 46 tests from the docs' tables
+- [x] First module `permissions/allow-deny` (rule tester `Lesson.svelte`, `TerminalTask`, TryThis answers pinned)
+- [x] `CLAUDE.md`, `PLAN.md`; check / lint / test / build green; a11y audit light + dark at zero violations
+
+### Phase 1 – Starter repo & recording
+
+- [ ] `starter/sleeper/`: a small TS repo for the night-train line, with `node --test` tests, a `.env` (fake values) and
+      `.env.example`, a flaky test, a legacy module, a migration (`npm run db:migrate`) and a CI workflow; a build step
+      (`scripts/zip_starter.mjs`) zips it into `static/downloads/` (gitignored); then set `STARTER_ZIP`
+- [ ] `lab/<module>.json` per module with a terminal task, started with `claude --settings lab/<module>.json`
+      (first: `lab/allow-deny.json` = the settings in `permissions/allow-deny/examples.ts`; a test keeps them equal)
+- [ ] `scripts/record.mjs` + the first fixtures (permission allow/deny/ask on Bash and Edit)
+
+### Phase 2 – Simulator core
+
+- [ ] `sim/settings`, `sim/permissions` (complete), `sim/memory`, `sim/hooks`, `sim/context`, `sim/vfs`, each pinned by unit tests + fixtures
+
+### Phase 3 – Chapters 2–4 (first session, permissions & settings, memory & context)
+
+### Phase 4 – Config Lab
+
+### Phase 5 – `sim/session` + Session Explorer
+
+### Phase 6 – Chapters 0–1, 5–8
+
+### Phase 7 – Missions
+
+### Phase 8 – Chapters 9–11, chapter art, polish, a11y, deploy
+
+## Additional examples (backlog)
+
+- `permissions/allow-deny`: a WebFetch domain rule (`domain:*.example.com` vs the apex); a Read deny that also
+  blocks Edit; `Bash(* --version)` as a rule with a leading wildcard.
+
+## Open questions
+
+- The docs name newer versions (e.g. MCP parameter rules need v2.1.352) than the installed `claude` (2.1.339).
+  Update `claude` before recording fixtures, and bump `CC_VERSION` with it.
+
+## Files to reuse (copy, then adapt)
+
+- `../PandasLab101/vite.config.ts`, `package.json`, `src/params.ts`, `src/lib/paths.ts`, `src/lib/i18n/`,
+  `src/lib/modules/registry.ts` + `registry.test.ts`, `src/lib/ui/`, `src/app.css`, `scripts/screenshot.mjs`,
+  `scripts/a11y-audit.mjs`, `scripts/check_doc_links.mjs`, `.github/workflows/deploy.yml`
+- `../PandasLab101/src/lib/docs/pandas.ts` → pattern for `docs/claudeCode.ts`
+- `../ETLLab101/src/lib/etl/` (`runPipeline` → `Trace`, `World`) and `src/lib/explorer/` → pattern for `sim/session` and the Session Explorer
+- `../PandasLab101/src/lib/missions/` → mission format and the comparison/check split
+- `../SQLLab101` editor (CodeMirror, dynamic import on mount) → the Config Lab file editor
+
+## Verification
+
+- `npm run check`, `npm run lint`, `npm test`
+- `node scripts/check_doc_links.mjs` after adding docs pages or anchors
+- Build + `vite preview --port 4180`, screenshots for EN/DE, light/dark and `W=500`; `a11y-audit.mjs` at zero
+  violations in both themes
+- Manual: download the starter zip, run `node --test` in it, then carry out one `TerminalTask` in a real Claude Code
+  session and compare with the expected outcome

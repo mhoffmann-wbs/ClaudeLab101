@@ -251,6 +251,22 @@ function namedFiles(words: string[]): { path: string; write: boolean }[] {
 }
 
 /**
+ * Exec wrappers and `find` actions (P#exec-wrappers-and-find-actions): a prefix rule such as
+ * `Bash(watch *)` or `Bash(find *)` can't approve them; only an exact-match rule for a command with no
+ * `*` in it can. The docs list the wrappers `watch`, `setsid`, `ionice`, `flock` and the find actions
+ * `-exec`, `-delete`, `-rm`, `-fprint`, `-files0-from` ("such as"); `-execdir`, `-ok`, `-okdir`,
+ * `-fprint0`, `-fprintf` and `-fls` are assumed to count too (they run commands or write files).
+ */
+export const EXEC_WRAPPERS = new Set(['watch', 'setsid', 'ionice', 'flock']);
+
+/** Is this (stripped) command an exec wrapper or a `find` with an action? */
+export function execOrFindAction(command: string): boolean {
+	const words = tokenize(command).map((t) => t.text);
+	if (EXEC_WRAPPERS.has(words[0])) return true;
+	return words[0] === 'find' && words.some((w) => FIND_ACTIONS.test(w));
+}
+
+/**
  * Does a Bash rule's specifier match a command? Without `*` the whole command must match. A `*`
  * stands in for any text, spaces included. A trailing ` *` that is the only wildcard also matches the
  * bare command (`ls *` matches `ls`), and `:*` at the end means the same as ` *`.

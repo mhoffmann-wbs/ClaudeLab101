@@ -37,6 +37,7 @@ import {
 	acceptEditsApproves,
 	bashPatternMatches,
 	criticalRemoval,
+	execOrFindAction,
 	isReadOnly,
 	splitCommand,
 	stripCommand,
@@ -112,8 +113,18 @@ export const MAX_ANALYZED = 10_000;
 
 function bashRuleMatches(rule: Rule, part: string): boolean {
 	if (!toolMatches(rule, 'Bash')) return false;
+	const command = stripCommand(part, rule.kind).command;
+	// An exec wrapper or a find action needs an exact allow rule for a command without `*`
+	// (P#exec-wrappers-and-find-actions). Assumed: a bare `Bash` allow rule doesn't approve it either.
+	if (rule.kind === 'allow' && execOrFindAction(command))
+		return (
+			rule.specifier !== undefined &&
+			!rule.specifier.includes('*') &&
+			!command.includes('*') &&
+			bashPatternMatches(rule.specifier, command)
+		);
 	if (rule.specifier === undefined) return true;
-	return bashPatternMatches(rule.specifier, stripCommand(part, rule.kind).command);
+	return bashPatternMatches(rule.specifier, command);
 }
 
 function decideBash(command: string, rules: Rule[], mode: Mode, env: Env): Outcome {

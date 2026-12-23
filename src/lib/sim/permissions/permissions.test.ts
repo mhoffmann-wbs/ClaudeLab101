@@ -95,6 +95,31 @@ describe('compound commands and wrappers (P#compound-commands, P#wrappers)', () 
 	});
 });
 
+describe('exec wrappers and find actions (P#exec-wrappers-and-find-actions)', () => {
+	const ask = (command: string, allow: string[]) =>
+		decide({ tool: 'Bash', command }, rulesOf({ allow }, 'local'), 'default', env).decision;
+
+	it('a prefix rule like Bash(watch *) or Bash(find *) can’t approve them', () => {
+		expect(ask('watch npm test', ['Bash(watch *)'])).toBe('ask');
+		for (const w of ['setsid', 'ionice', 'flock'])
+			expect(ask(`${w} npm test`, [`Bash(${w} *)`])).toBe('ask');
+		for (const a of ['-exec rm {} ;', '-delete', '-rm', '-fprint out.txt', '-files0-from list'])
+			expect(ask(`find build -type f ${a}`, ['Bash(find *)']), a).toBe('ask');
+	});
+
+	it('an exact-match rule for the full command approves it', () => {
+		expect(ask('find build -type f -delete', ['Bash(find build -type f -delete)'])).toBe('allow');
+	});
+
+	it('with a * in the command, the rule reads as a wildcard and the command still prompts', () => {
+		expect(ask(`find . -name '*.tmp' -delete`, [`Bash(find . -name '*.tmp' -delete)`])).toBe('ask');
+	});
+
+	it('find without an action is unaffected', () => {
+		expect(ask('find build -type f -name x', ['Bash(find *)'])).toBe('allow');
+	});
+});
+
 describe('read-only commands (P#read-only-commands)', () => {
 	it('knows the built-in set', () => {
 		for (const c of ['ls', 'cat README.md', 'pwd', 'grep -r cabin src', 'git status', 'git log -5'])

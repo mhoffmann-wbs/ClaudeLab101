@@ -124,7 +124,9 @@ Each part pinned by unit tests from the docs' own examples (fixtures once record
       rules hold after a hook's allow, a blocking hook beats allow rules, `updatedInput` re-checked),
       `disableAllHooks`/`allowManagedHooksOnly`. Hooks don't run: a scenario gives each handler's exit code and
       output. 24 tests
-- [ ] `sim/context`
+- [x] `sim/context` (`budget.ts`): items by part, the docs' timeline table (22,225 → 10,195 after `/compact`),
+      what survives compaction, the auto-compact window (env > flag > `/autocompact` > `autoCompactWindow` >
+      default; `auto` = 400K on native-1M models, 200K otherwise; compaction ~33K below the window). 8 tests
 - [ ] `sim/permissions` (complete): what `decide.ts` lists as left out, where the Config Lab needs it
 
 ### Phase 3 – Chapters 2–4 (first session, permissions & settings, memory & context)

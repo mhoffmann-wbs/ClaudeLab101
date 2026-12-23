@@ -309,8 +309,13 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       logs into the starter's `logs/` (kept out of the app bundle; the Explorer's 150K grep is pinned
       against them). Claude itself, Explore or general-purpose × a summary or every failing line: both
       context windows (sim/agents/startup, sim/context), what the subagent starts with, what comes back
-- [ ] `subagents/custom` (20): `.claude/agents/*.md` frontmatter (tools, model, permissions), which agent
+- [x] `subagents/custom` (20): `.claude/agents/*.md` frontmatter (tools, model, permissions), which agent
       Claude picks, built-in agents (sim/agents)
+      Done as: the starter's `.claude/agents/fare-reviewer.md` (editable) with an optional user-level file
+      of the same name, your session's mode and foreground/background: which file wins or why one is
+      skipped, unknown fields, and the model, mode and tool pool with a reason for each removed tool.
+      Which agent Claude picks on its own (from descriptions) isn't simulated; the text covers naming
+      it and `@agent-…`
 - [ ] `skills/commands` (10): built-in slash commands you've met so far, in one place
 - [ ] `skills/skill-md` (20): `SKILL.md`, descriptions at startup, the body on invocation, what compaction
       keeps (new `sim/skills`, sim/context)

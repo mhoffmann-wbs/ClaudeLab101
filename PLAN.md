@@ -290,7 +290,10 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       per run) and `ifFeedback` (steps after a PostToolUse block). The starter gained
       `.claude/hooks/run-tests.ts` (failing tests → exit 2, honours `stop_hook_active`) and
       `lab/after-edits.json`. Modules can link the Explorer with `explorer` in `meta.ts`
-- [ ] `workflows/plan-mode` (10): explore → plan → code → commit; what plan mode lets through (sim/permissions)
+- [x] `workflows/plan-mode` (10): explore → plan → code → commit; what plan mode lets through (sim/permissions)
+      Done as: an editable `lab/plan-mode.json` and four phases: explore in plan mode, Claude's plan with
+      the approval prompt (auto-accept edits → acceptEdits, manually approve → default, keep planning →
+      plan), code and commit decided in the mode the answer switches to; three TryThis answers pinned
 - [ ] `workflows/verify` (20): give Claude a check: tests first, run them, the loop until green (sim/session)
 - [ ] `workflows/review` (30): read the diff, checkpoints as the undo, commit with Claude
 - [ ] `subagents/delegate` (10): a subagent's own context window, what comes back (new `sim/agents`, sim/context)

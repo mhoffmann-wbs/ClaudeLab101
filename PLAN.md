@@ -164,8 +164,11 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
       session timeline with editable CLAUDE.md (imports the README), CLAUDE.local.md (an external import,
       approval toggle) and the two rules. The starter gained `.claude/rules/testing.md` (no `paths`) and
       `.claude/rules/fares.md` (fares, legacy tariff, fare tests); `memory/claude-md` leaves them out
-- [ ] `memory/context` (30): what fills the window, `/context`, `/compact` and what survives it, auto-compact
-      (sim/context)
+- [x] `memory/context` (30): what fills the window, `/context`, `/compact` and what survives it, auto-compact
+      (sim/context). Done as: a Night Train session on a step slider (fares task, then four batches of
+      booking logs), a bar of the window with the compaction mark, `/autocompact` field, `/compact`
+      button; the list strikes through what a compaction summarized away. Terminal task: the memory
+      files before and after `/compact` (`fares.md` gone, `testing.md` kept)
 - [ ] `first-session/start` (10): starting `claude` in the repo, reading tool calls, what runs and what asks by
       default (sim/permissions in default mode)
 - [ ] `first-session/approve` (20): the prompt's answers, "don't ask again" and the rule it saves, Esc
@@ -187,6 +190,8 @@ settings) and its claims pinned in `<slug>.test.ts`. Chapter 3 first (strongest 
 
 - `permissions/modes`: Shift+Tab into plan mode in the terminal task; `dontAsk` with `claude -p` and
   `--allowedTools` as the CI setup.
+- `memory/context`: a subagent doing the log reads (its own window, only the summary comes back); an
+  invoked skill body that survives compaction; a model switch (Sonnet 4.6 at 200K).
 - `memory/imports-rules`: `sed -i` on a matching file doesn't load a path-scoped rule; a rule in a
   subdirectory's `.claude/rules/`; brace expansion in `paths`; `claudeMdExcludes`.
 - `memory/claude-md`: a `CLAUDE.md` in a parent folder above the repo; `.claude/CLAUDE.md` instead of the

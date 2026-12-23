@@ -90,7 +90,7 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build; on `main` 
   Read/Edit patterns with their four anchors, protected paths, `!` carve-outs, working directories), `decide.ts`
   (deny → ask → critical paths / AskUserQuestion / block-outside → protected paths → bypass → allow / read-only /
   acceptEdits / plan → mode fallback). Also `settings/` (`resolve.ts`; `sessionEnv()` gives `decide` the working
-  directories), `memory/`, `hooks/`, `context/` and `vfs.ts`; Phase 5 adds `session/` (PLAN.md).
+  directories), `memory/`, `hooks/`, `context/`, `session/` (`runSession`, checkpoints, resume), `agents/` (definitions and scopes, tool pool, mode, model, startup context) and `vfs.ts`.
 - **`<TerminalTask>`** (`ui/TerminalTask.svelte`): how to start Claude Code in the starter repo (`start`, e.g.
   `claude --settings lab/<module>.json`), the prompt or command, what you should see and what to do if not.
   `lib/starter/index.ts` → `STARTER_ZIP` turns the download link on once Phase 1 builds the zip.

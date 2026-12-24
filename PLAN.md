@@ -423,7 +423,16 @@ reaches all of them.
       `settingsEffort` (modelSettings over effortLevel per file, the highest file decides, the user
       rule; 6 tests from settings-reference). Assumed: a `modelSettings` key matches when it resolves
       to the model as an alias or ID
-- [ ] Missions for chapters 6 and 7: the editor gains a skill's `SKILL.md` and an agent file
+- [x] Missions for chapters 6 and 7: the editor gains a skill's `SKILL.md` and an agent file
+      Done as: `skills-fare-check` (a `/fare-check` skill whose `` !`node --test test/fares.test.ts` ``
+      aborts, since an injected command never asks; `allowed-tools` for the skill only, the team's
+      settings still ask; `disable-model-invocation` so Claude can't start it) and
+      `subagents-read-only-reviewer` (`fare-reviewer` without `tools` gets Edit and Write; `tools`
+      or `disallowedTools`, `model: sonnet` under an Opus 5.6 session). `Setup.files` holds other
+      files (skills, agents), listed by the lab's editor as a third group; check kinds `skill`
+      (sim/skills: who invokes, `refused`, rendered with your rules, `injects`) and `agent`
+      (sim/agents: registry from `.claude/agents/`, tool pool, model). The docs don't say whether
+      `$ARGUMENTS` is substituted inside a `!` command (sim/skills: no), so no mission relies on it
 - [ ] Missions for chapters 1–2, or a note why they have none
 
 ### Phase 8 – Chapters 9–11, chapter art, polish, a11y, deploy

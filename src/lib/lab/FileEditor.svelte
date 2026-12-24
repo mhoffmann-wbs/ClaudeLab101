@@ -27,6 +27,7 @@
 			files: 'Files',
 			settings: 'Settings, highest precedence first',
 			memory: 'Instructions',
+			other: 'Skills and agents',
 			noFile: 'no file',
 			noFileHint: 'No file at this level. Write JSON here to create one.',
 			editing: 'Editing {file}',
@@ -39,6 +40,7 @@
 			files: 'Dateien',
 			settings: 'Einstellungen, höchster Rang zuerst',
 			memory: 'Anweisungen',
+			other: 'Skills und Agenten',
 			noFile: 'keine Datei',
 			noFileHint: 'Keine Datei auf dieser Ebene. Schreib hier JSON, um eine anzulegen.',
 			editing: 'Du bearbeitest {file}',
@@ -51,6 +53,12 @@
 	const s = $derived(L[lang]);
 
 	const files = $derived(labFiles(setup));
+	/** The file groups with their headings, those with no file left out. */
+	const groups = $derived(
+		(['settings', 'memory', 'other'] as const)
+			.filter((g) => files.some((f) => f.group === g))
+			.map((g) => [g, s[g]] as const)
+	);
 	const file = $derived(files.find((f) => f.key === selected) ?? files[0]);
 	const resolved = $derived(resolveSettings(setup.settings, { trusted: setup.trusted }));
 	const ignoredIn = (f: LabFile): Ignored[] =>
@@ -121,7 +129,7 @@
 
 <div class="fe">
 	<nav class="picker" aria-label={s.files}>
-		{#each [['settings', s.settings], ['memory', s.memory]] as [group, heading] (group)}
+		{#each groups as [group, heading] (group)}
 			<p class="group" id="{uid}-{group}">{heading}</p>
 			<ul aria-labelledby="{uid}-{group}">
 				{#each files.filter((f) => f.group === group) as f (f.key)}

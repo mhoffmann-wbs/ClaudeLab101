@@ -4,12 +4,14 @@ import claude from './claude.ts';
 import hooks from './hooks.ts';
 import memory from './memory.ts';
 import permissions from './permissions.ts';
+import skills from './skills.ts';
+import subagents from './subagents.ts';
 import workflows from './workflows.ts';
 import type { Mission } from './types.ts';
 
 export type { Check, Goal, Mission } from './types.ts';
 
-const all = [...claude, ...permissions, ...memory, ...workflows, ...hooks];
+const all = [...claude, ...permissions, ...memory, ...workflows, ...skills, ...subagents, ...hooks];
 
 export const missions: Mission[] = chapters.flatMap((c) => all.filter((m) => m.chapter === c.id));
 

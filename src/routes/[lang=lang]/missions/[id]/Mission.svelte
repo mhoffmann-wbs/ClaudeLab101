@@ -36,6 +36,11 @@
 		if (allMet) progress.complete(mission.id);
 	});
 
+	const listOf = (items: string[]) =>
+		items.length <= 1
+			? items.join('')
+			: `${items.slice(0, -1).join(', ')} ${lang === 'de' ? 'und' : 'and'} ${items.at(-1)}`;
+
 	function nowText(g: Goal, s: GoalState): string {
 		if (s.kind === 'session') {
 			const m = s.model;
@@ -66,6 +71,37 @@
 			if (modeFrom === 'default') return t(lang, 'missions.modeDefault');
 			if (modeFrom === 'flag') return t(lang, 'missions.modeFlag', { mode });
 			return t(lang, 'missions.mode', { mode, file: levelFile[modeFrom] });
+		}
+		if (s.kind === 'skill') {
+			if (s.missing || !s.who) return t(lang, 'missions.skillMissing');
+			const name = g.check.kind === 'skill' ? g.check.path.split('/').at(-2) : '';
+			if (s.who.refused)
+				return t(lang, `missions.skillRefused.${s.who.refused}`, { name: name ?? '' });
+			// After "Claude may start it.", the next sentence starts with a capital.
+			const may = (text: string) =>
+				s.who?.invoker === 'you'
+					? text
+					: `${t(lang, 'missions.skillClaudeMay')} ${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+			const r = s.rendered;
+			if (!r) return may('').trim();
+			if (!r.ok)
+				return may(t(lang, `missions.skillAborted.${r.reason}`, { command: r.injection.command }));
+			return may(
+				r.injections.length
+					? t(lang, 'missions.skillRuns', {
+							commands: listOf(r.injections.map((i) => i.command))
+						})
+					: t(lang, 'missions.skillRunsPlain')
+			);
+		}
+		if (s.kind === 'agent') {
+			const name = g.check.kind === 'agent' ? g.check.name : '';
+			if (!s.def || !s.pool) return t(lang, 'missions.agentMissing', { name });
+			return t(lang, 'missions.agent', {
+				name,
+				tools: listOf(s.pool.tools),
+				model: s.model ?? ''
+			});
 		}
 		if (s.kind === 'setting') {
 			const file = g.check.kind === 'setting' ? levelFile[g.check.source] : '';

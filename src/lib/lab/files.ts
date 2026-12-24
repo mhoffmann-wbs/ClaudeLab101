@@ -1,16 +1,17 @@
 // The files of a setup as the lab's file editor lists them: the five settings levels (highest
-// precedence first, as the docs name each file) and the instruction files (yours first, then the
-// repo's top-down). Pure; FileEditor.svelte reads and writes the setup through these keys.
+// precedence first, as the docs name each file), the instruction files (yours first, then the
+// repo's top-down) and any other files of the setup (skills, agents). Pure; FileEditor.svelte reads
+// and writes the setup through these keys.
 
 import type { Source } from '#lib/sim/permissions/types.ts';
 import { levelFile, levels } from '#lib/sim/settings/resolve.ts';
 import type { Setup } from './setup.ts';
 
-export type FileKey = `settings:${Source}` | `memory:${string}`;
+export type FileKey = `settings:${Source}` | `memory:${string}` | `file:${string}`;
 
 export interface LabFile {
 	key: FileKey;
-	group: 'settings' | 'memory';
+	group: 'settings' | 'memory' | 'other';
 	/** How the file is named: `.claude/settings.json`, `~/.claude/CLAUDE.md`, `migrations/CLAUDE.md`. */
 	name: string;
 	language: 'json' | 'markdown';
@@ -50,7 +51,16 @@ export function labFiles(setup: Setup): LabFile[] {
 			language: 'markdown',
 			text: setup.memory[path]
 		}));
-	return [...settings, ...memory];
+	const other: LabFile[] = Object.keys(setup.files ?? {})
+		.sort()
+		.map((path) => ({
+			key: `file:${path}`,
+			group: 'other',
+			name: shortPath(setup, path),
+			language: 'markdown',
+			text: setup.files![path]
+		}));
+	return [...settings, ...memory, ...other];
 }
 
 const depth = (p: string) => p.split('/').length;
@@ -61,5 +71,6 @@ const owner = (p: string) =>
 /** Write a file's new text into the setup. An empty settings file means no file at that level. */
 export function writeFile(setup: Setup, key: FileKey, text: string): void {
 	if (key.startsWith('settings:')) setup.settings[key.slice(9) as Source] = text;
+	else if (key.startsWith('file:')) setup.files = { ...setup.files, [key.slice(5)]: text };
 	else setup.memory[key.slice(7)] = text;
 }

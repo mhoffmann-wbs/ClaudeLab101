@@ -17,7 +17,22 @@ import {
 import type { Mode, Source } from '#lib/sim/permissions/types.ts';
 import { startingMode, type StartingMode } from '#lib/sim/settings/mode.ts';
 import { resolveSettings, valueAt, type Json } from '#lib/sim/settings/resolve.ts';
+import {
+	parseAgentFile,
+	resolveAgents,
+	type AgentDef,
+	type Registry
+} from '#lib/sim/agents/define.ts';
+import { subagentModel } from '#lib/sim/agents/model.ts';
+import { toolPool, type ToolPool } from '#lib/sim/agents/tools.ts';
+import { injectedCheck } from '#lib/sim/skills/check.ts';
+import { listingEntry, parseSkill, type ListingEntry } from '#lib/sim/skills/define.ts';
+import { render, whoInvokes, type Rendered, type Who } from '#lib/sim/skills/invoke.ts';
+import { permissionRules, sessionEnv } from '#lib/sim/settings/resolve.ts';
 import type { Check, Goal, Mission } from './types.ts';
+
+/** The main session's model when a check doesn't name one: Opus 5.6, the subscription default. */
+const PARENT = 'claude-opus-5-6';
 
 export type GoalState =
 	| { kind: 'call'; ok: boolean; record: ScenarioRecord }
@@ -31,7 +46,38 @@ export type GoalState =
 	  }
 	| { kind: 'mode'; ok: boolean; start: StartingMode & { mode: Mode } }
 	/** `value`: what the file holds there now (undefined: not set, or the file doesn't parse). */
-	| { kind: 'setting'; ok: boolean; value?: Json };
+	| { kind: 'setting'; ok: boolean; value?: Json }
+	/** `rendered`: undefined when the skill is refused before it renders, or the file is missing. */
+	| {
+			kind: 'skill';
+			ok: boolean;
+			missing: boolean;
+			who?: Who;
+			rendered?: Rendered;
+			listing?: ListingEntry;
+	  }
+	/** `def`: undefined when no file defines the agent (`skipped` says why a file didn't count). */
+	| {
+			kind: 'agent';
+			ok: boolean;
+			def?: AgentDef;
+			pool?: ToolPool;
+			model?: string;
+			skipped: Registry['skipped'];
+	  };
+
+/** An injected command's output: a stand-in, since nothing runs in the browser. */
+const standIn = (command: string) => ({ exitCode: 0, output: `[output of ${command}]` });
+
+/** The subagents the setup defines: `.claude/agents/*.md` in the repo and in your home. */
+export function agentsOf(setup: Setup): Registry {
+	const parsed = Object.entries(setup.files ?? {})
+		.filter(([path]) => /\/\.claude\/agents\/[^/]+\.md$/.test(path))
+		.map(([path, text]) =>
+			parseAgentFile(text, path.startsWith(setup.cwd + '/') ? 'project' : 'user', path)
+		);
+	return resolveAgents(parsed);
+}
 
 /** A settings file's JSON, or undefined when it is empty or broken (the resolver ignores it then). */
 function parsed(text: string | undefined): unknown {
@@ -111,6 +157,52 @@ export function checkGoal(setup: Setup, check: Check): GoalState {
 	if (check.kind === 'setting') {
 		const value = at(parsed(setup.settings[check.source]), check.path);
 		return { kind: 'setting', ok: JSON.stringify(value) === JSON.stringify(check.value), value };
+	}
+	if (check.kind === 'skill') {
+		const path = resolvePath(setup.cwd, check.path);
+		const text = setup.files?.[path];
+		if (text === undefined) return { kind: 'skill', ok: false, missing: true };
+		const def = parseSkill(text, path.split('/').at(-2) ?? '');
+		const who = whoInvokes(def, check.message);
+		const resolved = resolveSettings(setup.settings, { trusted: setup.trusted });
+		const env = sessionEnv(resolved, { cwd: setup.cwd, home: setup.home });
+		const { mode } = startingMode(resolved, setup.mode);
+		const rendered = who.refused
+			? undefined
+			: render(def, {
+					args: who.args,
+					check: injectedCheck(def, permissionRules(resolved), mode, env),
+					run: standIn
+				});
+		const runs = !!rendered?.ok;
+		const injected =
+			!check.injects ||
+			(rendered?.ok === true &&
+				rendered.injections.some((i) => i.command === check.injects && i.decision === 'allow'));
+		return {
+			kind: 'skill',
+			ok:
+				runs === check.runs &&
+				injected &&
+				(check.refused === undefined || !!who.refused === check.refused),
+			missing: false,
+			who,
+			rendered,
+			listing: listingEntry(def)
+		};
+	}
+	if (check.kind === 'agent') {
+		const registry = agentsOf(setup);
+		const def = registry.agents.get(check.name);
+		if (!def || def.source === 'builtin')
+			return { kind: 'agent', ok: false, skipped: registry.skipped };
+		const pool = toolPool(def);
+		const model = subagentModel({ parent: check.parent ?? PARENT, definition: def.model }).model;
+		const ok =
+			(check.has ?? []).every((t) => pool.tools.includes(t)) &&
+			(check.lacks ?? []).every((t) => !pool.tools.includes(t)) &&
+			(!check.model || model === check.model);
+		return { kind: 'agent', ok, def, pool, model, skipped: registry.skipped };
 	}
 	const files = memoryAt(setup, check.after)
 		.loaded.filter((m: LoadedMemory) => check.text.test(m.text))

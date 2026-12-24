@@ -6,10 +6,13 @@ import { labFiles, writeFile, type FileKey } from '#lib/lab/files.ts';
 import { runScenario } from '#lib/lab/run.ts';
 import { ROOT, type Setup } from '#lib/lab/setup.ts';
 import { chapters } from '#lib/modules/chapters.ts';
+import { starterVfs } from '#lib/starter/files.ts';
 import { sessionModel } from '#lib/sim/models/models.ts';
 import { resolveSettings } from '#lib/sim/settings/resolve.ts';
 import { checkGoals, memoryAt, solvedSetup } from './check.ts';
 import { getMission, missions } from './index.ts';
+import { FARE_CHECK } from './skills.ts';
+import { REVIEWER } from './subagents.ts';
 import type { Mission } from './types.ts';
 
 const met = (setup: Setup, m: Mission) =>
@@ -223,5 +226,66 @@ describe('workflows-plan-first', () => {
 		s.mode = 'acceptEdits';
 		const edit = runScenario(s, { tool: 'Edit', path: 'src/fares.ts' });
 		expect([edit.decision, edit.modeFrom]).toEqual(['allow', 'flag']);
+	});
+});
+
+describe('skills-fare-check', () => {
+	const m = getMission('skills-fare-check')!;
+	const key = `file:${FARE_CHECK}` as const;
+
+	it('starts aborting on the test command; Claude may start it', () => {
+		expect(met(m.start(), m)).toEqual(['asks']);
+		const tests = checkGoals(m.start(), m.goals).tests;
+		expect(tests.kind === 'skill' && tests.rendered).toMatchObject({
+			ok: false,
+			reason: 'notAllowed',
+			injection: { command: 'node --test test/fares.test.ts', decision: 'ask' }
+		});
+	});
+
+	it('git diff needs no rule; an allow rule in the project file breaks the guard (hint 2)', () => {
+		const s = variant(m, 'settings:project', (t) =>
+			t.replace('"Bash(npm test)",', '"Bash(npm test)", "Bash(node --test *)",')
+		);
+		writeFile(s, key, m.start().files![FARE_CHECK]);
+		expect(met(s, m)).toEqual(['tests', 'diff']);
+	});
+
+	it('success: hidden from the listing; a deny rule beats allowed-tools', () => {
+		const tests = checkGoals(solvedSetup(m), m.goals).tests;
+		expect(tests.kind === 'skill' && tests.listing?.shown).toBe('hidden');
+		const s = variant(m, 'settings:project', (t) =>
+			t.replace('"deny": ["Read(./.env)"]', '"deny": ["Read(./.env)", "Bash(node --test *)"]')
+		);
+		expect(met(s, m)).not.toContain('tests');
+	});
+});
+
+describe('subagents-read-only-reviewer', () => {
+	const m = getMission('subagents-read-only-reviewer')!;
+	const key = `file:${REVIEWER}` as const;
+
+	it('starts with every tool and your session’s model', () => {
+		expect(met(m.start(), m)).toEqual(['read', 'bash']);
+		const s = checkGoals(m.start(), m.goals).model;
+		expect(s.kind === 'agent' && s.model).toBe('claude-opus-5-6');
+	});
+
+	it('disallowedTools works too (hint 2)', () => {
+		const s = variant(m, key, (t) =>
+			t.replace('tools: Read, Grep, Glob, Bash', 'disallowedTools: Edit, Write, NotebookEdit')
+		);
+		expect(met(s, m)).toEqual(m.goals.map((g) => g.id));
+	});
+
+	it('a misspelt field is ignored, so the tools stay', () => {
+		const s = variant(m, key, (t) => t.replace('tools: Read', 'tool: Read'));
+		expect(met(s, m)).not.toContain('noEdit');
+	});
+
+	it('success: Bash stays; the starter’s fare-reviewer sets permissionMode: plan', () => {
+		const s = checkGoals(solvedSetup(m), m.goals).bash;
+		expect(s.kind === 'agent' && s.pool?.tools).toContain('Bash');
+		expect(starterVfs(ROOT).get(REVIEWER)).toMatch(/^permissionMode: plan$/m);
 	});
 });

@@ -31,6 +31,12 @@ export interface Setup {
 	trusted: boolean;
 	/** The instruction files (CLAUDE.md, CLAUDE.local.md, .claude/rules/), absolute path → text. */
 	memory: Record<string, string>;
+	/**
+	 * Other files you edit next to the settings and instructions, absolute path → text: a skill's
+	 * SKILL.md, a subagent's definition (missions read them through sim/skills and sim/agents). A
+	 * session doesn't read them.
+	 */
+	files?: Record<string, string>;
 }
 
 /** What a hook command returns on its run number `n` (0 = first) in a session. */

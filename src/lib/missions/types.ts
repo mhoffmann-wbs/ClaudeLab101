@@ -48,7 +48,34 @@ export type Check =
 	 * One settings file holds this value at a dotted key path (the file as written, not the merge).
 	 * No `value`: the key must not be set there.
 	 */
-	| { kind: 'setting'; source: Source; path: string; value?: Json };
+	| { kind: 'setting'; source: Source; path: string; value?: Json }
+	/**
+	 * A skill (`path`: its SKILL.md, relative to the repo) and a message you send (sim/skills).
+	 * `runs`: whether the skill runs for it (nobody refused, no injected command aborted).
+	 * `refused`: whether whoever invokes it for this message may not.
+	 * `injects`: an injected command that must run, as it reads after the arguments are in.
+	 */
+	| {
+			kind: 'skill';
+			path: string;
+			message: string;
+			runs: boolean;
+			/** The skill must be refused before it renders (who may invoke it), not abort later. */
+			refused?: boolean;
+			injects?: string;
+	  }
+	/**
+	 * A subagent by name, from the setup's `.claude/agents/` files (sim/agents): it must load,
+	 * have (`has`) or lack (`lacks`) these tools, and run on `model` under a main session on `parent`.
+	 */
+	| {
+			kind: 'agent';
+			name: string;
+			has?: string[];
+			lacks?: string[];
+			model?: string;
+			parent?: string;
+	  };
 
 export interface Goal {
 	id: string;

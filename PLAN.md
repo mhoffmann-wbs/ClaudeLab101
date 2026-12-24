@@ -549,7 +549,10 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       after the chapter art); every page at `W=500` without horizontal overflow or console errors (a script
       over all pages); screenshots of the new missions, the changed Lessons and the home grid in both
       themes and languages
-- [ ] Deploy: a GitHub remote (none yet), CI green on `main`, GitHub Pages live
+- [x] Deploy: a GitHub remote (none yet), CI green on `main`, GitHub Pages live
+      Done as: public repo `mhoffmann-wbs/ClaudeLab101`, Pages from GitHub Actions; the first `main` run
+      green (check, lint, test, build, deploy); live at https://mhoffmann-wbs.github.io/ClaudeLab101/
+      (2026-12-24)
 
 ## Additional examples (backlog)
 

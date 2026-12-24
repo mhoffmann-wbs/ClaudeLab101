@@ -14,7 +14,7 @@ import {
 	type EffortResult,
 	type SettingsEffort
 } from '#lib/sim/models/models.ts';
-import type { Mode, Source } from '#lib/sim/permissions/types.ts';
+import type { Mode } from '#lib/sim/permissions/types.ts';
 import { startingMode, type StartingMode } from '#lib/sim/settings/mode.ts';
 import { resolveSettings, valueAt, type Json } from '#lib/sim/settings/resolve.ts';
 import {
@@ -35,8 +35,12 @@ import {
 	type DisabledBy,
 	type Mention
 } from '#lib/sim/mentions/mentions.ts';
+import { loadServers, type Server } from '#lib/sim/mcp/servers.ts';
+import { loadPlugins, type Marketplace, type Plugin } from '#lib/sim/plugins/plugins.ts';
+import { runHeadless, type CallResult, type RunResult } from '#lib/sim/headless/run.ts';
+import type { Source } from '#lib/sim/permissions/types.ts';
 import { starterVfs } from '#lib/starter/files.ts';
-import type { Check, Goal, Mission } from './types.ts';
+import type { Check, Goal, Machine, Mission } from './types.ts';
 
 /** The main session's model when a check doesn't name one: Opus 5.6, the subscription default. */
 const PARENT = 'claude-opus-5-6';
@@ -72,7 +76,16 @@ export type GoalState =
 			pool?: ToolPool;
 			model?: string;
 			skipped: Registry['skipped'];
-	  };
+	  }
+	/** `server`: undefined when `.mcp.json` doesn't define it (or doesn't parse). */
+	| { kind: 'server'; ok: boolean; server?: Server }
+	/** `plugin` / `marketplace`: undefined when no file mentions it and the machine doesn't have it. */
+	| { kind: 'plugin'; ok: boolean; plugin?: Plugin; marketplace?: Marketplace }
+	/**
+	 * `run`: undefined when the script holds no `claude` command; `result`: the call's, when the
+	 * command parses.
+	 */
+	| { kind: 'headless'; ok: boolean; command?: string; run?: RunResult; result?: CallResult };
 
 /** An injected command's output: a stand-in, since nothing runs in the browser. */
 const standIn = (command: string) => ({ exitCode: 0, output: `[output of ${command}]` });
@@ -104,6 +117,25 @@ function at(value: unknown, path: string): Json | undefined {
 		v = (v as Record<string, unknown>)[key];
 	}
 	return v as Json | undefined;
+}
+
+/** The settings files a machine reads: a teammate's clone has only the managed and project files of yours. */
+function machineSettings(setup: Setup, machine: Machine): Partial<Record<Source, string>> {
+	if (!machine.teammate) return setup.settings;
+	const { managed, project } = setup.settings;
+	return { managed, project };
+}
+
+/**
+ * The `claude` command in a shell script: the first line (after joining `\` continuations) that
+ * starts with `claude`, comments skipped.
+ */
+export function commandIn(script: string): string | undefined {
+	return script
+		.replace(/\\\n/g, ' ')
+		.split('\n')
+		.map((l) => l.trim())
+		.find((l) => /^claude(\s|$)/.test(l));
 }
 
 /** The instruction files in context at launch, or once Claude has touched `after`. */
@@ -225,6 +257,57 @@ export function checkGoal(setup: Setup, check: Check): GoalState {
 			(check.lacks ?? []).every((t) => !pool.tools.includes(t)) &&
 			(!check.model || model === check.model);
 		return { kind: 'agent', ok, def, pool, model, skipped: registry.skipped };
+	}
+	if (check.kind === 'server') {
+		const text = setup.files?.[resolvePath(setup.cwd, '.mcp.json')];
+		const loaded = loadServers({
+			servers: { project: text },
+			settings: setup.settings,
+			trusted: setup.trusted
+		});
+		const server = loaded.servers.find((x) => x.def.name === check.name);
+		const ok =
+			server?.status === check.status &&
+			(!check.approvalFrom || server.approvalFrom === check.approvalFrom);
+		return { kind: 'server', ok, server };
+	}
+	if (check.kind === 'plugin') {
+		const loaded = loadPlugins({
+			settings: machineSettings(setup, check.machine),
+			trusted: setup.trusted,
+			known: check.machine.known,
+			installed: check.machine.installed
+		});
+		const plugin = check.id ? loaded.plugins.find((p) => p.id === check.id) : undefined;
+		const marketplace = check.marketplace
+			? loaded.marketplaces.find((m) => m.name === check.marketplace)
+			: undefined;
+		const ok =
+			(!check.status || (plugin?.status ?? 'off') === check.status) &&
+			(!check.marketplaceStatus || marketplace?.status === check.marketplaceStatus) &&
+			(!check.from || (check.id ? plugin?.enabledFrom : marketplace?.from) === check.from);
+		return { kind: 'plugin', ok, plugin, marketplace };
+	}
+	if (check.kind === 'headless') {
+		const text = setup.files?.[resolvePath(setup.cwd, check.script)];
+		const command = text === undefined ? undefined : commandIn(text);
+		if (!command) return { kind: 'headless', ok: false };
+		const run = runHeadless({
+			command,
+			settings: setup.settings,
+			calls: check.call ? [check.call] : [],
+			env: sessionEnv(resolveSettings(setup.settings, { trusted: setup.trusted }), {
+				cwd: setup.cwd,
+				home: setup.home
+			}),
+			answer: () => '…'
+		});
+		const result = run.results[0];
+		const ok =
+			!run.errors.length &&
+			(check.runs === undefined || (result?.status === 'runs') === check.runs) &&
+			(!check.output || (run.stdout !== undefined && run.flags.outputFormat === check.output));
+		return { kind: 'headless', ok, command, run, result };
 	}
 	const files = memoryAt(setup, check.after)
 		.loaded.filter((m: LoadedMemory) => check.text.test(m.text))

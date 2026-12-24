@@ -17,6 +17,10 @@ import { checkGoals, memoryAt, solvedSetup } from './check.ts';
 import { getMission, missions } from './index.ts';
 import { FARE_CHECK } from './skills.ts';
 import { REVIEWER } from './subagents.ts';
+import { NIGHTLY } from './automation.ts';
+import { CABIN, NOTES, TEAMMATE, YOURS } from './plugins.ts';
+import { loadServers } from '#lib/sim/mcp/servers.ts';
+import { loadPlugins } from '#lib/sim/plugins/plugins.ts';
 import type { Mission } from './types.ts';
 
 const met = (setup: Setup, m: Mission) =>
@@ -349,5 +353,186 @@ describe('first-session-tidy-answers', () => {
 			autoAvailable: false
 		});
 		expect(p?.saves).toEqual(['Bash(npm test *)']);
+	});
+});
+
+describe('mcp-tickets-desk', () => {
+	const m = getMission('mcp-tickets-desk')!;
+	const state = (s: Setup, id: string) => checkGoals(s, m.goals)[id];
+
+	it('starts with tickets rejected by your local file and every tickets tool allowed', () => {
+		expect(met(m.start(), m)).toEqual(['timetable', 'search', 'departures']);
+		const t = state(m.start(), 'tickets');
+		expect(t.kind === 'server' && [t.server?.status, t.server?.approvalFrom]).toEqual([
+			'rejected',
+			'local'
+		]);
+		const cancel = state(m.start(), 'cancel');
+		expect(cancel.kind === 'call' && cancel.record.rule?.text).toBe('mcp__tickets');
+	});
+
+	it('out of disabledMcpjsonServers but not approved, tickets asks at startup (hint 1)', () => {
+		const s = m.start();
+		s.settings.local = '{ "enabledMcpjsonServers": ["timetable"] }';
+		const t = state(s, 'tickets');
+		expect(t.kind === 'server' && [t.server?.status, t.server?.approval]).toEqual([
+			'asks',
+			'nobody'
+		]);
+	});
+
+	it('a rejection in the team’s file holds over your approval (hint 1)', () => {
+		const s = solvedSetup(m);
+		s.settings.project = s.settings.project!.replace(
+			'"permissions": {',
+			'"disabledMcpjsonServers": ["tickets"],\n  "permissions": {'
+		);
+		expect(met(s, m)).not.toContain('tickets');
+	});
+
+	it('only the search allowed, cancel falls back to the prompt (hint 2)', () => {
+		const cancel = state(solvedSetup(m), 'cancel');
+		expect(cancel.kind === 'call' && cancel.record.reason).toBe('prompt');
+	});
+
+	it('the group rule in your local file misses the goal (hint 3)', () => {
+		const s = solvedSetup(m);
+		s.settings.project = s.settings.project!.replace(', "mcp__tickets__cancel(booking:GRP-*)"', '');
+		s.settings.local = String.raw`{
+  "enabledMcpjsonServers": ["timetable", "tickets"],
+  "permissions": { "deny": ["mcp__tickets__cancel(booking:GRP-*)"] }
+}`;
+		expect(met(s, m)).toEqual(m.goals.map((g) => g.id).filter((id) => id !== 'group'));
+	});
+
+	it('success: a teammate without your local file is asked about tickets', () => {
+		const s = solvedSetup(m);
+		const loaded = loadServers({
+			servers: { project: s.files![`${ROOT}/.mcp.json`] },
+			settings: { project: s.settings.project },
+			trusted: true
+		});
+		expect(loaded.servers.map((x) => [x.def.name, x.status])).toEqual([
+			['timetable', 'asks'],
+			['tickets', 'asks']
+		]);
+	});
+});
+
+describe('plugins-cabin-tools-for-everyone', () => {
+	const m = getMission('plugins-cabin-tools-for-everyone')!;
+	const state = (s: Setup, id: string) => checkGoals(s, m.goals)[id];
+	const project = (s: Setup) => s.settings.project!;
+
+	it('starts with cabin-tools off for you (local false over user true) and unknown to teammates', () => {
+		expect(met(m.start(), m)).toEqual(['notes', 'notesTeam']);
+		const y = state(m.start(), 'yours');
+		expect(y.kind === 'plugin' && y.plugin).toMatchObject({
+			status: 'off',
+			enabledFrom: 'local',
+			overridden: [{ source: 'user', value: true }]
+		});
+		const t = state(m.start(), 'market');
+		expect(t.kind === 'plugin' && t.marketplace).toBeUndefined();
+	});
+
+	it('the marketplace alone switches nothing on (hint 2)', () => {
+		const s = solvedSetup(m);
+		s.settings.project = project(s).replace(/ {2}"enabledPlugins": \{[^}]*\},\n/, '');
+		expect(met(s, m)).toEqual(['market', 'yours', 'notes', 'notesTeam']);
+	});
+
+	it('copying your whole enabledPlugins turns quick-notes on for teammates (hint 2)', () => {
+		const s = variant(m, 'settings:project', (t) =>
+			t.replace(
+				'"cabin-tools@nighttrain-tools": true\n',
+				'"cabin-tools@nighttrain-tools": true,\n    "quick-notes@my-tools": true\n'
+			)
+		);
+		const n = state(s, 'notesTeam');
+		expect(n.kind === 'plugin' && n.plugin?.status).toBe('notInstalled');
+		expect(met(s, m)).not.toContain('notesTeam');
+	});
+
+	it('the local false still wins over the project file (hint 3)', () => {
+		const s = solvedSetup(m);
+		s.settings.local = m.start().settings.local;
+		expect(met(s, m)).toEqual(['market', 'teammate', 'notes', 'notesTeam']);
+	});
+
+	it('success: not installed, it doesn’t load; the project file decides for you now, the user file elsewhere', () => {
+		const s = solvedSetup(m);
+		const fresh = loadPlugins({
+			settings: { project: s.settings.project },
+			known: ['nighttrain-tools'],
+			installed: []
+		});
+		expect(fresh.plugins.find((p) => p.id === CABIN)?.status).toBe('notInstalled');
+		const y = state(s, 'yours');
+		expect(y.kind === 'plugin' && y.plugin?.enabledFrom).toBe('project');
+		const elsewhere = loadPlugins({ settings: { user: s.settings.user }, ...YOURS });
+		expect(elsewhere.plugins.map((p) => [p.id, p.status, p.enabledFrom])).toEqual([
+			[CABIN, 'loads', 'user'],
+			[NOTES, 'loads', 'user']
+		]);
+		expect(TEAMMATE.installed).toEqual([CABIN]);
+	});
+});
+
+describe('automation-nightly-job', () => {
+	const m = getMission('automation-nightly-job')!;
+	const key = `file:${NIGHTLY}` as const;
+	const state = (s: Setup, id: string) => checkGoals(s, m.goals)[id];
+
+	it('starts with the write denied: Write(logs/**) never matches, nobody can answer', () => {
+		expect(met(m.start(), m)).toEqual(['test', 'log', 'push', 'tests']);
+		const w = state(m.start(), 'summary');
+		expect(w.kind === 'headless' && [w.result?.status, w.result?.outcome?.reason]).toEqual([
+			'noPrompt',
+			'prompt'
+		]);
+	});
+
+	it('acceptEdits writes the summary and the tests too (hint 2)', () => {
+		const s = variant(m, key, (t) =>
+			t.replace('--allowedTools "Bash(npm test)" "Edit(logs/**)"', '--permission-mode acceptEdits')
+		);
+		expect(met(s, m)).toEqual(['summary', 'json', 'test', 'log', 'push']);
+	});
+
+	it('skipping permissions lets the push run', () => {
+		const s = variant(m, key, (t) =>
+			t.replace('claude -p', 'claude --dangerously-skip-permissions -p')
+		);
+		expect(met(s, m)).not.toContain('push');
+		expect(met(s, m)).not.toContain('tests');
+	});
+
+	it('stream-json is not one JSON object; a typo in a flag breaks every goal', () => {
+		expect(
+			met(
+				variant(m, key, (t) => t.replace('json', 'stream-json')),
+				m
+			)
+		).not.toContain('json');
+		expect(
+			met(
+				variant(m, key, (t) => t.replace('--output-format', '--output')),
+				m
+			)
+		).toEqual([]);
+	});
+
+	it('success: the push lands in permission_denials', () => {
+		const p = state(solvedSetup(m), 'push');
+		expect(p.kind === 'headless' && p.result?.status).toBe('noPrompt');
+		const stdout = p.kind === 'headless' ? (p.run?.stdout as Record<string, unknown>) : {};
+		expect(stdout.permission_denials).toEqual([
+			{
+				tool_name: 'Bash',
+				tool_use_id: 'toolu_01',
+				tool_input: { command: 'git push origin main' }
+			}
+		]);
 	});
 });

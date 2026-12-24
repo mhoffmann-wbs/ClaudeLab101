@@ -514,8 +514,20 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       the name, base, `.worktreeinclude`, a command of your own and the exit state are editable. The
       terminal task writes `.worktreeinclude` with `.env`, starts in the worktree and has Claude try
       an edit in the main checkout
-- [ ] Missions for chapters 9–11, as in Phase 7: a new check kind where the chapter needs one
+- [x] Missions for chapters 9–11, as in Phase 7: a new check kind where the chapter needs one
       (MCP rule names, `.mcp.json`), pinned in `missions.test.ts`
+      Done as: `mcp-tickets-desk` (your local file's `disabledMcpjsonServers` holds `tickets` from when
+      it was broken; approve it there instead, narrow the team's `mcp__tickets` to
+      `mcp__tickets__search` so `cancel` asks, and refuse `GRP-*` cancels with a parameter rule in the
+      team's file), `plugins-cabin-tools-for-everyone` (marketplace and plugin only in your user file,
+      a leftover local `false`: move both into `.claude/settings.json` without your `quick-notes`;
+      a teammate's machine reads only the managed and project files) and `automation-nightly-job`
+      (`scripts/nightly.sh` with `Write(logs/**)` and text output: `Edit(logs/**)` and
+      `--output-format json`; push and test edits stay out, so acceptEdits and skipping permissions
+      miss a guard). New check kinds `server` (sim/mcp on the setup's `.mcp.json`), `plugin`
+      (sim/plugins on a `Machine`: known marketplaces, installs, teammate or you) and `headless` (the
+      script's `claude` line through sim/headless). The editor's third group is now "Other files",
+      with JSON and plain-text files by extension
 - [ ] Polish: `.content :global(p)` (1.05rem) outranks a Lesson's `.note`, so notes render at body size in
       several Lessons (`grep -l '^\t\.note {' src/lib/modules/*/*/Lesson.svelte`); `skills/output-styles`
       scopes it as `.lesson .note`. Fix the rest the same way, or in one shared rule

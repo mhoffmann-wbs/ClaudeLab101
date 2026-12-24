@@ -1,10 +1,13 @@
 // All missions in play order: chapter order, then the order in each chapter file.
 import { chapters } from '#lib/modules/chapters.ts';
+import automation from './automation.ts';
 import claude from './claude.ts';
 import firstSession from './first-session.ts';
 import hooks from './hooks.ts';
+import mcp from './mcp.ts';
 import memory from './memory.ts';
 import permissions from './permissions.ts';
+import plugins from './plugins.ts';
 import prompting from './prompting.ts';
 import skills from './skills.ts';
 import subagents from './subagents.ts';
@@ -22,7 +25,10 @@ const all = [
 	...workflows,
 	...skills,
 	...subagents,
-	...hooks
+	...hooks,
+	...mcp,
+	...plugins,
+	...automation
 ];
 
 export const missions: Mission[] = chapters.flatMap((c) => all.filter((m) => m.chapter === c.id));

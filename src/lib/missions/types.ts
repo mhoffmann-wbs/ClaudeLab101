@@ -12,6 +12,17 @@ import type { MentionKind, PathOnlyReason } from '#lib/sim/mentions/mentions.ts'
 import type { Account, Effort } from '#lib/sim/models/models.ts';
 import type { Decision, Mode, Source, ToolCall } from '#lib/sim/permissions/types.ts';
 import type { Json } from '#lib/sim/settings/resolve.ts';
+import type { Status as ServerStatus } from '#lib/sim/mcp/servers.ts';
+import type { MarketplaceStatus, PluginStatus } from '#lib/sim/plugins/plugins.ts';
+import type { OutputFormat } from '#lib/sim/headless/run.ts';
+
+/** A machine for a plugin check: the marketplaces it knows and the plugins installed on it. */
+export interface Machine {
+	/** A teammate's clone: only the managed and project settings files are theirs too. */
+	teammate?: boolean;
+	known: string[];
+	installed: string[];
+}
 
 export type Check =
 	/**
@@ -81,7 +92,31 @@ export type Check =
 			lacks?: string[];
 			model?: string;
 			parent?: string;
-	  };
+	  }
+	/**
+	 * A server in the setup's `.mcp.json` (sim/mcp → loadServers) at the start of an interactive
+	 * session: its status, optionally with the settings file whose approval decides.
+	 */
+	| { kind: 'server'; name: string; status: ServerStatus; approvalFrom?: Source }
+	/**
+	 * What a session on `machine` makes of the setup's plugin settings (sim/plugins → loadPlugins):
+	 * a plugin's status (one no file mentions and nobody installed counts as off), or a marketplace's.
+	 * `from`: the settings file that decides.
+	 */
+	| {
+			kind: 'plugin';
+			machine: Machine;
+			id?: string;
+			status?: PluginStatus;
+			marketplace?: string;
+			marketplaceStatus?: MarketplaceStatus;
+			from?: Source;
+	  }
+	/**
+	 * The `claude` command in a script of the setup (`script`, relative to the repo), run with the
+	 * setup's settings files (sim/headless → runHeadless): whether `call` runs, or what stdout is.
+	 */
+	| { kind: 'headless'; script: string; call?: ToolCall; runs?: boolean; output?: OutputFormat };
 
 export interface Goal {
 	id: string;

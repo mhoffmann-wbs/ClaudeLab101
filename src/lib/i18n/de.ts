@@ -93,6 +93,48 @@ export default {
 	'missions.mention.pathOnly.tooBig': 'nur der Pfad: Die Datei ist größer als 256 KB.',
 	'missions.mention.pathOnly.overTokens':
 		'nur der Pfad: Die Datei überschreitet das Token-Limit des Read-Tools.',
+	'missions.serverMissing': '.mcp.json definiert keinen Server {name}.',
+	'missions.server.notProject': '{name} verbindet sich.',
+	'missions.server.enabledBy':
+		'{name} verbindet sich: enabledMcpjsonServers in {file} gibt ihn frei.',
+	'missions.server.allBy': '{name} verbindet sich: enableAllProjectMcpServers in {file}.',
+	'missions.server.headless': '{name} verbindet sich: claude -p fragt nicht.',
+	'missions.server.nobody':
+		'{name} wartet: Keine Einstellungsdatei gibt ihn frei, also fragt die Sitzung dich beim Start.',
+	'missions.server.rejectedBy': '{name} ist abgelehnt: disabledMcpjsonServers in {file}.',
+	'missions.marketplaceMissing':
+		'keine Einstellungsdatei, die diese Sitzung liest, trägt {name} ein.',
+	'missions.marketplace.registers':
+		'{name} registriert sich nach dem Start der Sitzung, eingetragen in {file}.',
+	'missions.marketplace.known': '{name} ist auf diesem Rechner schon bekannt.',
+	'missions.marketplace.ignored':
+		'{name} wird ignoriert: {file} zählt erst, wenn du dem Ordner vertraust.',
+	'missions.pluginOffDefault':
+		'{id} ist aus: Keine Einstellungsdatei, die diese Sitzung liest, schaltet es ein.',
+	'missions.plugin.loads': '{id} lädt, eingeschaltet in {file}.',
+	'missions.plugin.off': '{id} ist aus: {file} setzt es auf false.',
+	'missions.plugin.blocked': '{id} ist durch die verwalteten Einstellungen gesperrt.',
+	'missions.plugin.notInstalled':
+		'{id} ist in {file} eingeschaltet, aber auf diesem Rechner nicht installiert.',
+	'missions.plugin.replaced': '{id} wird durch eine Kopie aus --plugin-dir ersetzt.',
+	'missions.plugin.ignored':
+		'{id} wird ignoriert: Die verwalteten Einstellungen sperren seinen Namen.',
+	'missions.headlessNoCommand': 'das Skript enthält keinen claude-Befehl.',
+	'missions.headlessError.notClaude': 'der Befehl beginnt nicht mit claude.',
+	'missions.headlessError.unknownOption': 'der Lauf startet nicht: {arg} ist keine Option.',
+	'missions.headlessError.missingValue': 'der Lauf startet nicht: {arg} braucht einen Wert.',
+	'missions.headlessError.badValue': 'der Lauf startet nicht: {arg} nimmt {value} nicht an.',
+	'missions.headlessError.noPrompt': 'der Lauf startet nicht: -p braucht einen Prompt.',
+	'missions.headlessOutput.text': 'er gibt nur Claudes Antwort aus, als Text.',
+	'missions.headlessOutput.json': 'er gibt ein JSON-Objekt aus.',
+	'missions.headlessOutput.stream-json': 'er gibt ein JSON-Objekt pro Zeile aus.',
+	'missions.headlessMode': 'Modus {mode}: {status}',
+	'missions.headlessAuto': 'ein Klassifikator entscheidet jeden Aufruf.',
+	'missions.headlessStatus.runs': 'er läuft.',
+	'missions.headlessStatus.denied': 'eine Regel lehnt ihn ab.',
+	'missions.headlessStatus.noPrompt': 'er würde fragen, und niemand kann antworten: abgelehnt.',
+	'missions.headlessStatus.asks': 'er fragt dich.',
+	'missions.headlessStatus.removed': 'Claude hat das Tool nicht: --disallowedTools entfernt es.',
 	'missions.files': 'Deine Dateien',
 	'missions.success': 'Mission geschafft!',
 	'missions.next': 'Nächste Mission: {title}',
@@ -155,7 +197,7 @@ export default {
 	'perm.reason.outsideBlocked':
 		'{path} liegt außerhalb der Arbeitsverzeichnisse, und eine Block-Einstellung lässt die Datei-Tools das ablehnen.',
 	'perm.reason.redirectTarget':
-		'Der Befehl ist erlaubt, aber die Datei, die er schreibt (oder liest), braucht eine eigene Freigabe.',
+		'der Befehl ist erlaubt, aber die Datei, die er schreibt (oder liest), braucht eine eigene Freigabe.',
 	'perm.reason.redirectDenied':
 		'Die Datei, die dieser Befehl schreibt oder liest, passt auf die Deny-Regel {rule}.',
 	'perm.part': 'Teil {n}',
@@ -164,7 +206,7 @@ export default {
 	'perm.partReadOnly': 'nur lesend',
 	'perm.partAcceptEdits': 'acceptEdits',
 	'perm.unparseable':
-		'Der Befehl endet mit && oder || ohne etwas dahinter. Er lässt sich nicht zerlegen, also greift keine Allow-Regel.',
+		'der Befehl endet mit && oder || ohne etwas dahinter. Er lässt sich nicht zerlegen, also greift keine Allow-Regel.',
 	'settings.level.managed': 'Verwaltet',
 	'settings.level.cli': 'Kommandozeile',
 	'settings.level.local': 'Projekt lokal',

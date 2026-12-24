@@ -1,4 +1,5 @@
-// CodeMirror setup for the Config Lab's file editor (settings JSON, CLAUDE.md and rules Markdown).
+// CodeMirror setup for the Config Lab's file editor (settings JSON, CLAUDE.md and rules Markdown,
+// scripts as plain text).
 // Imported dynamically from lib/lab/FileEditor.svelte (client only). Adapted from SQLLab101's editor.
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { json } from '@codemirror/lang-json';
@@ -7,10 +8,9 @@ import { HighlightStyle, bracketMatching, syntaxHighlighting } from '@codemirror
 import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, placeholder } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
+import type { FileLanguage } from '#lib/lab/files.ts';
 
-export type FileLanguage = 'json' | 'markdown';
-
-const languages = { json, markdown };
+const languages = { json, markdown, text: () => [] };
 
 // Colours come from the theme tokens, so light/dark switch without reconfiguring.
 const highlight = HighlightStyle.define([

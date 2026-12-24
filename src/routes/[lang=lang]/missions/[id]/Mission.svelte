@@ -124,6 +124,50 @@
 						files: s.files.map((p) => shortPath(setup, p)).join(', ')
 					})
 				: t(lang, 'missions.notInContext');
+		if (s.kind === 'server') {
+			const name = g.check.kind === 'server' ? g.check.name : '';
+			const v = s.server;
+			if (!v) return t(lang, 'missions.serverMissing', { name });
+			const key = v.status === 'asks' ? 'nobody' : v.approval;
+			return t(lang, `missions.server.${key}`, {
+				name,
+				file: v.approvalFrom ? levelFile[v.approvalFrom] : ''
+			});
+		}
+		if (s.kind === 'plugin') {
+			if (g.check.kind !== 'plugin') return '';
+			if (!g.check.id) {
+				const name = g.check.marketplace ?? '';
+				const mk = s.marketplace;
+				if (!mk) return t(lang, 'missions.marketplaceMissing', { name });
+				return t(lang, `missions.marketplace.${mk.status}`, {
+					name,
+					file: mk.from ? levelFile[mk.from] : ''
+				});
+			}
+			const id = g.check.id;
+			const p = s.plugin;
+			if (!p || (p.status === 'off' && p.enabledFrom === 'default'))
+				return t(lang, 'missions.pluginOffDefault', { id });
+			const file = p.enabledFrom === 'default' ? '' : levelFile[p.enabledFrom];
+			return t(lang, `missions.plugin.${p.status}`, { id, file });
+		}
+		if (s.kind === 'headless') {
+			const run = s.run;
+			if (!run) return t(lang, 'missions.headlessNoCommand');
+			const e = run.errors[0];
+			if (e)
+				return t(lang, `missions.headlessError.${e.code}`, {
+					arg: 'arg' in e ? e.arg : '',
+					value: 'value' in e ? e.value : ''
+				});
+			if (g.check.kind === 'headless' && g.check.output)
+				return t(lang, `missions.headlessOutput.${run.flags.outputFormat}`);
+			const status = s.result
+				? t(lang, `missions.headlessStatus.${s.result.status}`)
+				: t(lang, 'missions.headlessAuto');
+			return t(lang, 'missions.headlessMode', { mode: run.mode ?? '', status });
+		}
 		const r = s.record;
 		const reason =
 			r.reason === 'hookDeny' || r.reason === 'hookAsk' || r.reason === 'hookAllow'

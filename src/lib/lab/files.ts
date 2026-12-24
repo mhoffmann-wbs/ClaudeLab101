@@ -1,11 +1,17 @@
 // The files of a setup as the lab's file editor lists them: the five settings levels (highest
 // precedence first, as the docs name each file), the instruction files (yours first, then the
-// repo's top-down) and any other files of the setup (skills, agents). Pure; FileEditor.svelte reads
+// repo's top-down) and any other files of the setup (skills, agents, `.mcp.json`, scripts). Pure; FileEditor.svelte reads
 // and writes the setup through these keys.
 
 import type { Source } from '#lib/sim/permissions/types.ts';
 import { levelFile, levels } from '#lib/sim/settings/resolve.ts';
 import type { Setup } from './setup.ts';
+
+export type FileLanguage = 'json' | 'markdown' | 'text';
+
+/** By extension: `.json` (`.mcp.json`), `.md` (skills, agents), anything else as plain text. */
+export const languageOf = (path: string): FileLanguage =>
+	path.endsWith('.json') ? 'json' : path.endsWith('.md') ? 'markdown' : 'text';
 
 export type FileKey = `settings:${Source}` | `memory:${string}` | `file:${string}`;
 
@@ -14,7 +20,7 @@ export interface LabFile {
 	group: 'settings' | 'memory' | 'other';
 	/** How the file is named: `.claude/settings.json`, `~/.claude/CLAUDE.md`, `migrations/CLAUDE.md`. */
 	name: string;
-	language: 'json' | 'markdown';
+	language: FileLanguage;
 	level?: Source;
 	text: string;
 }
@@ -57,7 +63,7 @@ export function labFiles(setup: Setup): LabFile[] {
 			key: `file:${path}`,
 			group: 'other',
 			name: shortPath(setup, path),
-			language: 'markdown',
+			language: languageOf(path),
 			text: setup.files![path]
 		}));
 	return [...settings, ...memory, ...other];

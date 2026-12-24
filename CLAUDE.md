@@ -104,8 +104,9 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build; on `main` 
 - **Missions** (`lib/missions/`, one file per chapter): a story, a start setup, goals as `Check`s over the
   simulators (`check.ts`: a call's decision through `runScenario`, optionally its reason or the rule's level;
   instructions in context through `loadMemory`; the model and effort through sim/models; the starting mode; one
-  file's value; a skill through sim/skills; a subagent through sim/agents; an `@` through sim/mentions; `Setup.files` holds the skill and agent
-  files), checked live as you edit in the lab's `FileEditor`, hints and the solution as whole files. `missions.test.ts` plays each one (the start misses a goal, the solution reaches all)
+  file's value; a skill through sim/skills; a subagent through sim/agents; an `@` through sim/mentions; a `.mcp.json` server through sim/mcp; a plugin or marketplace on a
+  machine through sim/plugins; a script's `claude -p` line through sim/headless; `Setup.files` holds the skill,
+  agent, `.mcp.json` and script files), checked live as you edit in the lab's `FileEditor`, hints and the solution as whole files. `missions.test.ts` plays each one (the start misses a goal, the solution reaches all)
   and pins its hints and success text. Pages: `missions/`, `missions/[id]/` (`missionHref`); chapter pages list
   their missions; `progress.svelte.ts` stores completed missions in localStorage.
 - **Theme**: CSS tokens in `src/app.css` (light/dark). Never use raw hex in components. Decisions are coloured

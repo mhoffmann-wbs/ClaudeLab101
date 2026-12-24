@@ -130,7 +130,23 @@ const en = {
 		stopEsc:
 			'You interrupted the turn, so no Stop hook runs. Claude keeps the work done so far and waits for your next prompt.',
 		queuedTitle: 'Your queued message',
-		queued: 'Claude reads it as soon as the tool call finishes, in the same turn: '
+		queued: 'Claude reads it as soon as the tool call finishes, in the same turn: ',
+		mention: {
+			file: 'Claude Code puts the contents of {path} into the message ({tokens} tokens), without a tool call.',
+			directory:
+				'Claude Code puts the listing of {path} into the message ({n} entries), not the files’ contents.',
+			pathOnly: 'Claude gets only the path {path}: {why}',
+			missing: 'There’s no {path}, so the text stays as you typed it.'
+		},
+		mentionWhy: {
+			disabled:
+				'CLAUDE_CODE_DISABLE_FILE_MENTIONS is set, so Claude reads it with its own tools if it wants to.',
+			denied: 'a Read deny rule matches it, so Claude Code doesn’t include it.',
+			binary: 'the Read tool refuses this file type.',
+			tooBig: 'the file is larger than 256 KB.',
+			overTokens: 'the file is over the Read tool’s token limit.'
+		},
+		mentionLoads: ' It also adds {files}.'
 	}
 };
 
@@ -261,7 +277,23 @@ const de: Text = {
 		stopEsc:
 			'Du hast den Zug unterbrochen, also läuft kein Stop-Hook. Claude behält, was schon erledigt ist, und wartet auf deinen nächsten Prompt.',
 		queuedTitle: 'Deine eingereihte Nachricht',
-		queued: 'Claude liest sie, sobald der Tool-Aufruf fertig ist, im selben Zug: '
+		queued: 'Claude liest sie, sobald der Tool-Aufruf fertig ist, im selben Zug: ',
+		mention: {
+			file: 'Claude Code legt den Inhalt von {path} in die Nachricht ({tokens} Tokens), ohne Tool-Aufruf.',
+			directory:
+				'Claude Code legt die Liste von {path} in die Nachricht ({n} Einträge), nicht die Inhalte der Dateien.',
+			pathOnly: 'Claude bekommt nur den Pfad {path}: {why}',
+			missing: 'Es gibt kein {path}, also bleibt der Text, wie du ihn getippt hast.'
+		},
+		mentionWhy: {
+			disabled:
+				'CLAUDE_CODE_DISABLE_FILE_MENTIONS ist gesetzt, also liest Claude die Datei bei Bedarf mit seinen eigenen Tools.',
+			denied: 'Eine Read-Deny-Regel passt, also fügt Claude Code sie nicht ein.',
+			binary: 'Das Read-Tool lehnt diesen Dateityp ab.',
+			tooBig: 'Die Datei ist größer als 256 KB.',
+			overTokens: 'Die Datei liegt über dem Token-Limit des Read-Tools.'
+		},
+		mentionLoads: ' Dazu kommt {files}.'
 	}
 };
 

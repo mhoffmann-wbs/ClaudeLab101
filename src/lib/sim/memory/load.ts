@@ -53,9 +53,15 @@ export interface MemoryEnv {
 	managed?: string;
 }
 
-/** A tool call that touched a file: what makes subdirectory files and path-scoped rules load. */
+/**
+ * A tool call that touched a file: what makes subdirectory files and path-scoped rules load. `Mention`
+ * is an `@` reference in your prompt (sim/mentions): it adds the CLAUDE.md files of the file's
+ * directory and those above it (common-workflows#reference-files-and-directories), but no
+ * path-scoped rule, which loads only on Read, Write or Edit (#path-specific-rules). Assumed: a
+ * mention loads a subdirectory's files as a Write or Edit would (no AGENTS.md).
+ */
 export interface Touch {
-	tool: 'Read' | 'Write' | 'Edit';
+	tool: 'Read' | 'Write' | 'Edit' | 'Mention';
 	path: string;
 }
 
@@ -228,6 +234,7 @@ export function loadMemory(vfs: Vfs, env: MemoryEnv, options: MemoryOptions = {}
 				loadDir(d, subAgents, touch);
 			}
 		}
+		if (touch.tool === 'Mention') continue;
 		for (const rule of pending) {
 			if (seen.has(rule.path)) continue;
 			const rel = relativeTo(rule.base, touch.path);

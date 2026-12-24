@@ -36,6 +36,9 @@
 //   nothing and adds a refusal-sized result. A queued message runs no UserPromptSubmit hook (the docs
 //   don't say) and replaces the rest of the turn's steps; a message queued into a turn that you stop
 //   (the next turn) isn't modelled.
+// - `@` mentions in a prompt (the turn's `mentions`) are resolved by sim/mentions against
+//   `config.files`; each adds its contents, listing or path to the prompt, and a file mention loads
+//   its folders' CLAUDE.md files (a `Mention` touch). No hooks run for them.
 
 import { compact, compactWindow, estimateTokens, usage } from '../context/budget.ts';
 import type { CompactWindow, ContextItem, Usage } from '../context/budget.ts';
@@ -51,6 +54,12 @@ import {
 	type Selection,
 	type Trigger
 } from '../hooks/run.ts';
+import {
+	DISABLE_VAR as DISABLE,
+	mentionsDisabled,
+	resolveMention,
+	type Mention
+} from '../mentions/mentions.ts';
 import { loadMemory, type LoadedMemory, type SkippedMemory, type Touch } from '../memory/load.ts';
 import { resolvePath } from '../permissions/paths.ts';
 import {
@@ -103,6 +112,8 @@ export interface ScriptTurn {
 	tokens: number;
 	/** Shift+Tab to this mode before you send the prompt. */
 	mode?: Mode;
+	/** The `@` references in your prompt, as typed without the `@` (sim/mentions). */
+	mentions?: string[];
 	steps: ClaudeStep[];
 	/** What Claude does when a Stop hook blocks it from ending the turn. */
 	ifStopBlocked?: ClaudeStep[];
@@ -123,6 +134,10 @@ export interface SessionConfig {
 	answers?: Record<string, Answer>;
 	/** You step in while the tool step `at` runs: Esc, or a message you type and queue. */
 	interject?: Interject;
+	/** The repo's files (absolute path → text), for `@` mentions. */
+	files?: Record<string, string>;
+	/** Variables exported in your shell (CLAUDE_CODE_DISABLE_FILE_MENTIONS). */
+	shellEnv?: Record<string, string>;
 }
 
 /**
@@ -174,6 +189,9 @@ export type TraceEvent = Base &
 				blocked: boolean;
 				/** Shift+Tab before sending: the mode before. */
 				switchedFrom?: Mode;
+				/** What each `@` brought in, and the instruction files the mentions loaded. */
+				mentions: Mention[];
+				memory: LoadedMemory[];
 		  }
 		| {
 				kind: 'tool';
@@ -419,7 +437,8 @@ export function runSession(script: Script, config: SessionConfig): Trace {
 			add({ label: `${step.id}:result`, part: 'toolResult', tokens: step.result.tokens });
 			post = hooks(failed ? 'PostToolUseFailure' : 'PostToolUse', { call });
 			add(hookItem(`${step.id}:${post.effect.event}`, post));
-			memory = touch(call, path);
+			if (path && (call.tool === 'Read' || call.tool === 'Edit' || call.tool === 'Write'))
+				memory = touch({ tool: call.tool, path });
 		} else {
 			const reason = [...pre.effect.reasons].join('\n');
 			add({
@@ -454,11 +473,9 @@ export function runSession(script: Script, config: SessionConfig): Trace {
 		return post?.effect.blocked ? 'feedback' : 'ok';
 	};
 
-	/** A file tool's touch: the instruction files it loads that aren't in context yet. */
-	const touch = (call: ToolCall, path: string | undefined): LoadedMemory[] => {
-		if (!path || !(call.tool === 'Read' || call.tool === 'Edit' || call.tool === 'Write'))
-			return [];
-		touched = [...touched, { tool: call.tool, path }];
+	/** A file tool's touch (or a mention): the instruction files it loads that aren't in context yet. */
+	const touch = (t: Touch): LoadedMemory[] => {
+		touched = [...touched, t];
 		const now = loadMemory(vfs, memoryEnv, { touched, excludes: excludes() });
 		const fresh = now.loaded.filter((m) => !inContext.has(m.path));
 		for (const m of fresh) inContext.add(m.path);
@@ -476,7 +493,21 @@ export function runSession(script: Script, config: SessionConfig): Trace {
 			add({ label: t.id, part: 'prompt', tokens: t.tokens });
 			add(hookItem(`${t.id}:UserPromptSubmit`, submit, false));
 		}
-		emit({ kind: 'prompt', id: t.id, hooks: submit, blocked, switchedFrom });
+		let mentions: Mention[] = [];
+		const memory: LoadedMemory[] = [];
+		if (!blocked && t.mentions?.length) {
+			const files = new Map(Object.entries(config.files ?? {}));
+			const disabled = mentionsDisabled(setup.settings, config.shellEnv?.[DISABLE]).disabled;
+			mentions = t.mentions.map((as) =>
+				resolveMention(as, { cwd: setup.cwd, files, rules, mode, env, disabled })
+			);
+			add(
+				...mentions.map((m) => ({ label: `@${m.as}`, part: 'prompt' as const, tokens: m.tokens }))
+			);
+			for (const m of mentions)
+				if (m.kind === 'file') memory.push(...touch({ tool: 'Mention', path: m.path }));
+		}
+		emit({ kind: 'prompt', id: t.id, hooks: submit, blocked, switchedFrom, mentions, memory });
 		if (blocked) return;
 
 		if (!runSteps(t.steps)) {

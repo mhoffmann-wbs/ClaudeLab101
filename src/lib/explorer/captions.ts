@@ -7,6 +7,7 @@ import en from '#lib/i18n/en.ts';
 import type { Lang, Localized } from '#lib/i18n/langs.ts';
 import { shortPath } from '#lib/lab/files.ts';
 import type { Setup } from '#lib/lab/setup.ts';
+import type { Mention } from '#lib/sim/mentions/mentions.ts';
 import { callLabel } from '#lib/sim/permissions/call.ts';
 import { levelFile } from '#lib/sim/settings/resolve.ts';
 import type { Trace, TraceEvent } from '#lib/sim/session/run.ts';
@@ -44,6 +45,19 @@ export function reasonText(e: ToolEvent, lang: Lang): string {
 	return msg(lang, `perm.reason.${r}`, {
 		rule: e.outcome.rule?.text ?? '',
 		path: 'path' in call ? call.path : ''
+	});
+}
+
+/** What one `@` brought in, in a sentence (sim/mentions). */
+export function mentionText(m: Mention, setup: Pick<Setup, 'cwd' | 'home'>, lang: Lang): string {
+	const C = text[lang].cap;
+	const path = shortPath(setup, m.path);
+	if (m.kind === 'pathOnly')
+		return fill(C.mention.pathOnly, { path, why: C.mentionWhy[m.reason!] });
+	return fill(C.mention[m.kind], {
+		path,
+		tokens: num(lang, m.tokens),
+		n: m.listing?.length ?? 0
 	});
 }
 
@@ -89,7 +103,14 @@ export function caption(
 			const before =
 				(e.switchedFrom ? fill(C.switched, { from: e.switchedFrom, mode: e.mode }) : '') +
 				(e.blocked ? C.blocked : '');
-			return { title: C.promptTitle, text: before + `“${words.prompts[e.id]?.[lang] ?? e.id}”` };
+			const mentions = e.mentions.map((m) => ' ' + mentionText(m, setup, lang)).join('');
+			const loads = e.memory.length
+				? fill(C.mentionLoads, { files: files(e.memory.map((m) => m.path)) })
+				: '';
+			return {
+				title: C.promptTitle,
+				text: before + `“${words.prompts[e.id]?.[lang] ?? e.id}”` + mentions + loads
+			};
 		}
 		case 'tool': {
 			const answer = e.answer ? L.answer[e.answer] : '';

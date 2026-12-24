@@ -369,7 +369,17 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       are pinned by running the starter's tests on a copy. sim/session gained `interject` (Esc,
       queued message; `canceled` status, `queued` event; the Explorer captions both). The starter
       gained `lab/tool-loop.json`
-- [ ] `prompting/specific` (10): say what, where and how you'll know it worked; point at files with `@`
+- [x] `prompting/specific` (10): say what, where and how you'll know it worked; point at files with `@`
+      Done as: tool-loop's couchette prompt taken apart: what (the rate, not in the repo: Claude asks),
+      where (not said: a Grep first; the path: a Read; `@src/fares.ts`: neither, the file comes with
+      the message, same tokens, one request fewer) and the check (without it the fares tests fail
+      unseen, pinned on a copy of the starter). A second panel points one `@` at four targets with
+      CLAUDE_CODE_DISABLE_FILE_MENTIONS set nowhere, in the shell, user or project settings. New
+      `sim/mentions` (file, listing, path only: denied, binary, over 256 KB or the token limit,
+      disabled; where the variable counts; 17 tests); sim/session resolves a turn's `mentions`
+      (prompt event `mentions`/`memory`, captioned in the Explorer); sim/memory gains a `Mention`
+      touch (the folders' CLAUDE.md files, no path-scoped rules). Assumed: path-only for denied and
+      oversized files, a one-level listing. The starter gained `lab/specific.json`
 - [ ] `prompting/plan-first` (20): ask for a plan, iterate, course-correct with Esc
 
 ### Phase 7 – Missions
@@ -416,6 +426,9 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
   Haiku 5.5 crossing 100K; an older model where `/effort` misses.
 - `claude/tool-loop`: parallel tool calls in one request; Ctrl+Enter to send a queued message now;
   a queued `/command` held until the turn ends; `/model` mid-turn applying from the next request.
+- `prompting/specific`: `be ambitious` as scope only you know; a pasted screenshot or a log piped
+  into `claude -p`; the brainstorm-first interview into `SPEC.md`; two `@` files in one message; an
+  `@` on a file a PreToolUse hook would have blocked.
 - `skills/commands`: stacking skills (`/skill-a /skill-b args`, up to six, stopping at a forked
   skill) once sim/skills exists; `/btw` as a side question that stays out of the context; `/model`
   sent mid-turn.

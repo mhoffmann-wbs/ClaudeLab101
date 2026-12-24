@@ -536,7 +536,14 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       card paragraphs), now as written; markdown paragraphs unchanged at 16.8px. The older
       `font-size: … !important` workarounds in Lessons and TerminalTask are now redundant but harmless
       and stay
-- [ ] Chapter art: replace the placeholder `ui/ChapterArt.svelte` (one terminal picture per chapter colour)
+- [x] Chapter art: replace the placeholder `ui/ChapterArt.svelte` (one terminal picture per chapter colour)
+      Done as: one story per chapter in PandasLab's phase pattern: the context window filling (0), a
+      prompt gaining an `@` file and a check (1), a call that asks and is approved (2), a call passing
+      deny and ask to an allow rule (3), instruction files loading, the rule last (4), explore → plan →
+      code → commit (5), the `/` menu and a skill's body (6), a subagent's window and the summary that
+      comes back (7), a hook passing one call and blocking the next (8), two MCP servers and their
+      tools (9), one plugin reaching two machines (10), a clock starting a run that ends in JSON (11).
+      Decisions in the app's colours
 - [ ] a11y and screenshots over all pages: EN/DE, light/dark, `W=500`, axe at zero
 - [ ] Deploy: a GitHub remote (none yet), CI green on `main`, GitHub Pages live
 

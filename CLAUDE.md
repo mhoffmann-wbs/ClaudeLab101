@@ -78,7 +78,8 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build; on `main` 
   `explorer/`, `missions/`; the root `/` redirects by browser language. `modules/registry.ts` discovers modules via
   `import.meta.glob`, so adding a module never touches routes. Chapters (numbered from 0) are fixed in
   `chapters.ts`. Shared UI strings go in `src/lib/i18n/{en,de}.ts` (`de` is typed against `en`). `ui/ChapterArt.svelte`
-  is a placeholder (one terminal picture per chapter colour) until Phase 8.
+  draws one short story per chapter (phases via `ArtPhases`, vocabulary in `art.css`; runs `c6`, asks `c2`,
+  refused `.bad`).
 - **Modules**: `src/lib/modules/<chapter>/<slug>/` with `meta.ts` (`order`, `title`, `summary`, `docs`,
   `related`), `content.{en,de}.md`, `examples.ts` (settings, scenarios with the outcome the text claims, the
   terminal task), `Lesson.svelte` (own state, local `{en,de}` strings, renders simulator output only) and

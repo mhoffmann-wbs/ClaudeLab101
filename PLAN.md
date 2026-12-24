@@ -544,7 +544,11 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       comes back (7), a hook passing one call and blocking the next (8), two MCP servers and their
       tools (9), one plugin reaching two machines (10), a clock starting a run that ends in JSON (11).
       Decisions in the app's colours
-- [ ] a11y and screenshots over all pages: EN/DE, light/dark, `W=500`, axe at zero
+- [x] a11y and screenshots over all pages: EN/DE, light/dark, `W=500`, axe at zero
+      Done as: axe over all 122 pages at zero in light and dark (after the paragraph fix; home pages again
+      after the chapter art); every page at `W=500` without horizontal overflow or console errors (a script
+      over all pages); screenshots of the new missions, the changed Lessons and the home grid in both
+      themes and languages
 - [ ] Deploy: a GitHub remote (none yet), CI green on `main`, GitHub Pages live
 
 ## Additional examples (backlog)

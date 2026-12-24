@@ -29,6 +29,10 @@ export const ccPages = {
 	'settings-reference': { en: 'All settings', de: 'Alle Einstellungen' },
 	sandboxing: { en: 'Bash sandboxing overview', de: 'Überblick über das Bash-Sandboxing' },
 	memory: { en: 'How Claude remembers your project', de: 'Wie Claude sich Ihr Projekt merkt' },
+	'claude-directory': {
+		en: 'Explore the .claude directory',
+		de: 'Erkunden Sie das .claude-Verzeichnis'
+	},
 	'context-window': { en: 'Explore the context window', de: 'Erkunden Sie das Kontextfenster' },
 	checkpointing: { en: 'Checkpointing', de: 'Checkpointing' },
 	'code-review-local': {

@@ -476,8 +476,15 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       install and a `--plugin-dir` copy. The starter gains `plugins/` (marketplace + `cabin-tools`
       with a `seat-map` skill and a `berth-checker` agent); the terminal task adds it with
       `claude plugin marketplace add ./plugins` and installs at local scope
-- [ ] `plugins/team-setup` (20): what goes into the repo (`.claude/settings.json`, `.mcp.json`, agents,
+- [x] `plugins/team-setup` (20): what goes into the repo (`.claude/settings.json`, `.mcp.json`, agents,
       skills, `CLAUDE.md`) and what stays yours (local files, `~/.claude.json`)
+      Done as: new `sim/team/share.ts` (`classify` from claude-directory#file-reference's Commit column,
+      `ignoredBy` with git's pattern rules and the excluded-parent rule, `writeLocalSettings` adding
+      `**/.claude/settings.local.json` to the global excludes, `share` with what each file does in a
+      teammate's clone), 12 tests. Your repo and home files against the starter's `.gitignore` and
+      whether Claude Code or you created the local settings file; `CLAUDE.local.md` is the file that
+      leaks. The terminal task creates `CLAUDE.local.md` by hand and has Claude check
+      `git status --ignored` and `git check-ignore -v`. New docs page claude-directory
 - [ ] `automation/headless` (10): `claude -p`, output formats, permissions without prompts
       (`--allowedTools`, `dontAsk`), project servers loading without asking
 - [ ] `automation/github-actions` (20) and `automation/worktrees` (30)
@@ -489,6 +496,10 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
 
 ## Additional examples (backlog)
 
+- `plugins/team-setup`: a committed key that never applies from a repository file (Scope `User` in the
+  settings index); moving `/standup` from `~/.claude/skills/` into the repo;
+  `claude mcp add --scope project` for the `tickets` server with `${TICKETS_TOKEN}`; a gitignored
+  `CLAUDE.local.md` missing in a worktree, and `.worktreeinclude`.
 - `first-session/resume`: a subagent's edits (restored only in files Claude had edited); Summarize from
   here; `/clear` then the rewind menu's previous-session entry; `/branch`.
 - `first-session/approve`: a WebFetch prompt (saves `domain:`, takes no comment); a project ask rule whose

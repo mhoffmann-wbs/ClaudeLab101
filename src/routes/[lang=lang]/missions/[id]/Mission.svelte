@@ -11,8 +11,9 @@
 	import { labFiles, shortPath, writeFile, type FileKey } from '#lib/lab/files.ts';
 	import { checkGoals, type GoalState } from '#lib/missions/check.ts';
 	import { progress } from '#lib/missions/progress.svelte.ts';
-	import type { Mission } from '#lib/missions/types.ts';
+	import type { Goal, Mission } from '#lib/missions/types.ts';
 	import { missionHref, missionsHref } from '#lib/paths.ts';
+	import { levelFile } from '#lib/sim/settings/resolve.ts';
 
 	let { mission, next, lang }: { mission: Mission; next?: Mission; lang: Lang } = $props();
 
@@ -35,7 +36,43 @@
 		if (allMet) progress.complete(mission.id);
 	});
 
-	function nowText(s: GoalState): string {
+	function nowText(g: Goal, s: GoalState): string {
+		if (s.kind === 'session') {
+			const m = s.model;
+			const e = s.effort;
+			const from =
+				m.from === 'setting' && m.file
+					? levelFile[m.file]
+					: t(lang, `missions.modelFrom.${m.from}` as MessageKey);
+			const effortFrom =
+				e.from === 'setting' && e.settings.source
+					? t(lang, 'missions.effortFrom.setting', {
+							key: e.settings.key ?? 'effortLevel',
+							file: levelFile[e.settings.source]
+						})
+					: t(lang, `missions.effortFrom.${e.from ?? 'model'}` as MessageKey);
+			const text = t(lang, 'missions.session', {
+				model: m.model,
+				from,
+				effort: e.level ?? '–',
+				effortFrom
+			});
+			return e.settings.userIgnored && e.from === 'model'
+				? `${text} ${t(lang, 'missions.userIgnored')}`
+				: text;
+		}
+		if (s.kind === 'mode') {
+			const { mode, modeFrom } = s.start;
+			if (modeFrom === 'default') return t(lang, 'missions.modeDefault');
+			if (modeFrom === 'flag') return t(lang, 'missions.modeFlag', { mode });
+			return t(lang, 'missions.mode', { mode, file: levelFile[modeFrom] });
+		}
+		if (s.kind === 'setting') {
+			const file = g.check.kind === 'setting' ? levelFile[g.check.source] : '';
+			return s.value === undefined
+				? t(lang, 'missions.settingUnset', { file })
+				: t(lang, 'missions.settingValue', { file, value: JSON.stringify(s.value) });
+		}
 		if (s.kind === 'memory')
 			return s.files.length
 				? t(lang, 'missions.inContext', {
@@ -94,7 +131,7 @@
 						<span class="visually-hidden">
 							({t(lang, s.ok ? 'missions.goalDone' : 'missions.goalOpen')})
 						</span>
-						<span class="now">{t(lang, 'missions.now')} {nowText(s)}</span>
+						<span class="now">{t(lang, 'missions.now')} {nowText(g, s)}</span>
 					</span>
 				</li>
 			{/each}

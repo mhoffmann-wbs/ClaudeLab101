@@ -10,6 +10,7 @@ import {
 	resolveModel,
 	sessionEffort,
 	sessionModel,
+	settingsEffort,
 	thinkingCanBeOff
 } from './models.ts';
 
@@ -173,5 +174,64 @@ describe('#where-you-cant-turn-thinking-off', () => {
 			expect(thinkingCanBeOff(m), m).toBe(false);
 		for (const m of ['claude-opus-5', 'claude-sonnet-5', 'claude-haiku-4-5'])
 			expect(thinkingCanBeOff(m), m).toBe(true);
+	});
+});
+
+describe('settings-reference#effortlevel and #modelsettings', () => {
+	it('a top-level effortLevel in the user file is ignored for Opus 5.5 and newer', () => {
+		const user = { effortLevel: 'high' };
+		expect(settingsEffort('claude-opus-5-6', { user })).toEqual({ userIgnored: true });
+		expect(settingsEffort('claude-sonnet-5-5', { user })).toEqual({ userIgnored: true });
+		expect(settingsEffort('claude-fable-5-2', { user })).toEqual({ userIgnored: true });
+		expect(settingsEffort('claude-opus-4-7', { user })).toEqual({
+			level: 'high',
+			source: 'user',
+			key: 'effortLevel'
+		});
+	});
+
+	it('project, local and managed files set it for every model', () => {
+		for (const source of ['project', 'local', 'managed'] as const)
+			expect(settingsEffort('claude-opus-5-6', { [source]: { effortLevel: 'high' } }).level).toBe(
+				'high'
+			);
+	});
+
+	it('the docs example: Opus 5.5 keeps high, other models their own level', () => {
+		const user = { modelSettings: { 'claude-opus-5-5': { effortLevel: 'high' } } };
+		expect(settingsEffort('claude-opus-5-5', { user })).toEqual({
+			level: 'high',
+			source: 'user',
+			key: 'modelSettings'
+		});
+		expect(settingsEffort('claude-sonnet-5-6', { user })).toEqual({});
+	});
+
+	it('modelSettings beats effortLevel in the same file; a higher file beats a saved level', () => {
+		const project = {
+			effortLevel: 'low',
+			modelSettings: { 'claude-sonnet-5-6': { effortLevel: 'xhigh' } }
+		};
+		expect(settingsEffort('claude-sonnet-5-6', { project }).level).toBe('xhigh');
+		expect(settingsEffort('claude-opus-5-6', { project }).level).toBe('low');
+		const managed = { effortLevel: 'medium' };
+		const user = { modelSettings: { 'claude-opus-5-6': { effortLevel: 'high' } } };
+		expect(settingsEffort('claude-opus-5-6', { managed, user })).toMatchObject({
+			level: 'medium',
+			source: 'managed'
+		});
+	});
+
+	it('max is not accepted in settings', () => {
+		expect(settingsEffort('claude-opus-5-6', { project: { effortLevel: 'max' } })).toEqual({});
+	});
+
+	it('the level feeds sessionEffort; --effort still beats it', () => {
+		const level = settingsEffort('claude-opus-5-6', { project: { effortLevel: 'high' } }).level;
+		expect(sessionEffort('claude-opus-5-6', { setting: level })).toEqual({
+			level: 'high',
+			from: 'setting'
+		});
+		expect(sessionEffort('claude-opus-5-6', { setting: level, flag: 'low' }).level).toBe('low');
 	});
 });

@@ -20,9 +20,17 @@
 //   rest of the table). `max` isn't accepted in settings.
 // - #where-you-cant-turn-thinking-off: Opus 5.5+, Sonnet 5.5+, Haiku 5.5 and Fable models.
 //
+// - settings-reference#effortlevel, #modelsettings and model-config#adjust-effort-level (step 4): a
+//   model's `modelSettings` entry beats the top-level `effortLevel` in the same file; across files the
+//   highest-precedence file that sets either (for that model) decides. A top-level `effortLevel` in the
+//   user file is ignored for Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 and newer. Assumed: a
+//   `modelSettings` key matches when it resolves (as an alias or ID, `[1m]` dropped) to the model.
+//
 // Left out: other providers and gateways, organization defaults, allowlists and effort caps, fast
 // mode, fallback models, resumed sessions, a default recorded on an Enterprise account, PreModelSwitch
 // hooks, ultracode and ultrathink, `modelSettings` per model, mistyped IDs.
+
+import type { Source } from '../permissions/types.ts';
 
 export type Family = 'opus' | 'sonnet' | 'haiku' | 'fable';
 
@@ -214,4 +222,56 @@ export function thinkingCanBeOff(id: string): boolean {
 	if (m.family === 'fable') return false;
 	if (m.family === 'haiku') return m.version < 5.5;
 	return m.version < 5.5;
+}
+
+/** settings-reference#effortlevel: models whose top-level `effortLevel` in the user file is ignored. */
+export function userEffortIgnored(id: string): boolean {
+	const m = parseModel(id);
+	if (!m) return false;
+	if (m.family === 'fable') return m.version >= 5.2;
+	return m.version >= 5.5;
+}
+
+export interface SettingsEffort {
+	level?: Exclude<Effort, 'max'>;
+	/** The file that decides, and the key it uses. */
+	source?: Source;
+	key?: 'modelSettings' | 'effortLevel';
+	/** The user file's top-level `effortLevel`, ignored for this model. */
+	userIgnored?: boolean;
+}
+
+const SETTABLE = ['low', 'medium', 'high', 'xhigh'];
+const FILE_ORDER: Source[] = ['managed', 'cli', 'local', 'project', 'user'];
+const isObj = (v: unknown): v is Record<string, unknown> =>
+	typeof v === 'object' && v !== null && !Array.isArray(v);
+const bare = (id: string) => id.replace(/\[1m\]$/, '');
+
+/**
+ * The effort level the settings files give a model (#modelsettings): `files` are the parsed settings
+ * files by level. Feed `level` to sessionEffort as `setting`.
+ */
+export function settingsEffort(
+	id: string,
+	files: Partial<Record<Source, unknown>>
+): SettingsEffort {
+	let userIgnored = false;
+	for (const source of FILE_ORDER) {
+		const file = files[source];
+		if (!isObj(file)) continue;
+		const ms = isObj(file.modelSettings) ? file.modelSettings : {};
+		const entry = Object.entries(ms).find(
+			([key, v]) => isObj(v) && bare(resolveModel(key).model) === bare(id)
+		)?.[1] as Record<string, unknown> | undefined;
+		if (entry && SETTABLE.includes(entry.effortLevel as string))
+			return { level: entry.effortLevel as SettingsEffort['level'], source, key: 'modelSettings' };
+		if (SETTABLE.includes(file.effortLevel as string)) {
+			if (source === 'user' && userEffortIgnored(id)) {
+				userIgnored = true;
+				continue;
+			}
+			return { level: file.effortLevel as SettingsEffort['level'], source, key: 'effortLevel' };
+		}
+	}
+	return userIgnored ? { userIgnored } : {};
 }

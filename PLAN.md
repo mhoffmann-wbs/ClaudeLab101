@@ -412,8 +412,17 @@ reaches all of them.
       `hookDeny`, so a deny rule doesn't count). The freeze hook is the app's own (not in the
       starter); hookResults say it always exits 2. Progress stores completed missions only, since
       goals are live. `ui/Placeholder` removed. German editor text no longer hyphenates
-- [ ] Missions for chapters 0 and 5 (settings the simulators read: model and effort, plan mode as
+- [x] Missions for chapters 0 and 5 (settings the simulators read: model and effort, plan mode as
       `defaultMode`)
+      Done as: `claude-sonnet-for-sleeper` (model and effortLevel in the project file; your user
+      file's `effortLevel: high` never counted, since a top-level user `effortLevel` is ignored for
+      5.5+ models; `--model opus` at high; `--effort low` as the guard) and `workflows-plan-first`
+      (plan as `defaultMode` in the local file over your user file's acceptEdits; the edit waits,
+      `npm test` runs, the user and project files keep their values). New check kinds `session`
+      (sim/models), `mode` (startingMode), `setting` (one file's value). sim/models gained
+      `settingsEffort` (modelSettings over effortLevel per file, the highest file decides, the user
+      rule; 6 tests from settings-reference). Assumed: a `modelSettings` key matches when it resolves
+      to the model as an alias or ID
 - [ ] Missions for chapters 6 and 7: the editor gains a skill's `SKILL.md` and an agent file
 - [ ] Missions for chapters 1–2, or a note why they have none
 

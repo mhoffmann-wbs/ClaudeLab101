@@ -8,7 +8,9 @@ import type { Localized } from '#lib/i18n/langs.ts';
 import type { FileKey } from '#lib/lab/files.ts';
 import type { Setup } from '#lib/lab/setup.ts';
 import type { HookedReason } from '#lib/sim/hooks/run.ts';
-import type { Decision, Source, ToolCall } from '#lib/sim/permissions/types.ts';
+import type { Account, Effort } from '#lib/sim/models/models.ts';
+import type { Decision, Mode, Source, ToolCall } from '#lib/sim/permissions/types.ts';
+import type { Json } from '#lib/sim/settings/resolve.ts';
 
 export type Check =
 	/**
@@ -26,7 +28,27 @@ export type Check =
 			after?: { tool: 'Read' | 'Edit' | 'Write'; path: string };
 			text: RegExp;
 			loaded: boolean;
-	  };
+	  }
+	/**
+	 * The model and effort a session starts with (sim/models), from the settings files, optionally
+	 * with launch flags. `model`: the model ID it must run on; `effort`: the level it must run at.
+	 */
+	| {
+			kind: 'session';
+			flags?: { model?: string; effort?: Effort };
+			account?: Account;
+			model?: string;
+			/** The `model` value must come from this settings file. */
+			modelSource?: Source;
+			effort?: Effort;
+	  }
+	/** The permission mode a session starts in without a flag (sim/settings/mode), optionally from `source`. */
+	| { kind: 'mode'; mode: Mode; source?: Source }
+	/**
+	 * One settings file holds this value at a dotted key path (the file as written, not the merge).
+	 * No `value`: the key must not be set there.
+	 */
+	| { kind: 'setting'; source: Source; path: string; value?: Json };
 
 export interface Goal {
 	id: string;

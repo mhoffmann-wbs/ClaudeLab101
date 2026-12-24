@@ -6,6 +6,7 @@ import { labFiles, writeFile, type FileKey } from '#lib/lab/files.ts';
 import { runScenario } from '#lib/lab/run.ts';
 import { ROOT, type Setup } from '#lib/lab/setup.ts';
 import { chapters } from '#lib/modules/chapters.ts';
+import { sessionModel } from '#lib/sim/models/models.ts';
 import { resolveSettings } from '#lib/sim/settings/resolve.ts';
 import { checkGoals, memoryAt, solvedSetup } from './check.ts';
 import { getMission, missions } from './index.ts';
@@ -152,5 +153,75 @@ describe('hooks-timetable-freeze', () => {
 			'denyRule'
 		);
 		expect(met(s, m)).not.toContain('push');
+	});
+});
+
+describe('claude-sonnet-for-sleeper', () => {
+	const m = getMission('claude-sonnet-for-sleeper')!;
+	const state = (s: Setup, id: string) => checkGoals(s, m.goals)[id];
+
+	it('starts on the account default at medium: the user effortLevel is ignored', () => {
+		expect(met(m.start(), m)).toEqual(['low']);
+		const effort = state(m.start(), 'effort');
+		expect(effort.kind === 'session' && effort.model.model).toBe('claude-opus-5-6');
+		expect(effort.kind === 'session' && effort.model.from).toBe('account');
+		expect(effort.kind === 'session' && effort.effort).toMatchObject({
+			level: 'medium',
+			from: 'model',
+			settings: { userIgnored: true }
+		});
+	});
+
+	it('modelSettings for Sonnet alone misses the Opus session (hint 3)', () => {
+		const s = variant(m, 'settings:project', (t) =>
+			t.replace(
+				'"effortLevel": "high",',
+				'"modelSettings": { "claude-sonnet-5-6": { "effortLevel": "high" } },'
+			)
+		);
+		expect(met(s, m)).toEqual(['model', 'effort', 'low']);
+	});
+
+	it('the model in the local file misses the project goal', () => {
+		const s = m.start();
+		s.settings.local = '{ "model": "sonnet", "effortLevel": "high" }';
+		expect(met(s, m)).toEqual(['effort', 'opus', 'low']);
+	});
+
+	it('success: ANTHROPIC_MODEL in the shell beats the project model', () => {
+		expect(sessionModel({ account: 'subscription', env: 'opus', setting: 'sonnet' }).from).toBe(
+			'env'
+		);
+	});
+});
+
+describe('workflows-plan-first', () => {
+	const m = getMission('workflows-plan-first')!;
+
+	it('starts in acceptEdits from your user file, so the edit runs', () => {
+		const start = m.start();
+		expect(met(start, m)).toEqual(['test', 'user', 'team']);
+		const edit = runScenario(start, { tool: 'Edit', path: 'src/fares.ts' });
+		expect([edit.mode, edit.modeFrom]).toEqual(['acceptEdits', 'user']);
+	});
+
+	it('plan in the user or project file misses a guard', () => {
+		const user = m.start();
+		user.settings.user = user.settings.user!.replace('"acceptEdits"', '"plan"');
+		expect(met(user, m)).not.toContain('user');
+		expect(met(user, m)).not.toContain('mode');
+		const team = m.start();
+		team.settings.project = team.settings.project!.replace(
+			'"permissions": {',
+			'"permissions": {\n    "defaultMode": "plan",'
+		);
+		expect(met(team, m)).toEqual(['edit', 'test', 'user']);
+	});
+
+	it('success: the flag beats every settings file', () => {
+		const s = solvedSetup(m);
+		s.mode = 'acceptEdits';
+		const edit = runScenario(s, { tool: 'Edit', path: 'src/fares.ts' });
+		expect([edit.decision, edit.modeFrom]).toEqual(['allow', 'flag']);
 	});
 });

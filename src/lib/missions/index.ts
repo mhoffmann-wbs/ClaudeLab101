@@ -1,13 +1,15 @@
 // All missions in play order: chapter order, then the order in each chapter file.
 import { chapters } from '#lib/modules/chapters.ts';
+import claude from './claude.ts';
 import hooks from './hooks.ts';
 import memory from './memory.ts';
 import permissions from './permissions.ts';
+import workflows from './workflows.ts';
 import type { Mission } from './types.ts';
 
 export type { Check, Goal, Mission } from './types.ts';
 
-const all = [...permissions, ...memory, ...hooks];
+const all = [...claude, ...permissions, ...memory, ...workflows, ...hooks];
 
 export const missions: Mission[] = chapters.flatMap((c) => all.filter((m) => m.chapter === c.id));
 

@@ -494,7 +494,15 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       json result with `permission_denials`, or stream-json lines), 12 tests. A nightly job runs
       `npm test` and writes `logs/test-summary.txt`; the command line is editable. `Write(logs/**)`
       never matches, `Edit(logs/**)` does. The terminal task runs the command itself
-- [ ] `automation/github-actions` (20) and `automation/worktrees` (30)
+- [x] `automation/github-actions` (20)
+      Done as: new `sim/actions/action.ts` (`runAction`: the job's `on:` and `if: contains(…)`, then
+      the action's checks in the docs' order: write access with `allowed_non_write_users` needing a
+      `github_token`, bots and `allowed_bots`, the API key secret and fork PRs, `id-token: write` for
+      the app authentication, the trigger phrase as a whole word in interactive mode; CI on Claude's
+      commits off with `GITHUB_TOKEN`; `workflowYaml`), 12 tests. The docs' workflow against six
+      comments in `sleeper`; the inputs are switches and the file is generated. The terminal task has
+      Claude write `.github/workflows/claude.yml` next to the starter's `ci.yml`
+- [ ] `automation/worktrees` (30)
 - One mission per new chapter (9–11), as in Phase 7: a new check kind where the chapter needs one
   (MCP rule names, `.mcp.json`), pinned in `missions.test.ts`.
 - Polish: `.content :global(p)` (1.05rem) outranks a Lesson's `.note`, so notes render at body size in
@@ -503,6 +511,9 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
 
 ## Additional examples (backlog)
 
+- `automation/github-actions`: the code-review skill workflow (`plugins`, `claude_args` naming the
+  inline-comment tool); the daily report on a `schedule` (attributed to the user who last changed the
+  cron, default branch only); `trigger_phrase`; a new issue whose title mentions `@claude`.
 - `automation/headless`: `--json-schema` and `structured_output`; piping `git diff` into `claude -p`
   (no Bash permission needed); `--permission-prompts none` and `denyInsteadOfPrompting`; a project
   ask rule in a `-p` run; `--continue` and the cost totals.

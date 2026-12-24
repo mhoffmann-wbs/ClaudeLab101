@@ -49,7 +49,9 @@
 	const tool = $derived(event.kind === 'tool' ? event : undefined);
 	const decision = $derived(
 		tool
-			? { ran: 'allow', approved: 'ask', denied: 'deny', refused: 'deny' }[tool.status]
+			? tool.status === 'canceled'
+				? tool.outcome.decision
+				: { ran: 'allow', approved: 'ask', denied: 'deny', refused: 'deny' }[tool.status]
 			: undefined
 	);
 	const skipWhy = (reason: string, toolName: string) =>

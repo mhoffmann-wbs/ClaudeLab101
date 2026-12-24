@@ -105,14 +105,23 @@ export function caption(
 			if (e.memory.length) parts.push(fill(C.loads, { files: files(e.memory.map((m) => m.path)) }));
 			if (e.post?.effect.context.length)
 				parts.push(fill(C.postContext, { event: e.post.effect.event }));
-			if (e.endsTurn) parts.push(C.ends);
+			if (e.endsTurn && e.status !== 'canceled') parts.push(C.ends);
 			else if (e.status === 'denied' || e.status === 'refused') parts.push(C.goesOn);
 			const tone =
-				e.status === 'denied' || e.status === 'refused' ? 'critical' : e.prompt ? 'ask' : 'good';
+				e.status === 'denied' || e.status === 'refused' || e.status === 'canceled'
+					? 'critical'
+					: e.prompt
+						? 'ask'
+						: 'good';
 			return { title: callLabel(e.call), text: parts.join('').trim(), tone };
 		}
 		case 'say':
 			return { title: C.sayTitle, text: words.says[e.id]?.[lang] ?? e.id };
+		case 'queued':
+			return {
+				title: C.queuedTitle,
+				text: C.queued + `“${words.prompts[e.id]?.[lang] ?? e.id}”`
+			};
 		case 'compact':
 			return {
 				title: C.compactTitle,
@@ -124,7 +133,12 @@ export function caption(
 					}) + (e.hooks.effect.context.length ? C.compactHook : '')
 			};
 		case 'stop': {
-			if (e.by === 'you') return { title: C.stopTitle, text: C.stopYou };
+			if (e.by === 'you') {
+				const esc = trace.events.some(
+					(x) => x.turn === e.turn && x.kind === 'tool' && x.status === 'canceled'
+				);
+				return { title: C.stopTitle, text: esc ? C.stopEsc : C.stopYou };
+			}
 			const n = e.hooks?.selection.runs.length ?? 0;
 			const rest = e.continues ? C.stopBlocked : n ? fill(C.stopHooks, { n }) : C.stopNoHooks;
 			return { title: C.stopTitle, text: C.stopClaude + rest };

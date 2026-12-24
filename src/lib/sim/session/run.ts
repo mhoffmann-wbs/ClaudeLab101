@@ -32,6 +32,10 @@
 //   it would really do instead isn't simulated.
 // - A denied or refused call adds its reason (or a fixed size) as the tool result.
 // - Hooks don't run: the setup says what each returns, per run if `hookSequences` gives a list.
+// - `interject` (Esc or a queued message) happens at one tool step that runs. A canceled call writes
+//   nothing and adds a refusal-sized result. A queued message runs no UserPromptSubmit hook (the docs
+//   don't say) and replaces the rest of the turn's steps; a message queued into a turn that you stop
+//   (the next turn) isn't modelled.
 
 import { compact, compactWindow, estimateTokens, usage } from '../context/budget.ts';
 import type { CompactWindow, ContextItem, Usage } from '../context/budget.ts';
@@ -117,7 +121,18 @@ export interface SessionConfig {
 	model: string;
 	/** Your answer per prompt, by the tool step's id. Not listed, or not offered: Yes. */
 	answers?: Record<string, Answer>;
+	/** You step in while the tool step `at` runs: Esc, or a message you type and queue. */
+	interject?: Interject;
 }
+
+/**
+ * interactive-mode#general-controls: Esc stops the running tool call, Claude keeps the work done so
+ * far, and the turn ends (no Stop hooks, hooks#stop). #queue-messages-while-claude-works: a message
+ * queued while Claude runs tool calls reaches Claude as soon as those calls finish, within the same
+ * turn; `steps` are what Claude does after reading it.
+ */
+export type Interject =
+	{ at: string; kind: 'esc' } | { at: string; kind: 'queue'; tokens: number; steps: ClaudeStep[] };
 
 /** An event's hooks: which run and which don't, what each returned, what they decide together. */
 export interface HookRun {
@@ -129,9 +144,9 @@ export interface HookRun {
 /**
  * What happened to a tool call:
  * ran (allowed without asking) · approved (you said yes) · denied (by a rule, a hook or the mode) ·
- * refused (you said no) · failed (it ran and failed).
+ * refused (you said no) · canceled (you pressed Esc while it ran) · failed (it ran and failed).
  */
-export type ToolStatus = 'ran' | 'approved' | 'denied' | 'refused';
+export type ToolStatus = 'ran' | 'approved' | 'denied' | 'refused' | 'canceled';
 
 interface Base {
 	/** The step or turn id (`start` for the launch). */
@@ -187,6 +202,12 @@ export type TraceEvent = Base &
 				instead?: string;
 		  }
 		| { kind: 'say'; instead?: string }
+		| {
+				/** Your queued message reaches Claude after the tool call `after` finished. */
+				kind: 'queued';
+				after: string;
+				tokens: number;
+		  }
 		| {
 				kind: 'compact';
 				tokensBefore: number;
@@ -327,6 +348,13 @@ export function runSession(script: Script, config: SessionConfig): Trace {
 			}
 			const r = runTool(step, instead);
 			if (r === 'stop') return false;
+			const q = config.interject;
+			if (q?.kind === 'queue' && q.at === step.id) {
+				const id = `${step.id}:queued`;
+				add({ label: id, part: 'prompt', tokens: q.tokens });
+				emit({ kind: 'queued', id, after: step.id, tokens: q.tokens });
+				return runSteps(q.steps, id);
+			}
 			if (r === 'refused' && step.ifRefused && !runSteps(step.ifRefused, step.id)) return false;
 			if (r === 'feedback' && step.ifFeedback && !runSteps(step.ifFeedback, step.id)) return false;
 		}
@@ -377,6 +405,12 @@ export function runSession(script: Script, config: SessionConfig): Trace {
 			}
 		}
 
+		if (
+			(status === 'ran' || status === 'approved') &&
+			config.interject?.kind === 'esc' &&
+			config.interject.at === step.id
+		)
+			status = 'canceled';
 		const ran = status === 'ran' || status === 'approved';
 		let post: HookRun | undefined;
 		let memory: LoadedMemory[] = [];
@@ -394,7 +428,7 @@ export function runSession(script: Script, config: SessionConfig): Trace {
 				tokens: reason ? estimateTokens(reason) : REFUSAL_TOKENS
 			});
 		}
-		const endsTurn = effect ? !effect.continues : false;
+		const endsTurn = status === 'canceled' || (effect ? !effect.continues : false);
 		emit({
 			kind: 'tool',
 			id: step.id,

@@ -360,7 +360,15 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       new input token is a cache write (Claude Code marks the end of each request); output size
       doesn't change with effort. Terminal task: `/usage`'s `Prompt cache (main)` line, then a
       session-only switch to Sonnet
-- [ ] `claude/tool-loop` (30): the agentic loop, tool calls and results (sim/session); links the Explorer
+- [x] `claude/tool-loop` (30): the agentic loop, tool calls and results (sim/session); links the Explorer
+      Done as: a question (gathers only: two reads, three requests) or the couchette change (gather,
+      act, verify fails on the starter's `couchettes have no fare yet` test, act, verify passes: seven
+      requests), each step with its phase, Claude Code's handling and the context, worded by the
+      Explorer's captions. During the first test run you wait, press Esc (canceled, fares edit kept,
+      no Stop hooks) or queue a message (read after the run, same turn). The test failure and the fix
+      are pinned by running the starter's tests on a copy. sim/session gained `interject` (Esc,
+      queued message; `canceled` status, `queued` event; the Explorer captions both). The starter
+      gained `lab/tool-loop.json`
 - [ ] `prompting/specific` (10): say what, where and how you'll know it worked; point at files with `@`
 - [ ] `prompting/plan-first` (20): ask for a plan, iterate, course-correct with Esc
 
@@ -406,6 +414,8 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
 - `claude/tokens`: `promptCacheTtl` / `CLAUDE_CODE_PROMPT_CACHE_TTL` on an API key (sim/cache `mainTtl`
   exists); `/rewind` reading an earlier cache entry; a subagent with its own 5m cache; fast mode;
   Haiku 5.5 crossing 100K; an older model where `/effort` misses.
+- `claude/tool-loop`: parallel tool calls in one request; Ctrl+Enter to send a queued message now;
+  a queued `/command` held until the turn ends; `/model` mid-turn applying from the next request.
 - `skills/commands`: stacking skills (`/skill-a /skill-b args`, up to six, stopping at a forked
   skill) once sim/skills exists; `/btw` as a side question that stays out of the context; `/model`
   sent mid-turn.

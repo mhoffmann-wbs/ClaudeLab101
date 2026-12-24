@@ -80,7 +80,8 @@ const en = {
 		ran: 'runs',
 		approved: 'you approved',
 		denied: 'refused',
-		refused: 'you refused'
+		refused: 'you refused',
+		canceled: 'you pressed Esc'
 	} satisfies Record<ToolStatus, string>,
 	answer: {
 		yes: 'Yes',
@@ -106,6 +107,7 @@ const en = {
 		approved: 'Claude Code asks, you answer {answer}, and it runs. ',
 		denied: 'It doesn’t run. ',
 		refused: 'Claude Code asks, you answer {answer}: it doesn’t run. ',
+		canceled: 'It starts, and you press Esc: Claude Code cancels it. ',
 		sessionApproved:
 			'It runs without asking: you approved this file for the rest of the session earlier. ',
 		ends: 'Claude stops the turn here.',
@@ -124,7 +126,11 @@ const en = {
 		stopHooks: '{n} Stop hook(s) run and let it end.',
 		stopNoHooks: 'No Stop hook is configured.',
 		stopBlocked: 'A Stop hook blocks: Claude goes on working.',
-		stopYou: 'The turn ended at your answer, so no Stop hook runs.'
+		stopYou: 'The turn ended at your answer, so no Stop hook runs.',
+		stopEsc:
+			'You interrupted the turn, so no Stop hook runs. Claude keeps the work done so far and waits for your next prompt.',
+		queuedTitle: 'Your queued message',
+		queued: 'Claude reads it as soon as the tool call finishes, in the same turn: '
 	}
 };
 
@@ -205,7 +211,8 @@ const de: Text = {
 		ran: 'läuft',
 		approved: 'von dir freigegeben',
 		denied: 'abgelehnt',
-		refused: 'von dir abgelehnt'
+		refused: 'von dir abgelehnt',
+		canceled: 'du hast Esc gedrückt'
 	},
 	answer: {
 		yes: 'Yes',
@@ -231,6 +238,7 @@ const de: Text = {
 		approved: 'Claude Code fragt, du antwortest {answer}, und er läuft. ',
 		denied: 'Er läuft nicht. ',
 		refused: 'Claude Code fragt, du antwortest {answer}: Er läuft nicht. ',
+		canceled: 'Er startet, und du drückst Esc: Claude Code bricht ihn ab. ',
 		sessionApproved:
 			'Er läuft ohne Abfrage: Du hast diese Datei vorhin für den Rest der Sitzung freigegeben. ',
 		ends: 'Claude beendet den Zug hier.',
@@ -249,7 +257,11 @@ const de: Text = {
 		stopHooks: '{n} Stop-Hook(s) laufen und lassen ihn enden.',
 		stopNoHooks: 'Es ist kein Stop-Hook eingerichtet.',
 		stopBlocked: 'Ein Stop-Hook blockiert: Claude arbeitet weiter.',
-		stopYou: 'Der Zug endete bei deiner Antwort, also läuft kein Stop-Hook.'
+		stopYou: 'Der Zug endete bei deiner Antwort, also läuft kein Stop-Hook.',
+		stopEsc:
+			'Du hast den Zug unterbrochen, also läuft kein Stop-Hook. Claude behält, was schon erledigt ist, und wartet auf deinen nächsten Prompt.',
+		queuedTitle: 'Deine eingereihte Nachricht',
+		queued: 'Claude liest sie, sobald der Tool-Aufruf fertig ist, im selben Zug: '
 	}
 };
 

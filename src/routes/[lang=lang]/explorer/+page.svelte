@@ -92,7 +92,15 @@
 		(setup.hookResults[cmd] = { ...(setup.hookResults[cmd] ?? {}), exit });
 
 	const go = (i: number) => (index = Math.max(0, Math.min(last, i)));
-	const kindMark = { start: '▶', prompt: '›', tool: '⏺', say: '●', compact: '⟳', stop: '■' };
+	const kindMark = {
+		start: '▶',
+		prompt: '›',
+		tool: '⏺',
+		say: '●',
+		queued: '›',
+		compact: '⟳',
+		stop: '■'
+	};
 </script>
 
 <PageMeta

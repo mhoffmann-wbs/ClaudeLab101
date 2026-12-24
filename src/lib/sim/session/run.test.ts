@@ -499,3 +499,60 @@ describe('hooks whose answer changes, and feedback (hooks#posttooluse-decision-c
 		]);
 	});
 });
+
+describe('stepping in while Claude works (interactive-mode#queue-messages-while-claude-works)', () => {
+	const fix = turn('fix', [
+		tool('test1', bash('npm test'), 800),
+		tool('read', { tool: 'Read', path: 'src/booking.ts' }, 900),
+		tool('edit', { tool: 'Edit', path: 'src/booking.ts' }, 60, {
+			writes: { [`${ROOT}/src/booking.ts`]: 'fixed' }
+		}),
+		tool('test2', bash('npm test'), 300),
+		say('done')
+	]);
+	const stopHook = hooks(
+		`{ "Stop": [{ "hooks": [{ "type": "command", "command": "node stop.ts" }] }] }`
+	);
+	const withStop = (s: Setup) => (s.settings.project = project(stopHook));
+	const interjected = (interject: Parameters<typeof runSession>[1]['interject']) =>
+		runSession(script([fix]), {
+			setup: setup(withStop),
+			model: 'claude-opus-5-5',
+			interject
+		});
+
+	it('Esc: the running call is canceled, the work before it stays, the turn ends without Stop hooks', () => {
+		const { events } = interjected({ at: 'edit', kind: 'esc' });
+		expect(tools(events)).toEqual([
+			['test1', 'ran'],
+			['read', 'ran'],
+			['edit', 'canceled']
+		]);
+		expect(ev(events, 'tool', 'edit')).toMatchObject({ endsTurn: true });
+		expect(ev(events, 'stop')).toMatchObject({ by: 'you' });
+		expect(ev(events, 'stop').hooks).toBeUndefined();
+		const conv = toConversation(script([fix]), { events } as never, {});
+		expect(conv.turns[0].changes).toEqual([]);
+	});
+
+	it('a queued message: the call finishes, Claude reads the message in the same turn and goes on from it', () => {
+		const { events } = interjected({
+			at: 'read',
+			kind: 'queue',
+			tokens: 20,
+			steps: [tool('edit2', { tool: 'Edit', path: 'src/booking.ts' }, 60), say('done2')]
+		});
+		expect(tools(events)).toEqual([
+			['test1', 'ran'],
+			['read', 'ran'],
+			['edit2', 'ran']
+		]);
+		const kinds = events.map((e) => e.kind);
+		expect(kinds.indexOf('queued')).toBe(kinds.lastIndexOf('tool') - 1);
+		expect(ev(events, 'queued')).toMatchObject({ after: 'read', tokens: 20, turn: 0 });
+		expect(ev(events, 'queued').items.at(-1)).toMatchObject({ part: 'prompt', tokens: 20 });
+		// The turn ends as Claude's: Stop hooks run.
+		expect(ev(events, 'stop')).toMatchObject({ by: 'claude' });
+		expect(ev(events, 'stop').hooks?.selection.runs).toHaveLength(1);
+	});
+});

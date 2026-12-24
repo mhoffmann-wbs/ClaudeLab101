@@ -262,7 +262,7 @@ answers, instruction files loading, the context filling up and compacting). Chan
       the step the preset changes. Not yet: modules linking the Explorer, a rewind view over
       `toConversation`
 
-### Phase 6 – Chapters 0–1, 5–8
+### Phase 6 – Chapters 0–1, 5–8 ✅ (2026-12-24)
 
 One module per item, as in Phase 3: one example, a `<TerminalTask>` (with its `lab/<slug>.json` where it needs
 settings), claims pinned in `<slug>.test.ts`. Order: chapter 8 (sim/hooks exists), 5, 7, 6, 0, 1. Modules
@@ -514,11 +514,14 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       the name, base, `.worktreeinclude`, a command of your own and the exit state are editable. The
       terminal task writes `.worktreeinclude` with `.env`, starts in the worktree and has Claude try
       an edit in the main checkout
-- One mission per new chapter (9–11), as in Phase 7: a new check kind where the chapter needs one
-  (MCP rule names, `.mcp.json`), pinned in `missions.test.ts`.
-- Polish: `.content :global(p)` (1.05rem) outranks a Lesson's `.note`, so notes render at body size in
-  several Lessons (`grep -l '^\t\.note {' src/lib/modules/*/*/Lesson.svelte`); `skills/output-styles`
-  scopes it as `.lesson .note`. Fix the rest the same way, or in one shared rule.
+- [ ] Missions for chapters 9–11, as in Phase 7: a new check kind where the chapter needs one
+      (MCP rule names, `.mcp.json`), pinned in `missions.test.ts`
+- [ ] Polish: `.content :global(p)` (1.05rem) outranks a Lesson's `.note`, so notes render at body size in
+      several Lessons (`grep -l '^\t\.note {' src/lib/modules/*/*/Lesson.svelte`); `skills/output-styles`
+      scopes it as `.lesson .note`. Fix the rest the same way, or in one shared rule
+- [ ] Chapter art: replace the placeholder `ui/ChapterArt.svelte` (one terminal picture per chapter colour)
+- [ ] a11y and screenshots over all pages: EN/DE, light/dark, `W=500`, axe at zero
+- [ ] Deploy: a GitHub remote (none yet), CI green on `main`, GitHub Pages live
 
 ## Additional examples (backlog)
 

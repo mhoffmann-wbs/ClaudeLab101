@@ -350,7 +350,16 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       `sim/models` (aliases now Opus/Sonnet 5.6, model priority, account defaults, windows, effort,
       thinking; 16 tests) replaces sim/context's model table and sim/agents' aliases (subagent
       `sonnet` is now Sonnet 5.6). The 5.6 models need v2.1.354, newer than CC_VERSION
-- [ ] `claude/tokens` (20): tokens, the context window, what each part costs (sim/context)
+- [x] `claude/tokens` (20): tokens, the context window, what each part costs (sim/context)
+      Done as: tokens and the prompt cache (the window itself is `memory/context`): two sleeper
+      prompts as eight requests (one per tool round) on Opus 5.6, your account (1h or 5m cache) and
+      what you do between the prompts (nothing, a 15-minute break, `/model sonnet`, `/effort high`,
+      `/compact`), `DISABLE_PROMPT_CACHING`: per request what is sent, read, written, output and its
+      list price. New `sim/cache` (prefix match per model and effort key, TTL order, misses, the
+      compaction rebuild, API list prices incl. the docs' `/usage` example; 11 tests). Assumed: every
+      new input token is a cache write (Claude Code marks the end of each request); output size
+      doesn't change with effort. Terminal task: `/usage`'s `Prompt cache (main)` line, then a
+      session-only switch to Sonnet
 - [ ] `claude/tool-loop` (30): the agentic loop, tool calls and results (sim/session); links the Explorer
 - [ ] `prompting/specific` (10): say what, where and how you'll know it worked; point at files with `@`
 - [ ] `prompting/plan-first` (20): ask for a plan, iterate, course-correct with Esc
@@ -394,6 +403,9 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
 - `claude/models`: `ANTHROPIC_DEFAULT_MODEL` and what `/model` saves for later sessions; a resumed
   session keeping its model; the effort order with `CLAUDE_CODE_EFFORT_LEVEL` and `/effort`;
   `ultrathink` for one turn; fallback models.
+- `claude/tokens`: `promptCacheTtl` / `CLAUDE_CODE_PROMPT_CACHE_TTL` on an API key (sim/cache `mainTtl`
+  exists); `/rewind` reading an earlier cache entry; a subagent with its own 5m cache; fast mode;
+  Haiku 5.5 crossing 100K; an older model where `/effort` misses.
 - `skills/commands`: stacking skills (`/skill-a /skill-b args`, up to six, stopping at a forked
   skill) once sim/skills exists; `/btw` as a side question that stays out of the context; `/model`
   sent mid-turn.

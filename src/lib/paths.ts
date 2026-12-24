@@ -20,6 +20,10 @@ export function missionsHref(lang: Lang): string {
 	return resolve('/[lang=lang]/missions', { lang }) + '/';
 }
 
+export function missionHref(lang: Lang, id: string): string {
+	return resolve('/[lang=lang]/missions/[id]', { lang, id }) + '/';
+}
+
 /** The Config Lab, optionally opened on a preset (lib/lab/presets.ts; read in the browser). */
 export function labHref(lang: Lang, preset?: string): string {
 	const href = resolve('/[lang=lang]/lab', { lang }) + '/';
@@ -37,9 +41,10 @@ export function explorerHref(lang: Lang, preset?: string): string {
  */
 export function switchLangHref(
 	route: string | null,
-	params: { chapter?: string; module?: string },
+	params: { chapter?: string; module?: string; id?: string },
 	lang: Lang
 ): string {
+	if (route === '/[lang=lang]/missions/[id]' && params.id) return missionHref(lang, params.id);
 	if (route === '/[lang=lang]/missions') return missionsHref(lang);
 	if (route === '/[lang=lang]/lab') return labHref(lang);
 	if (route === '/[lang=lang]/explorer') return explorerHref(lang);

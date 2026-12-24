@@ -10,8 +10,7 @@ ClaudeLab101 is an interactive, bilingual (EN/DE) web app that teaches Claude Co
 "run it yourself" has two forms: **pure-TS simulators** of Claude Code's deterministic mechanics (`src/lib/sim/`),
 and **terminal tasks** (`<TerminalTask>`) you do in a real Claude Code session in the Night Train starter repo.
 Next to the modules come the Config Lab (`lib/lab/`: a setup, scenarios and presets run through the simulators), the
-Session Explorer and missions (placeholders until their phase). The
-app is deployed as a static site to GitHub Pages.
+Session Explorer and the missions (`lib/missions/`). The app is deployed as a static site to GitHub Pages.
 
 - `PLAN.md` holds the agreed decisions, the target architecture, the chapter list and the phased roadmap. **Check
   it for the current phase before starting work, and tick off items when they're done.** For any shared piece
@@ -100,6 +99,12 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build; on `main` 
   `scenarios.ts`, `presets.ts` (each pinned in `lab.test.ts`), `why.ts` (reason code → step), `FileEditor.svelte`
   (CodeMirror from `lib/editor/`, loaded on mount), `WhyPanel.svelte`. A module opens it with `lab` in `meta.ts`
   (`labHref(lang, preset)` → `?preset=`, read on mount since the page is prerendered).
+- **Missions** (`lib/missions/`, one file per chapter): a story, a start setup, goals as `Check`s over the
+  simulators (`check.ts`: a call's decision through `runScenario`, optionally its reason or the rule's level;
+  instructions in context through `loadMemory`), checked live as you edit in the lab's `FileEditor`, hints and the
+  solution as whole files. `missions.test.ts` plays each one (the start misses a goal, the solution reaches all)
+  and pins its hints and success text. Pages: `missions/`, `missions/[id]/` (`missionHref`); chapter pages list
+  their missions; `progress.svelte.ts` stores completed missions in localStorage.
 - **Theme**: CSS tokens in `src/app.css` (light/dark). Never use raw hex in components. Decisions are coloured
   `--good` (runs), `--series-2` (asks), `--critical` (refused).
 

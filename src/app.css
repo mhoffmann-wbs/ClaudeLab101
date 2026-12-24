@@ -171,8 +171,8 @@ button {
 	hyphens: auto;
 }
 
-:lang(de) :is(code, pre, kbd) {
-	/* Identifiers such as ordered_on must not be split. */
+:lang(de) :is(code, pre, kbd, .cm-content) {
+	/* Identifiers and file text (the editor) must not be split. */
 	hyphens: manual;
 }
 

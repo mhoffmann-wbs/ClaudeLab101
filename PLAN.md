@@ -392,6 +392,31 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
 
 ### Phase 7 – Missions
 
+A mission is a Night Train job you solve by editing a setup's files in the Config Lab's file editor.
+Its goals are checks over the simulators (a call's decision through `runScenario`, optionally with the
+reason or the settings level of the rule that decides; what `loadMemory` puts in context at launch or
+after a touch), evaluated live as you type, each with what happens now. One file per chapter, as in
+PandasLab; `missions.test.ts` plays each mission: its start misses at least one goal, its solution
+reaches all of them.
+
+- [x] Engine and pages: `lib/missions/` (types, checks, progress in localStorage), `missions/` and
+      `missions/[id]/` (story, goals with their current outcome, the lab's `FileEditor`, hints, the
+      solution per file, restart), `missionHref`, chapter pages list their missions. First missions:
+      permissions (the team's rule set in the shared project file), memory (seat-map notes as a
+      path-scoped rule), hooks (a freeze hook with a matcher and `if`)
+      Done as: `permissions-team-rules` (seven goals, three need a rule in `.claude/settings.json`, two
+      guards that `Bash(*)` or acceptEdits break), `memory-seat-map-rule` (a **Seat maps** section moved
+      from CLAUDE.md into an empty `.claude/rules/seatmap.md` with `paths`; launch, three touches,
+      `src/fares.ts`, the Commands section), `hooks-timetable-freeze` (a `*` freeze hook that blocks
+      reads and tests too, split into `Edit|Write` and a Bash group with `if`; the goals ask for
+      `hookDeny`, so a deny rule doesn't count). The freeze hook is the app's own (not in the
+      starter); hookResults say it always exits 2. Progress stores completed missions only, since
+      goals are live. `ui/Placeholder` removed. German editor text no longer hyphenates
+- [ ] Missions for chapters 0 and 5 (settings the simulators read: model and effort, plan mode as
+      `defaultMode`)
+- [ ] Missions for chapters 6 and 7: the editor gains a skill's `SKILL.md` and an agent file
+- [ ] Missions for chapters 1–2, or a note why they have none
+
 ### Phase 8 – Chapters 9–11, chapter art, polish, a11y, deploy
 
 - Polish: `.content :global(p)` (1.05rem) outranks a Lesson's `.note`, so notes render at body size in

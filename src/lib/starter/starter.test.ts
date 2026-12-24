@@ -72,6 +72,35 @@ describe('starter/sleeper', () => {
 		expect(hook('no-push.ts', bash('git status')).exit).toBe(0);
 	});
 
+	it('its timetable MCP server answers initialize, tools/list and tools/call over stdio', () => {
+		const lines = [
+			{ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25' } },
+			{ jsonrpc: '2.0', method: 'notifications/initialized' },
+			{ jsonrpc: '2.0', id: 2, method: 'tools/list' },
+			{
+				jsonrpc: '2.0',
+				id: 3,
+				method: 'tools/call',
+				params: { name: 'departures', arguments: { city: 'Zurich' } }
+			}
+		];
+		const out = execFileSync(process.execPath, ['tools/timetable-mcp.ts'], {
+			cwd: repo,
+			input: lines.map((l) => JSON.stringify(l)).join('\n') + '\n',
+			encoding: 'utf8'
+		})
+			.trim()
+			.split('\n')
+			.map((l) => JSON.parse(l));
+		expect(out.map((m) => m.id)).toEqual([1, 2, 3]); // no answer to the notification
+		expect(out[0].result.protocolVersion).toBe('2025-11-25');
+		expect(out[1].result.tools.map((t: { name: string }) => t.name)).toEqual([
+			'departures',
+			'route'
+		]);
+		expect(out[2].result.content[0].text).toBe('NT432 Zurich 21:40 → Rome 09:15 (+1)');
+	});
+
 	it('runs its migrations', () => {
 		const tmp = mkdtempSync(join(tmpdir(), 'sleeper-db-'));
 		try {

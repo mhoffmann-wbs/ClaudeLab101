@@ -443,6 +443,29 @@ reaches all of them.
 
 ### Phase 8 – Chapters 9–11, chapter art, polish, a11y, deploy
 
+Modules as in Phase 6 (one example, a `<TerminalTask>`, claims pinned in `<slug>.test.ts`); new
+simulators designed from the docs in the main session first. Order: 9, 10, 11.
+
+- [x] `mcp/servers` (10): local / project / user scope, same name → the highest scope's whole entry,
+      `.mcp.json` approvals (asks, `enabledMcpjsonServers` / `enableAllProjectMcpServers` ignored from the
+      project and local files until you trust the folder, `disabledMcpjsonServers` from any file,
+      `claude -p` loads without asking), `${VAR}` / `${VAR:-default}` expansion and credential variables
+      Done as: new `sim/mcp/servers.ts` (`loadServers`, 15 tests pinned to mcp#… and settings-reference);
+      the team's `.mcp.json` (timetable + a remote tickets server with `${TICKETS_TOKEN}`) and a project
+      file approving timetable, against trust, `claude`/`claude -p`, the token and your local tickets
+      entry. The starter gains `tools/timetable-mcp.ts`, a zero-dependency stdio MCP server
+      (`departures`, `route`), tested over stdio in starter.test.ts; the terminal task adds it with
+      `claude mcp add --scope project` and approves it at startup
+- [ ] `mcp/permissions` (20): `mcp__server__tool` in allow/ask/deny rules (server-wide, `mcp__*` only in
+      deny/ask, parameter rules), what a subagent's `tools` takes of a server (sim/permissions and
+      sim/agents already cover it)
+- [ ] `plugins/install` (10): a plugin's parts, namespaced skills (`/plugin:skill`), `enabledPlugins`,
+      marketplaces (`extraKnownMarketplaces`)
+- [ ] `plugins/team-setup` (20): what goes into the repo (`.claude/settings.json`, `.mcp.json`, agents,
+      skills, `CLAUDE.md`) and what stays yours (local files, `~/.claude.json`)
+- [ ] `automation/headless` (10): `claude -p`, output formats, permissions without prompts
+      (`--allowedTools`, `dontAsk`), project servers loading without asking
+- [ ] `automation/github-actions` (20) and `automation/worktrees` (30)
 - One mission per new chapter (9–11), as in Phase 7: a new check kind where the chapter needs one
   (MCP rule names, `.mcp.json`), pinned in `missions.test.ts`.
 - Polish: `.content :global(p)` (1.05rem) outranks a Lesson's `.note`, so notes render at body size in

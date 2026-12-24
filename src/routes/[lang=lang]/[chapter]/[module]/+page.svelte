@@ -112,7 +112,9 @@
 		margin: 0.25rem 0 1rem;
 		font-size: clamp(1.6rem, 3.5vw, 2.2rem);
 	}
-	.content :global(p) {
+	/* Markdown paragraphs. `:where` keeps this at element specificity, so a class a component puts
+	   on its own paragraphs (a Lesson's `.note`, TerminalTask's `.setup`) sets their size. */
+	:where(.content) :global(p) {
 		font-size: 1.05rem;
 	}
 	.content :global(h2) {

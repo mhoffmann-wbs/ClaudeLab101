@@ -528,9 +528,14 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       (sim/plugins on a `Machine`: known marketplaces, installs, teammate or you) and `headless` (the
       script's `claude` line through sim/headless). The editor's third group is now "Other files",
       with JSON and plain-text files by extension
-- [ ] Polish: `.content :global(p)` (1.05rem) outranks a Lesson's `.note`, so notes render at body size in
-      several Lessons (`grep -l '^\t\.note {' src/lib/modules/*/*/Lesson.svelte`); `skills/output-styles`
-      scopes it as `.lesson .note`. Fix the rest the same way, or in one shared rule
+- [x] Polish: `.content :global(p)` (1.05rem) outranks a Lesson's `.note`, so notes render at body size in
+      several Lessons
+      Done as: one shared rule, `:where(.content) :global(p)` in the module page, so markdown paragraphs
+      keep 1.05rem and any class a component puts on its paragraphs sets their size. Measured before
+      and after: 11 Lessons had paragraph sizes overridden (`.note`, `.head`, `.text`, `.warn`, `.meta`,
+      card paragraphs), now as written; markdown paragraphs unchanged at 16.8px. The older
+      `font-size: … !important` workarounds in Lessons and TerminalTask are now redundant but harmless
+      and stay
 - [ ] Chapter art: replace the placeholder `ui/ChapterArt.svelte` (one terminal picture per chapter colour)
 - [ ] a11y and screenshots over all pages: EN/DE, light/dark, `W=500`, axe at zero
 - [ ] Deploy: a GitHub remote (none yet), CI green on `main`, GitHub Pages live

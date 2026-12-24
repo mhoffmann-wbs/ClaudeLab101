@@ -390,7 +390,7 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       on a copy. Esc is covered by claude/tool-loop and named in the text. The starter gained
       `lab/plan-first.json`
 
-### Phase 7 – Missions
+### Phase 7 – Missions ✅ (2026-12-24)
 
 A mission is a Night Train job you solve by editing a setup's files in the Config Lab's file editor.
 Its goals are checks over the simulators (a call's decision through `runScenario`, optionally with the
@@ -433,10 +433,18 @@ reaches all of them.
       (sim/skills: who invokes, `refused`, rendered with your rules, `injects`) and `agent`
       (sim/agents: registry from `.claude/agents/`, tool pool, model). The docs don't say whether
       `$ARGUMENTS` is substituted inside a `!` command (sim/skills: no), so no mission relies on it
-- [ ] Missions for chapters 1–2, or a note why they have none
+- [x] Missions for chapters 1–2, or a note why they have none
+      Done as: `prompting-mentions-back` (`@` gives only paths: CLAUDE_CODE_DISABLE_FILE_MENTIONS=1
+      in your user file; a teammate's `"0"` in the project's `env` never counts; `@.env` stays a path
+      through the Read deny) and `first-session-tidy-answers` (a local file of saved answers with
+      `Bash(git *)` and `Bash(rm *)`, narrowed to `git commit *` and `rm data/sleeper.db`; the
+      project's ask rule already holds `db:migrate`). Check kind `mention` (sim/mentions on the
+      starter's files). Every chapter 0–8 now has one mission; chapters 9–11 get theirs in Phase 8
 
 ### Phase 8 – Chapters 9–11, chapter art, polish, a11y, deploy
 
+- One mission per new chapter (9–11), as in Phase 7: a new check kind where the chapter needs one
+  (MCP rule names, `.mcp.json`), pinned in `missions.test.ts`.
 - Polish: `.content :global(p)` (1.05rem) outranks a Lesson's `.note`, so notes render at body size in
   several Lessons (`grep -l '^\t\.note {' src/lib/modules/*/*/Lesson.svelte`); `skills/output-styles`
   scopes it as `.lesson .note`. Fix the rest the same way, or in one shared rule.

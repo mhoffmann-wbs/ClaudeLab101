@@ -82,6 +82,17 @@ export default {
 	'missions.skillAborted.commandFailed': 'er bricht ab: {command} ist fehlgeschlagen.',
 	'missions.agentMissing': 'keine Datei in .claude/agents/ definiert {name}.',
 	'missions.agent': '{name} bekommt {tools}; er läuft auf {model}.',
+	'missions.mention.file': 'der Inhalt der Datei kommt mit deiner Nachricht.',
+	'missions.mention.directory': 'die Liste des Ordners kommt mit deiner Nachricht.',
+	'missions.mention.missing': 'dort ist nichts, also bleibt der Text, wie du ihn getippt hast.',
+	'missions.mention.pathOnly.disabled':
+		'nur der Pfad: CLAUDE_CODE_DISABLE_FILE_MENTIONS ist 1 in {file}.',
+	'missions.mention.pathOnly.denied': 'nur der Pfad: Eine Read-Deny-Regel passt auf die Datei.',
+	'missions.mention.pathOnly.binary':
+		'nur der Pfad: Das Read-Tool kann diesen Dateityp nicht lesen.',
+	'missions.mention.pathOnly.tooBig': 'nur der Pfad: Die Datei ist größer als 256 KB.',
+	'missions.mention.pathOnly.overTokens':
+		'nur der Pfad: Die Datei überschreitet das Token-Limit des Read-Tools.',
 	'missions.files': 'Deine Dateien',
 	'missions.success': 'Mission geschafft!',
 	'missions.next': 'Nächste Mission: {title}',

@@ -29,6 +29,13 @@ import { injectedCheck } from '#lib/sim/skills/check.ts';
 import { listingEntry, parseSkill, type ListingEntry } from '#lib/sim/skills/define.ts';
 import { render, whoInvokes, type Rendered, type Who } from '#lib/sim/skills/invoke.ts';
 import { permissionRules, sessionEnv } from '#lib/sim/settings/resolve.ts';
+import {
+	mentionsDisabled,
+	resolveMention,
+	type DisabledBy,
+	type Mention
+} from '#lib/sim/mentions/mentions.ts';
+import { starterVfs } from '#lib/starter/files.ts';
 import type { Check, Goal, Mission } from './types.ts';
 
 /** The main session's model when a check doesn't name one: Opus 5.6, the subscription default. */
@@ -56,6 +63,7 @@ export type GoalState =
 			rendered?: Rendered;
 			listing?: ListingEntry;
 	  }
+	| { kind: 'mention'; ok: boolean; mention: Mention; disabled: DisabledBy }
 	/** `def`: undefined when no file defines the agent (`skipped` says why a file didn't count). */
 	| {
 			kind: 'agent';
@@ -190,6 +198,20 @@ export function checkGoal(setup: Setup, check: Check): GoalState {
 			rendered,
 			listing: listingEntry(def)
 		};
+	}
+	if (check.kind === 'mention') {
+		const resolved = resolveSettings(setup.settings, { trusted: setup.trusted });
+		const disabled = mentionsDisabled(setup.settings);
+		const mention = resolveMention(check.target, {
+			cwd: setup.cwd,
+			files: new Map([...starterVfs(setup.cwd), ...Object.entries(setup.memory)]),
+			rules: permissionRules(resolved),
+			mode: startingMode(resolved, setup.mode).mode,
+			env: sessionEnv(resolved, { cwd: setup.cwd, home: setup.home }),
+			disabled: disabled.disabled
+		});
+		const ok = mention.kind === check.is && (!check.reason || mention.reason === check.reason);
+		return { kind: 'mention', ok, mention, disabled };
 	}
 	if (check.kind === 'agent') {
 		const registry = agentsOf(setup);

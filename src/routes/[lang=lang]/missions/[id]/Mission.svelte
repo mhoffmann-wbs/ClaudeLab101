@@ -94,6 +94,15 @@
 					: t(lang, 'missions.skillRunsPlain')
 			);
 		}
+		if (s.kind === 'mention') {
+			const m = s.mention;
+			if (m.kind !== 'pathOnly') return t(lang, `missions.mention.${m.kind}`);
+			const from = s.disabled.from;
+			return t(lang, `missions.mention.pathOnly.${m.reason ?? 'disabled'}`, {
+				// Missions set no shell variable, so a settings file decides.
+				file: from && from !== 'shell' ? levelFile[from] : ''
+			});
+		}
 		if (s.kind === 'agent') {
 			const name = g.check.kind === 'agent' ? g.check.name : '';
 			if (!s.def || !s.pool) return t(lang, 'missions.agentMissing', { name });

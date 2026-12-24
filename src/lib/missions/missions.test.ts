@@ -4,8 +4,12 @@
 import { describe, expect, it } from 'vitest';
 import { labFiles, writeFile, type FileKey } from '#lib/lab/files.ts';
 import { runScenario } from '#lib/lab/run.ts';
-import { ROOT, type Setup } from '#lib/lab/setup.ts';
+import { HOME, ROOT, type Setup } from '#lib/lab/setup.ts';
+
+const ENV = { cwd: ROOT, home: HOME };
 import { chapters } from '#lib/modules/chapters.ts';
+import { decide } from '#lib/sim/permissions/decide.ts';
+import { promptFor } from '#lib/sim/permissions/prompt.ts';
 import { starterVfs } from '#lib/starter/files.ts';
 import { sessionModel } from '#lib/sim/models/models.ts';
 import { resolveSettings } from '#lib/sim/settings/resolve.ts';
@@ -287,5 +291,63 @@ describe('subagents-read-only-reviewer', () => {
 		const s = checkGoals(solvedSetup(m), m.goals).bash;
 		expect(s.kind === 'agent' && s.pool?.tools).toContain('Bash');
 		expect(starterVfs(ROOT).get(REVIEWER)).toMatch(/^permissionMode: plan$/m);
+	});
+});
+
+describe('prompting-mentions-back', () => {
+	const m = getMission('prompting-mentions-back')!;
+
+	it('starts with every mention a bare path; the project "0" is ignored', () => {
+		expect(met(m.start(), m)).toEqual([]);
+		const file = checkGoals(m.start(), m.goals).file;
+		expect(file.kind === 'mention' && file.mention.reason).toBe('disabled');
+		expect(file.kind === 'mention' && file.disabled).toEqual({
+			disabled: true,
+			from: 'user',
+			ignored: ['project']
+		});
+	});
+
+	it('"0" in the user file works too (hint 2)', () => {
+		const s = m.start();
+		s.settings.user = s.settings.user!.replace('"1"', '"0"');
+		expect(met(s, m)).toEqual(m.goals.map((g) => g.id));
+	});
+
+	it('success: @.env stays a path even with the variable gone and no other change', () => {
+		const env = checkGoals(solvedSetup(m), m.goals).env;
+		expect(env.kind === 'mention' && env.mention).toMatchObject({
+			kind: 'pathOnly',
+			reason: 'denied'
+		});
+	});
+});
+
+describe('first-session-tidy-answers', () => {
+	const m = getMission('first-session-tidy-answers')!;
+
+	it('starts letting the push and every rm through', () => {
+		expect(met(m.start(), m)).toEqual(['commit', 'status', 'rmDb', 'migrate']);
+	});
+
+	it('the project ask rule beats the local npm run allow (hint 3)', () => {
+		const r = runScenario(m.start(), { tool: 'Bash', command: 'npm run db:migrate' });
+		expect([r.decision, r.reason, r.rule?.source]).toEqual(['ask', 'askRule', 'project']);
+	});
+
+	it('a deny rule for the push misses the goal (it refuses instead of asking)', () => {
+		const s = variant(m, 'settings:local', (t) =>
+			t.replace('"allow": [', '"deny": ["Bash(git push *)"],\n    "allow": [')
+		);
+		expect(met(s, m)).not.toContain('push');
+	});
+
+	it('success: the saved rule can be wider than the command (the docs’ npm test example)', () => {
+		const call = { tool: 'Bash' as const, command: 'npm test' };
+		const p = promptFor(call, decide(call, [], 'default', ENV), {
+			mode: 'default',
+			autoAvailable: false
+		});
+		expect(p?.saves).toEqual(['Bash(npm test *)']);
 	});
 });

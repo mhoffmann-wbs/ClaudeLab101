@@ -80,6 +80,16 @@ export default {
 	'missions.skillAborted.commandFailed': 'it aborts: {command} failed.',
 	'missions.agentMissing': 'no file in .claude/agents/ defines {name}.',
 	'missions.agent': '{name} gets {tools}; it runs on {model}.',
+	'missions.mention.file': 'the file’s contents come with your message.',
+	'missions.mention.directory': 'the folder’s listing comes with your message.',
+	'missions.mention.missing': 'nothing is there, so the text stays as you typed it.',
+	'missions.mention.pathOnly.disabled':
+		'only the path: CLAUDE_CODE_DISABLE_FILE_MENTIONS is 1 in {file}.',
+	'missions.mention.pathOnly.denied': 'only the path: a Read deny rule matches the file.',
+	'missions.mention.pathOnly.binary': 'only the path: the Read tool can’t read this file type.',
+	'missions.mention.pathOnly.tooBig': 'only the path: the file is over 256 KB.',
+	'missions.mention.pathOnly.overTokens':
+		'only the path: the file is over the Read tool’s token limit.',
 	'missions.files': 'Your files',
 	'missions.success': 'Mission complete!',
 	'missions.next': 'Next mission: {title}',

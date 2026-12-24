@@ -8,6 +8,7 @@ import type { Localized } from '#lib/i18n/langs.ts';
 import type { FileKey } from '#lib/lab/files.ts';
 import type { Setup } from '#lib/lab/setup.ts';
 import type { HookedReason } from '#lib/sim/hooks/run.ts';
+import type { MentionKind, PathOnlyReason } from '#lib/sim/mentions/mentions.ts';
 import type { Account, Effort } from '#lib/sim/models/models.ts';
 import type { Decision, Mode, Source, ToolCall } from '#lib/sim/permissions/types.ts';
 import type { Json } from '#lib/sim/settings/resolve.ts';
@@ -64,6 +65,11 @@ export type Check =
 			refused?: boolean;
 			injects?: string;
 	  }
+	/**
+	 * What `@target` in your prompt brings in (sim/mentions), on the starter repo's files: the file's
+	 * contents, a listing, or only the path (with `reason`, why).
+	 */
+	| { kind: 'mention'; target: string; is: MentionKind; reason?: PathOnlyReason }
 	/**
 	 * A subagent by name, from the setup's `.claude/agents/` files (sim/agents): it must load,
 	 * have (`has`) or lack (`lacks`) these tools, and run on `model` under a main session on `parent`.

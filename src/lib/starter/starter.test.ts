@@ -120,7 +120,9 @@ describe('starter/sleeper', () => {
 
 	it('has the lab settings every terminal task starts with', () => {
 		const labs = contentFiles(modules).flatMap((f) =>
-			[...readFileSync(f, 'utf8').matchAll(/--settings (lab\/[\w-]+\.json)/g)].map((m) => m[1])
+			[...readFileSync(f, 'utf8').matchAll(/--(?:settings|mcp-config) (lab\/[\w-]+\.json)/g)].map(
+				(m) => m[1]
+			)
 		);
 		expect(labs.length).toBeGreaterThan(0);
 		for (const lab of labs) {

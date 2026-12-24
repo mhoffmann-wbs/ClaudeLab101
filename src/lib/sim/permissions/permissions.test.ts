@@ -547,6 +547,20 @@ describe('MCP rules (P#mcp, P#match-a-parameter-on-an-mcp-tool, P#tool-name-wild
 			expect(run(get, { deny: [rule] }).decision, rule).toBe('deny');
 		}
 	});
+
+	it('requiresUserInteraction: asks over allow rules and in acceptEdits and bypassPermissions; dontAsk denies (mcp#require-approval-for-a-specific-tool)', () => {
+		const grant: ToolCall = { tool: 'mcp__acl__grant_access', requiresUserInteraction: true };
+		const allow = { allow: ['mcp__acl__grant_access'] };
+		for (const mode of ['default', 'acceptEdits', 'plan', 'bypassPermissions'] as const)
+			expect(run(grant, allow, mode), mode).toMatchObject({
+				decision: 'ask',
+				reason: 'mcpInteraction'
+			});
+		expect(run(grant, allow, 'dontAsk').reason).toBe('mcpInteractionDontAsk');
+		// A deny rule still refuses it; the server's other tools keep their normal behaviour.
+		expect(run(grant, { deny: ['mcp__acl'] }).decision).toBe('deny');
+		expect(run(mcp('mcp__acl__list'), { allow: ['mcp__acl'] }).decision).toBe('allow');
+	});
 });
 
 describe('Agent and AskUserQuestion (P#agent-subagents, M#actions-no-mode-auto-approves)', () => {

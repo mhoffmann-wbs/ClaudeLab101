@@ -148,6 +148,10 @@ export default {
 		'AskUserQuestion braucht deine Antwort, also überspringt kein Modus und keine Allow-Regel die Frage.',
 	'perm.reason.userInteractionDontAsk':
 		'AskUserQuestion braucht deine Antwort. Im Modus dontAsk antwortet niemand, also wird es abgelehnt.',
+	'perm.reason.mcpInteraction':
+		'Der MCP-Server markiert dieses Tool als freigabepflichtig durch einen Menschen, also fragt es bei jedem Aufruf: Kein Modus und keine Allow-Regel überspringt das.',
+	'perm.reason.mcpInteractionDontAsk':
+		'Der MCP-Server markiert dieses Tool als freigabepflichtig durch einen Menschen. Im Modus dontAsk antwortet niemand, also wird es abgelehnt.',
 	'perm.reason.outsideBlocked':
 		'{path} liegt außerhalb der Arbeitsverzeichnisse, und eine Block-Einstellung lässt die Datei-Tools das ablehnen.',
 	'perm.reason.redirectTarget':

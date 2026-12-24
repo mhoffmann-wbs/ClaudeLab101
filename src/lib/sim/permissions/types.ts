@@ -42,7 +42,12 @@ export type ToolCall =
 			input?: Record<string, unknown>;
 	  }
 	| { tool: 'WebFetch'; url: string; input?: Record<string, unknown> }
-	| { tool: string; input?: Record<string, unknown> };
+	| {
+			tool: string;
+			input?: Record<string, unknown>;
+			/** An MCP tool whose `tools/list` entry sets `_meta["anthropic/requiresUserInteraction"]`. */
+			requiresUserInteraction?: boolean;
+	  };
 
 /** Where the session runs. All paths absolute, POSIX. */
 export interface Env {
@@ -80,6 +85,8 @@ export type Reason =
 	| 'criticalPathDontAsk'
 	| 'userInteraction' // AskUserQuestion: never auto-approved
 	| 'userInteractionDontAsk'
+	| 'mcpInteraction' // an MCP tool marked requiresUserInteraction: prompts on every call
+	| 'mcpInteractionDontAsk'
 	| 'outsideBlocked' // a file tool outside the working directories while a block-outside key is on
 	| 'redirectTarget' // a redirect or tee target needs its own approval (an edit outside what's allowed)
 	| 'redirectDenied'; // a redirect or tee target matches an Edit (or Read) deny rule

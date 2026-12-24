@@ -143,6 +143,10 @@ export default {
 		'AskUserQuestion needs your answer, so no mode or allow rule skips it.',
 	'perm.reason.userInteractionDontAsk':
 		'AskUserQuestion needs your answer. In dontAsk mode there is nobody to answer, so it is refused.',
+	'perm.reason.mcpInteraction':
+		'The MCP server marks this tool as needing a person to approve it, so it asks on every call: no mode or allow rule skips it.',
+	'perm.reason.mcpInteractionDontAsk':
+		'The MCP server marks this tool as needing a person to approve it. In dontAsk mode nobody answers, so it is refused.',
 	'perm.reason.outsideBlocked':
 		'{path} is outside the working directories, and a block-outside setting makes the file tools refuse it.',
 	'perm.reason.redirectTarget':

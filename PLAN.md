@@ -456,9 +456,15 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       entry. The starter gains `tools/timetable-mcp.ts`, a zero-dependency stdio MCP server
       (`departures`, `route`), tested over stdio in starter.test.ts; the terminal task adds it with
       `claude mcp add --scope project` and approves it at startup
-- [ ] `mcp/permissions` (20): `mcp__server__tool` in allow/ask/deny rules (server-wide, `mcp__*` only in
-      deny/ask, parameter rules), what a subagent's `tools` takes of a server (sim/permissions and
-      sim/agents already cover it)
+- [x] `mcp/permissions` (20): `mcp__server__tool` in allow/ask/deny rules (server-wide, `mcp__*` only in
+      deny/ask, parameter rules)
+      Done as: the timetable and tickets tools against the project's rules (`mcp__timetable`,
+      `mcp__tickets__search`, a deny on `mcp__tickets__cancel(booking:GRP-*)`) in every mode; `refund` is
+      marked `requiresUserInteraction`, now in sim/permissions (`mcpInteraction` / `…DontAsk`: asks over
+      allow rules and in bypassPermissions, refused in dontAsk). Skipped rules (MCP allow with
+      parentheses, server-wide or pattern parameter rules) are listed. The starter gains
+      `lab/mcp.json` and `lab/mcp-permissions.json`; the terminal task runs with `--strict-mcp-config`;
+      starter.test.ts also checks `--mcp-config` files
 - [ ] `plugins/install` (10): a plugin's parts, namespaced skills (`/plugin:skill`), `enabledPlugins`,
       marketplaces (`extraKnownMarketplaces`)
 - [ ] `plugins/team-setup` (20): what goes into the repo (`.claude/settings.json`, `.mcp.json`, agents,
@@ -517,6 +523,12 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
 - `skills/commands`: stacking skills (`/skill-a /skill-b args`, up to six, stopping at a forked
   skill) once sim/skills exists; `/btw` as a side question that stays out of the context; `/model`
   sent mid-turn.
+
+- `mcp/servers`: a plugin server or claude.ai connector deduplicated by endpoint; `${ANTHROPIC_API_KEY}` in
+  a remote header reading as empty; `--strict-mcp-config`; the `/mcp` toggle (`disabledMcpServers`);
+  `enableAllProjectMcpServers: false` in a higher file.
+- `mcp/permissions`: a server named `my.server` (`mcp__my_server__*`); `reports__v2` against `reports`; a
+  parameter set to a list or object; a subagent's `tools: mcp__tickets__*`.
 
 ## Open questions
 

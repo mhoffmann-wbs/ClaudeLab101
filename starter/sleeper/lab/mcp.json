@@ -1,0 +1,5 @@
+{
+	"mcpServers": {
+		"timetable": { "command": "node", "args": ["tools/timetable-mcp.ts"] }
+	}
+}

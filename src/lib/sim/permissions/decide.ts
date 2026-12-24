@@ -28,8 +28,8 @@
 // allow rule approves the command, not its target.
 //
 // Not modelled: auto mode (a classifier decides), mods, symlinks, network paths, WebFetch's
-// preapproved documentation domains (the docs don't list them), MCP tools marked
-// `requiresUserInteraction` and connector tools set to `ask`, `docker`/`file`/`ps`/`which` flag checks,
+// preapproved documentation domains (the docs don't list them), connector tools
+// set to `ask`, `docker`/`file`/`ps`/`which` flag checks,
 // special shell variables, `cd` sequences the parser can't trace, `Cd` rules (they apply to `/cd`,
 // not to tool calls), the `--settings` anchor at the file's own directory, PowerShell.
 
@@ -354,6 +354,13 @@ function decideOther(call: ToolCall, rules: Rule[], mode: Mode): Outcome {
 		return mode === 'dontAsk'
 			? { decision: 'deny', reason: 'userInteractionDontAsk' }
 			: { decision: 'ask', reason: 'userInteraction' };
+	// An MCP tool marked requiresUserInteraction prompts on every call, even in acceptEdits and
+	// bypassPermissions and over allow rules; dontAsk (or -p with nobody to answer) denies it
+	// (mcp#require-approval-for-a-specific-tool).
+	if ('requiresUserInteraction' in call && call.requiresUserInteraction)
+		return mode === 'dontAsk'
+			? { decision: 'deny', reason: 'mcpInteractionDontAsk' }
+			: { decision: 'ask', reason: 'mcpInteraction' };
 	if (mode === 'bypassPermissions') return { decision: 'allow', reason: 'bypass' };
 	const allow = ofKind(rules, 'allow').find(matches);
 	if (allow) return { decision: 'allow', reason: 'allowRule', rule: allow };

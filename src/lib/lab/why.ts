@@ -3,7 +3,7 @@
 // Pure; the panel words each step from i18n (`lab.step.*`).
 //
 // Order (decide.ts header, decideWithHooks): a PreToolUse hook that blocks stops the call first; then
-// deny rules; ask rules; what no mode auto-approves (critical-path removals, AskUserQuestion, file
+// deny rules; ask rules; what no mode auto-approves (critical-path removals, AskUserQuestion, MCP tools that require user interaction, file
 // tools outside the working directories with a block-outside key); protected paths; then a hook's
 // ask or allow; the mode before any allow rule (bypassPermissions approves, plan holds edits); allow
 // rules, the read-only set and acceptEdits; and last the mode's fallback (ask, or refuse in dontAsk).
@@ -34,6 +34,8 @@ const STEP_OF: Record<HookedReason, StepId> = {
 	criticalPathDontAsk: 'never',
 	userInteraction: 'never',
 	userInteractionDontAsk: 'never',
+	mcpInteraction: 'never',
+	mcpInteractionDontAsk: 'never',
 	outsideBlocked: 'never',
 	protectedPath: 'protected',
 	protectedPathDontAsk: 'protected',

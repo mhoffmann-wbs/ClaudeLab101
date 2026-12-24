@@ -1,0 +1,6 @@
+{
+	"permissions": {
+		"allow": ["mcp__timetable__departures"],
+		"deny": ["mcp__timetable__route"]
+	}
+}

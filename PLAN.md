@@ -465,8 +465,17 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       parentheses, server-wide or pattern parameter rules) are listed. The starter gains
       `lab/mcp.json` and `lab/mcp-permissions.json`; the terminal task runs with `--strict-mcp-config`;
       starter.test.ts also checks `--mcp-config` files
-- [ ] `plugins/install` (10): a plugin's parts, namespaced skills (`/plugin:skill`), `enabledPlugins`,
+- [x] `plugins/install` (10): a plugin's parts, namespaced skills (`/plugin:skill`), `enabledPlugins`,
       marketplaces (`extraKnownMarketplaces`)
+      Done as: new `sim/plugins/plugins.ts` (`loadPlugins`: `enabledPlugins` merged per id, managed
+      `false` blocks, no entry stays off, install records, the trust gate on the repo's marketplaces
+      and `true` entries, `--plugin-dir` name conflicts; `installPlugin` needs a known marketplace and
+      writes the scope's file; component names), 15 tests pinned to plugins/loading, plugins/install,
+      plugins/components and settings-reference. The team's `.claude/settings.json` declares
+      `nighttrain-tools` and enables `cabin-tools`, against your user and local files, trust, the
+      install and a `--plugin-dir` copy. The starter gains `plugins/` (marketplace + `cabin-tools`
+      with a `seat-map` skill and a `berth-checker` agent); the terminal task adds it with
+      `claude plugin marketplace add ./plugins` and installs at local scope
 - [ ] `plugins/team-setup` (20): what goes into the repo (`.claude/settings.json`, `.mcp.json`, agents,
       skills, `CLAUDE.md`) and what stays yours (local files, `~/.claude.json`)
 - [ ] `automation/headless` (10): `claude -p`, output formats, permissions without prompts
@@ -529,6 +538,10 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
   `enableAllProjectMcpServers: false` in a higher file.
 - `mcp/permissions`: a server named `my.server` (`mcp__my_server__*`); `reports__v2` against `reports`; a
   parameter set to a list or object; a subagent's `tools: mcp__tickets__*`.
+- `plugins/install`: a manifest name that differs from the marketplace entry name; `defaultEnabled: false`
+  (installed but off); a managed `true` that locks out a `--plugin-dir` copy; a plugin MCP server's tool
+  names (`mcp__plugin_<plugin>_<server>__<tool>`) in a permission rule; `@skills-dir` plugins in
+  `.claude/skills/`.
 
 ## Open questions
 

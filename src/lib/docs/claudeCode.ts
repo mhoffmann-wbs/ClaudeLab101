@@ -52,6 +52,15 @@ export const ccPages = {
 		de: 'Claude Code mit Tools über MCP verbinden'
 	},
 	plugins: { en: 'Plugins overview', de: 'Plugins-Übersicht' },
+	'plugins/install': {
+		en: 'Install and manage plugins',
+		de: 'Plugins installieren und verwalten'
+	},
+	'plugins/loading': { en: 'Plugin loading reference', de: 'Plugin-Ladereferenz' },
+	'plugins/components': {
+		en: 'Add components to a plugin',
+		de: 'Komponenten zu einem Plugin hinzufügen'
+	},
 	headless: {
 		en: 'Run Claude Code programmatically',
 		de: 'Claude Code programmgesteuert ausführen'

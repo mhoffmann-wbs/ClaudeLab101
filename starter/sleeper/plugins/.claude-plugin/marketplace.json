@@ -1,0 +1,11 @@
+{
+	"name": "nighttrain-tools",
+	"owner": { "name": "Night Train" },
+	"plugins": [
+		{
+			"name": "cabin-tools",
+			"source": "./cabin-tools",
+			"description": "Seat maps and berth checks for the sleeper cars"
+		}
+	]
+}

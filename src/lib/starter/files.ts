@@ -26,6 +26,8 @@ import env from '/starter/sleeper/.env?raw';
 import envExample from '/starter/sleeper/.env.example?raw';
 import githubCi from '/starter/sleeper/.github/workflows/ci.yml?raw';
 import gitignore from '/starter/sleeper/.gitignore?raw';
+import pluginsMarketplace from '/starter/sleeper/plugins/.claude-plugin/marketplace.json?raw';
+import pluginsCabinTools from '/starter/sleeper/plugins/cabin-tools/.claude-plugin/plugin.json?raw';
 import agencyEnv from '/starter/sleeper/tools/agency-export/.env?raw';
 
 /** The dot-files and the files in dot-folders, by path inside the repo. */
@@ -43,6 +45,8 @@ export const dotFiles: Record<string, string> = {
 	'.env.example': envExample,
 	'.github/workflows/ci.yml': githubCi,
 	'.gitignore': gitignore,
+	'plugins/.claude-plugin/marketplace.json': pluginsMarketplace,
+	'plugins/cabin-tools/.claude-plugin/plugin.json': pluginsCabinTools,
 	'tools/agency-export/.env': agencyEnv
 };
 

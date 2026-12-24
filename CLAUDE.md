@@ -92,7 +92,7 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build; on `main` 
   directories), `memory/`, `hooks/`, `context/`, `session/` (`runSession`, checkpoints, resume), `agents/` (definitions and scopes, tool pool, mode, model, startup context), `commands/` (catalog, the `/`
   menu's matching, what Enter runs), `skills/`, `styles/` (output styles), `models/` (aliases, which
   source picks the model, windows, effort), `mcp/` (server scopes, approvals, `${VAR}`), `plugins/` (`enabledPlugins`
-  per id, installs, trust, `--plugin-dir`, namespaced names), `team/` (which files a commit takes to teammates: the docs' Commit column,
+  per id, installs, trust, `--plugin-dir`, namespaced names), `headless/` (`claude -p` command lines: flags, the starting mode, would-ask calls denied, startup with `--bare`, stdout), `team/` (which files a commit takes to teammates: the docs' Commit column,
   `.gitignore` and the global excludes line, what each does in a clone) and `vfs.ts`.
 - **`<TerminalTask>`** (`ui/TerminalTask.svelte`): how to start Claude Code in the starter repo (`start`, e.g.
   `claude --settings lab/<module>.json`), the prompt or command, what you should see and what to do if not.

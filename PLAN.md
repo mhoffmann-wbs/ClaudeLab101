@@ -485,8 +485,15 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       whether Claude Code or you created the local settings file; `CLAUDE.local.md` is the file that
       leaks. The terminal task creates `CLAUDE.local.md` by hand and has Claude check
       `git status --ignored` and `git check-ignore -v`. New docs page claude-directory
-- [ ] `automation/headless` (10): `claude -p`, output formats, permissions without prompts
+- [x] `automation/headless` (10): `claude -p`, output formats, permissions without prompts
       (`--allowedTools`, `dontAsk`), project servers loading without asking
+      Done as: new `sim/headless/run.ts` (`parseCommand` for `-p`, `--allowedTools` /
+      `--disallowedTools` as arguments or comma lists, `--permission-mode`, `--output-format`,
+      `--bare`; `runHeadless`: the starting mode with `default` built in for `-p`, every call through
+      `decide` with a would-ask call denied, startup with and without `--bare`, stdout as text, the
+      json result with `permission_denials`, or stream-json lines), 12 tests. A nightly job runs
+      `npm test` and writes `logs/test-summary.txt`; the command line is editable. `Write(logs/**)`
+      never matches, `Edit(logs/**)` does. The terminal task runs the command itself
 - [ ] `automation/github-actions` (20) and `automation/worktrees` (30)
 - One mission per new chapter (9–11), as in Phase 7: a new check kind where the chapter needs one
   (MCP rule names, `.mcp.json`), pinned in `missions.test.ts`.
@@ -496,6 +503,9 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
 
 ## Additional examples (backlog)
 
+- `automation/headless`: `--json-schema` and `structured_output`; piping `git diff` into `claude -p`
+  (no Bash permission needed); `--permission-prompts none` and `denyInsteadOfPrompting`; a project
+  ask rule in a `-p` run; `--continue` and the cost totals.
 - `plugins/team-setup`: a committed key that never applies from a repository file (Scope `User` in the
   settings index); moving `/standup` from `~/.claude/skills/` into the repo;
   `claude mcp add --scope project` for the `tickets` server with `${TICKETS_TOKEN}`; a gitignored

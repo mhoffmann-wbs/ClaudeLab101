@@ -380,7 +380,15 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
       (prompt event `mentions`/`memory`, captioned in the Explorer); sim/memory gains a `Mention`
       touch (the folders' CLAUDE.md files, no path-scoped rules). Assumed: path-only for denied and
       oversized files, a one-level listing. The starter gained `lab/specific.json`
-- [ ] `prompting/plan-first` (20): ask for a plan, iterate, course-correct with Esc
+- [x] `prompting/plan-first` (20): ask for a plan, iterate, course-correct with Esc
+      Done as: the fare breakdown in the agency export, with a fact only you know (the agencies parse
+      six CSV columns). Straight in, Claude adds two columns and the tests pass; then a follow-up
+      correction (12 requests, the attempt stays in the context), `/rewind` with Restore code and
+      conversation and a better prompt (16, all three files restored), `/clear` and a better prompt
+      (15, the files keep the attempt), or a plan you correct before any code (10 requests, 3 edits).
+      All four end with the same files; both code versions are pinned by running the starter's tests
+      on a copy. Esc is covered by claude/tool-loop and named in the text. The starter gained
+      `lab/plan-first.json`
 
 ### Phase 7 – Missions
 
@@ -429,6 +437,9 @@ that show a whole session link the Session Explorer (`explorer` in `meta.ts`, li
 - `prompting/specific`: `be ambitious` as scope only you know; a pasted screenshot or a log piped
   into `claude -p`; the brainstorm-first interview into `SPEC.md`; two `@` files in one message; an
   `@` on a file a PreToolUse hook would have blocked.
+- `prompting/plan-first`: Esc the moment Claude starts the columns; Summarize from here instead of a
+  rewind; `/branch` to try the columns and the second file side by side; the interview into
+  `SPEC.md`, then a fresh session; plan mode with `Ctrl+G`.
 - `skills/commands`: stacking skills (`/skill-a /skill-b args`, up to six, stopping at a forked
   skill) once sim/skills exists; `/btw` as a side question that stays out of the context; `/model`
   sent mid-turn.

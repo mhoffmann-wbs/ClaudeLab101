@@ -502,7 +502,18 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
       commits off with `GITHUB_TOKEN`; `workflowYaml`), 12 tests. The docs' workflow against six
       comments in `sleeper`; the inputs are switches and the file is generated. The terminal task has
       Claude write `.github/workflows/claude.yml` next to the starter's `ci.yml`
-- [ ] `automation/worktrees` (30)
+- [x] `automation/worktrees` (30)
+      Done as: new `sim/worktrees/worktree.ts` (`startWorktree`: folder, `worktree-<name>` branch, a
+      generated name, `+` for `/`, `worktree.baseRef` with the no-remote fallback; `fileInWorktree`:
+      tracked files checked out, `.worktreeinclude` copying only gitignored matches, the `**/` rule
+      for wholly ignored directories over sim/team's `ignoredBy`; `checkIsolation`: edits in the main
+      checkout, a command starting there, git redirects through `-C`, `--git-dir`, `GIT_DIR`,
+      `GIT_WORK_TREE` and `cd`, and the writes without git that still get through; `exitWorktree`),
+      18 tests pinned to worktrees and settings-reference#worktree-baseref. A second session fixes a
+      seat-map bug with `claude -w seatmap-fix` while your fare change sits unpushed and uncommitted;
+      the name, base, `.worktreeinclude`, a command of your own and the exit state are editable. The
+      terminal task writes `.worktreeinclude` with `.env`, starts in the worktree and has Claude try
+      an edit in the main checkout
 - One mission per new chapter (9–11), as in Phase 7: a new check kind where the chapter needs one
   (MCP rule names, `.mcp.json`), pinned in `missions.test.ts`.
 - Polish: `.content :global(p)` (1.05rem) outranks a Lesson's `.note`, so notes render at body size in
@@ -574,12 +585,21 @@ simulators designed from the docs in the main session first. Order: 9, 10, 11.
   (installed but off); a managed `true` that locks out a `--plugin-dir` copy; a plugin MCP server's tool
   names (`mcp__plugin_<plugin>_<server>__<tool>`) in a permission rule; `@skills-dir` plugins in
   `.claude/skills/`.
+- `automation/worktrees`: `claude --worktree "#1234"` (`pr-1234`); `worktree.symlinkDirectories` for
+  `node_modules`; resuming a kept worktree (`claude -w <name> --resume <id>`); an `isolation: worktree`
+  subagent; a "Yes, and don't ask again" in the worktree saved to the main checkout's local settings;
+  `blockWritesOutsideWorkingDirectories` removing `EnterWorktree`.
 
 ## Open questions
 
 - Does `Read(./.env)` match a nested `.env`? The docs' example row says "the `.env` file in the current
   directory", but they group `./path` with `path`, and bare names match at any depth; the simulator
   strips `./` (any depth). Record it as a fixture case; until then, modules use `.env` vs `/.env`.
+- Worktree isolation: does a `cd` into the main checkout inside a command without git
+  (`cd ../../.. && npm test`) trip the working-directory check? The docs list `cd` only as a git
+  redirect; sim/worktrees lets it through and the module makes no claim about it. Does a
+  `.worktreeinclude` pattern without `**/` (`*.db`) reach into a wholly ignored directory? The sim
+  copies; no claim either.
 - Read deny rules on `cat`/`head`/`tail`/`sed` operands: the docs say they "can also apply" and give no
   exact list or option handling; `bash.ts` → `namedFiles` is an assumption. Worth a fixture case too.
 
